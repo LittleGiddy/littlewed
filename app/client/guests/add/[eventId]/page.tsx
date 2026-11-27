@@ -16,8 +16,9 @@ const CARD_CHOICES = [
   { value: 'DOUBLE_SINGLE', label: 'Double (1 guest, card scanned twice)' },
   { value: 'FAMILIA', label: 'Familia (group card)' },
   { value: 'WAKWE', label: 'Wakwe (group card)' },
+  { value: 'GROUP', label: 'Group (N people, one card)' },
 ];
-const GROUP_TYPES = new Set(['FAMILIA', 'WAKWE']);
+const GROUP_TYPES = new Set(['FAMILIA', 'WAKWE', 'GROUP']);
 
 export default function AddGuestPage() {
   const { eventId } = useParams();
@@ -176,7 +177,7 @@ export default function AddGuestPage() {
           });
         } else {
           const guestTypeLabel = isGroupType
-            ? `${form.guestType === 'FAMILIA' ? 'Familia' : 'Wakwe'} ${form.guestCount || ''}`
+            ? `${form.guestType.charAt(0) + form.guestType.slice(1).toLowerCase()} ${form.guestCount || ''}`
             : isSharedDouble
               ? 'Double (shared card)'
               : isSingleDouble
@@ -371,7 +372,7 @@ export default function AddGuestPage() {
               </select>
               <p className="text-xs text-gray-400 mt-1">
                 {isGroupType ? (
-                  <>Select FAMILIA or WAKWE for group cards — every member scans the same card, up to the number of people set below.</>
+                  <>Choose Group for a normal group card — one card can be scanned up to the number of people set below.</>
                 ) : isSharedDouble ? (
                   <>Two guests share one card number — both phone numbers receive the invitation card (2 credits).</>
                 ) : isSingleDouble ? (
@@ -397,7 +398,7 @@ export default function AddGuestPage() {
                   className="w-full p-2.5 text-sm sm:text-base border border-gray-300 rounded-tap focus:ring-2 focus:ring-brandring focus:border-transparent"
                 />
                 <p className="text-xs text-gray-400 mt-1">
-                  The card will be labelled &quot;{form.guestType === 'FAMILIA' ? 'Familia' : 'Wakwe'} {form.guestCount}&quot; and can be scanned up to {form.guestCount} times (1 credit).
+                  The card can be scanned up to {form.guestCount} times (1 credit).
                 </p>
               </div>
             )}

@@ -3,7 +3,15 @@ import { getServerSession } from '@/lib/authGuard';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { sendPushToTenantRole } from '@/lib/push';
-import { guestTypeMaxScans, cardGroupIdCount, cardTotalScans } from '@/lib/guestTypes';
+import { guestTypeMaxScans } from '@/lib/guestTypes';
+import {
+  accumulatorFor,
+  cardDisplayName,
+  cardProgress,
+  cardTotal,
+  cardWhere,
+  isCountUpCard,
+} from '@/lib/checkInCards';
 import { eventScopeWhere, canAccessEvent } from '@/lib/eventAccess';
 
 // ─── Helper Functions ────────────────────────────────────────────────
@@ -95,6 +103,8 @@ export async function GET(req: NextRequest) {
         routingChannel: true,
         createdAt: true,
         cardGroupId: true,
+        checkInGroupId: true,
+        groupTotal: true,
       },
       orderBy: { cardNumber: 'asc' },
     });
@@ -211,6 +221,8 @@ export async function POST(req: NextRequest) {
                 fullyCheckedIn: true,
                 checkedIn: true,
                 sharedGroup: false,
+                groupCard: false,
+                remainingCheckIns: 0,
                 groupMembers: [],
                 external: true,
               },
@@ -231,47 +243,40 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
     }
 
-    // ─── GROUP-AWARE RESOLUTION (shared DOUBLE cards) ────────────────
-    // When this guest was found by scanning a shared card number (multiple
-    // guests share one cardGroupId), the scan is ambiguous about WHICH person
-    // is checking in — so we auto-assign the first member with an available
-    // slot (1 check-in per person). Explicit guestId selection is unaffected.
     let checkInGuest = guest;
-    let isSharedGroup = false;
     let groupMembers: any[] = [];
-    // A numeric cardGroupId ("Watu 20") turns the whole card into one count-up:
-    // every scan accumulates on the group's oldest row until the number is hit.
-    let labelCount: number | null = null;
-    let groupTotal = 1;
-
-    if (!guestIdFromQuery && guest.cardGroupId) {
+    const where = cardWhere(guest, guest.eventId);
+    if (where) {
       groupMembers = await prisma.guest.findMany({
-        where: { eventId: guest.eventId, cardGroupId: guest.cardGroupId },
+        where,
         orderBy: { createdAt: 'asc' },
       });
+    }
 
-      labelCount = cardGroupIdCount(guest.cardGroupId);
-      const isNumericGroup = labelCount !== null;
+    const countUp = isCountUpCard(guest);
+    const isCardGroup = countUp || groupMembers.length > 1;
+    const groupTotal = cardTotal(guest, groupMembers.length || 1);
+    const groupLabel = cardDisplayName(guest, groupTotal);
+    let progress = cardProgress(guest, groupMembers, groupTotal);
 
-      if (groupMembers.length > 1 || isNumericGroup) {
-        isSharedGroup = true;
-        groupTotal = cardTotalScans(guest.cardGroupId, groupMembers.length);
-        const done = groupMembers.reduce((s, m) => s + (m.checkInCount || 0), 0);
-        if (done >= groupTotal) {
-          return NextResponse.json(
-            {
-              error: 'Everyone on this card has already checked in.',
-              checkedIn: true,
-              checkInCount: done,
-              maxCheckIns: groupTotal,
-            },
-            { status: 400 }
-          );
-        }
-        checkInGuest = isNumericGroup
-          ? groupMembers[0]
-          : groupMembers.find((m) => (m.checkInCount || 0) < 1) ?? groupMembers[0];
+    if (isCardGroup) {
+      if (progress.remaining <= 0) {
+        return NextResponse.json(
+          {
+            error: `${groupLabel} has already checked in all ${groupTotal} guests.`,
+            checkedIn: true,
+            checkInCount: progress.count,
+            maxCheckIns: groupTotal,
+            remainingCheckIns: 0,
+            groupCard: true,
+            groupTotal,
+          },
+          { status: 400 }
+        );
       }
+      checkInGuest = countUp
+        ? accumulatorFor(groupMembers) ?? guest
+        : groupMembers.find((m) => (m.checkInCount || 0) < 1) ?? guest;
     }
 
     // ─── TIME VALIDATION: Check if event has started ──────────────────
@@ -311,67 +316,73 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ─── CHECK-IN LOGIC ───────────────────────────────────────────────
-    // Shared group members have 1 available slot each (1 per person).
-    // Legacy single-row DOUBLE (no cardGroupId) counts to 2 on one row.
-    // FAMILIA/WAKWE count up to guestCount scans on one row.
-    const isGroupMember = isSharedGroup;
-    const maxCheckIns = isGroupMember
-      ? labelCount !== null
+    const maxCheckIns = isCardGroup
+      ? countUp
         ? groupTotal
         : 1
-      : guestTypeMaxScans(checkInGuest.guestType, checkInGuest.guestCount);
+      : guestTypeMaxScans(checkInGuest.guestType, checkInGuest.groupTotal ?? checkInGuest.guestCount);
     const currentCount = checkInGuest.checkInCount || 0;
 
-    // ─── Check if already checked in maximum times ──────────────────
-    if (currentCount >= maxCheckIns) {
+    if (currentCount >= maxCheckIns || progress.remaining <= 0) {
       return NextResponse.json(
         {
-          error: `Guest already checked in ${currentCount} time${currentCount > 1 ? 's' : ''}. Maximum: ${maxCheckIns}`,
+          error: isCardGroup
+            ? `${groupLabel} has already checked in all ${groupTotal} guests.`
+            : `Guest already checked in ${currentCount} time${currentCount > 1 ? 's' : ''}. Maximum: ${maxCheckIns}`,
           checkedIn: true,
-          checkInCount: currentCount,
-          maxCheckIns: maxCheckIns,
+          checkInCount: progress.count,
+          maxCheckIns,
+          remainingCheckIns: progress.remaining,
+          groupCard: isCardGroup,
+          groupTotal: isCardGroup ? groupTotal : undefined,
         },
         { status: 400 }
       );
     }
 
-    // ─── Mark as checked in ────────────────────────────────────────────
     const newCount = currentCount + 1;
-    const isFullyCheckedIn = newCount >= maxCheckIns;
+    const nextProgress = {
+      count: progress.count + 1,
+      total: progress.total,
+      remaining: Math.max(0, progress.remaining - 1),
+    };
+    const isFullyCheckedIn = nextProgress.remaining <= 0;
 
-    const updated = await prisma.guest.update({
-      where: { id: checkInGuest.id },
+    const claimed = await prisma.guest.updateMany({
+      where: { id: checkInGuest.id, checkInCount: currentCount },
       data: {
         checkInCount: newCount,
-        checkedIn: isFullyCheckedIn,
+        checkedIn: isCardGroup ? isFullyCheckedIn : newCount >= maxCheckIns,
         checkedInAt: new Date(),
       },
     });
-
-    // ─── Compute group progress for the response/message ───────────────
-    let reportTotal = maxCheckIns;
-    let reportCompleted = newCount;
-    if (isGroupMember) {
-      reportTotal = groupTotal;
-      const allNow = await prisma.guest.findMany({
-        where: { eventId: checkInGuest.eventId, cardGroupId: checkInGuest.cardGroupId },
-        select: { checkInCount: true },
-      });
-      reportCompleted = allNow.reduce((s, m) => s + (m.checkInCount || 0), 0);
+    if (claimed.count === 0) {
+      return NextResponse.json(
+        { error: 'This card was just checked in by another device. Please scan again.' },
+        { status: 409 }
+      );
     }
+
+    const updated = await prisma.guest.findUniqueOrThrow({ where: { id: checkInGuest.id } });
+    const nextMembers = groupMembers.map((m) =>
+      m.id === updated.id ? { ...m, checkInCount: updated.checkInCount } : m
+    );
+    progress = isCardGroup
+      ? cardProgress(updated, nextMembers, groupTotal)
+      : {
+          count: updated.checkInCount || 0,
+          total: maxCheckIns,
+          remaining: Math.max(0, maxCheckIns - (updated.checkInCount || 0)),
+        };
+    const reportTotal = progress.total;
+    const reportCompleted = progress.count;
 
     // ─── Notify the tenant owner(s) of the check-in (fire & forget) ──
     const fullName = updated.title ? `${updated.title} ${updated.name}` : updated.name;
-    const groupRef = isGroupMember
-      ? reportCompleted >= reportTotal
-        ? 'All guests on the card'
-        : `${reportCompleted}/${reportTotal} people on the card`
-      : `${reportCompleted}/${reportTotal}`;
     sendPushToTenantRole((session.user as any).tenantId, 'CLIENT', {
       title: `${fullName} checked in`,
-      body: isGroupMember
-        ? `${fullName} checked in. ${groupRef} now checked in (${event.name}).`
+      body: isCardGroup
+        ? `${groupLabel}: ${reportCompleted}/${reportTotal} checked in, ${progress.remaining} remaining (${event.name}).`
         : isFullyCheckedIn
           ? `${fullName} has fully checked in to ${event.name} (${newCount}/${maxCheckIns}).`
           : `${fullName} checked in to ${event.name} (${newCount}/${maxCheckIns}).`,
@@ -388,7 +399,6 @@ export async function POST(req: NextRequest) {
     }
 
     // ─── Success Response ──────────────────────────────────────────────
-    const reportedGuestName = isGroupMember ? guest.name : updated.name;
     return NextResponse.json(
       {
         success: true,
@@ -397,22 +407,28 @@ export async function POST(req: NextRequest) {
           name: updated.name,
           cardNumber: updated.cardNumber,
           guestType: updated.guestType || 'SINGLE',
-          guestCount: updated.guestCount || null,
-          checkInCount: newCount,
-          maxCheckIns: maxCheckIns,
-          fullyCheckedIn: isGroupMember ? reportCompleted >= reportTotal : isFullyCheckedIn,
+          guestCount: updated.groupTotal ?? updated.guestCount ?? null,
+          checkInCount: reportCompleted,
+          maxCheckIns: reportTotal,
+          fullyCheckedIn: isFullyCheckedIn,
           checkedInAt: updated.checkedInAt,
-          sharedGroup: isGroupMember,
+          sharedGroup: isCardGroup && !countUp,
+          groupCard: isCardGroup,
+          groupLabel: isCardGroup ? groupLabel : undefined,
+          groupTotal: isCardGroup ? groupTotal : undefined,
+          remainingCheckIns: progress.remaining,
           cardGroupId: updated.cardGroupId,
-          groupTotal: isGroupMember ? groupTotal : undefined,
-          groupMembers: groupMembers.map((m) => ({
-            id: m.id,
-            name: m.title ? `${m.title} ${m.name}` : m.name,
-            checkedIn: (m.checkInCount || 0) >= 1,
-          })),
+          checkInGroupId: updated.checkInGroupId,
+          groupMembers: isCardGroup && !countUp
+            ? nextMembers.map((m: any) => ({
+                id: m.id,
+                name: m.title ? `${m.title} ${m.name}` : m.name,
+                checkedIn: (m.checkInCount || 0) >= 1,
+              }))
+            : [],
         },
-        message: isGroupMember
-          ? `${reportedGuestName} checked in. ${reportCompleted}/${reportTotal} people on the card now checked in.`
+        message: isCardGroup
+          ? `${groupLabel}: ${reportCompleted}/${reportTotal} guests checked in — ${progress.remaining} remaining.`
           : isFullyCheckedIn
             ? `${updated.name} fully checked in (${newCount}/${maxCheckIns})`
             : `${updated.name} checked in (${newCount}/${maxCheckIns}) - ${maxCheckIns - newCount} more allowed`,

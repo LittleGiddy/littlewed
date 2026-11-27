@@ -101,11 +101,15 @@ export async function POST(req: NextRequest) {
         // If this guest shares a card (cardGroupId), pull the group members
         // so the composed card shows "Name1 & Name2" (same behaviour as the
         // send-batch regeneration path) instead of a single name.
-        const groupMembers = guest.cardGroupId
+        const groupMembers = guest.checkInGroupId
           ? await prisma.guest.findMany({
-              where: { eventId: event.id, cardGroupId: guest.cardGroupId },
+              where: { eventId: event.id, checkInGroupId: guest.checkInGroupId },
             })
-          : [];
+          : guest.cardGroupId
+            ? await prisma.guest.findMany({
+                where: { eventId: event.id, cardGroupId: guest.cardGroupId },
+              })
+            : [];
         const displayName = composeCardName(guest, groupMembers);
 
         // ─── Generate the card using the Cloudinary-enabled function ─────

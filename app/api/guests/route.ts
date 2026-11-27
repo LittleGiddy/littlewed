@@ -62,15 +62,22 @@ export async function POST(req: NextRequest) {
     }
 
     // ─── Validate guest type ──────────────────────────────────────────
-    const validGuestType = guestType && ['SINGLE', 'DOUBLE', 'FAMILIA', 'WAKWE'].includes(guestType.toUpperCase())
+    const validGuestType = guestType && ['SINGLE', 'DOUBLE', 'FAMILIA', 'WAKWE', 'GROUP'].includes(guestType.toUpperCase())
       ? guestType.toUpperCase()
       : 'SINGLE';
 
-    // Validate guestCount for group types (FAMILIA/WAKWE)
+    const isGroupCard = ['FAMILIA', 'WAKWE', 'GROUP'].includes(validGuestType);
     const numericGuestCount = Number(guestCount);
-    const validGuestCount = Number.isFinite(numericGuestCount) && numericGuestCount > 0
+    const validGuestCount = isGroupCard && Number.isFinite(numericGuestCount) && numericGuestCount > 0
       ? Math.floor(numericGuestCount)
       : null;
+
+    if (isGroupCard && (validGuestCount === null || validGuestCount < 1)) {
+      return NextResponse.json(
+        { error: 'Enter the total number of guests for this group card.' },
+        { status: 400 }
+      );
+    }
 
     const isSharedDouble = validGuestType === 'DOUBLE' && guest2 && guest2.name && guest2.phone;
 
@@ -173,6 +180,7 @@ export async function POST(req: NextRequest) {
             phone: phone1.normalized,
             cardNumber: finalCardNumber,
             cardGroupId,
+            checkInGroupId: cardGroupId,
             email: email?.trim() || null,
             eventId,
             routingChannel: 'sms',
@@ -248,6 +256,8 @@ export async function POST(req: NextRequest) {
         routingChannel: 'sms',
         guestType: validGuestType,
         guestCount: validGuestCount,
+        groupTotal: validGuestCount,
+        checkInGroupId: isGroupCard ? randomBytes(12).toString('hex') : null,
         passCode,
         qrToken: randomBytes(16).toString('hex'),
       },

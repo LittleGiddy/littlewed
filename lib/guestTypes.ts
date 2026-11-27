@@ -1,6 +1,6 @@
 // ─── Guest type constants & helpers (shared by client & server) ──────────
 
-export const GUEST_TYPES = ['SINGLE', 'DOUBLE', 'FAMILIA', 'WAKWE'] as const;
+export const GUEST_TYPES = ['SINGLE', 'DOUBLE', 'FAMILIA', 'WAKWE', 'GROUP'] as const;
 export type GuestTypeValue = (typeof GUEST_TYPES)[number];
 
 // ─── Guest titles ───────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ export function parseGuestType(raw?: string | null): GuestTypeInfo {
   }
 
   const count = match[2] ? parseInt(match[2], 10) : null;
-  const isGroupType = base === 'FAMILIA' || base === 'WAKWE';
+  const isGroupType = base === 'FAMILIA' || base === 'WAKWE' || base === 'GROUP';
   return {
     type: base as GuestTypeValue,
     count: isGroupType && Number.isFinite(count) && (count as number) > 0 ? count : null,
@@ -96,13 +96,14 @@ export function guestTypeLabel(type?: string | null, count?: number | null): str
   const t = type?.toUpperCase();
   if (t === 'FAMILIA') return count ? `Familia ${count}` : 'Familia';
   if (t === 'WAKWE') return count ? `Wakwe ${count}` : 'Wakwe';
+  if (t === 'GROUP') return count ? `Group ${count}` : 'Group';
   return t === 'DOUBLE' ? 'Double' : 'Single';
 }
 
 // Uppercase badge label used in check-in/guest tables.
 export function guestTypeBadge(type?: string | null, count?: number | null): string {
   const parsed = parseGuestType(type);
-  if (parsed.type === 'FAMILIA' || parsed.type === 'WAKWE') {
+  if (parsed.type === 'FAMILIA' || parsed.type === 'WAKWE' || parsed.type === 'GROUP') {
     const c = count ?? parsed.count;
     return c ? `${parsed.type} ${c}` : parsed.type;
   }
@@ -114,7 +115,7 @@ export function guestTypeBadge(type?: string | null, count?: number | null): str
 export function guestTypeMaxScans(type?: string | null, count?: number | null): number {
   const parsed = parseGuestType(type);
   if (parsed.type === 'DOUBLE') return 2;
-  if (parsed.type === 'FAMILIA' || parsed.type === 'WAKWE') {
+  if (parsed.type === 'FAMILIA' || parsed.type === 'WAKWE' || parsed.type === 'GROUP') {
     const c = count ?? parsed.count;
     return Number.isFinite(c) && (c as number) > 0 ? (c as number) : 1;
   }
@@ -156,14 +157,22 @@ export function guestRecordMaxScans(
   guest: {
     guestType?: string | null;
     guestCount?: number | null;
+    groupTotal?: number | null;
     cardGroupId?: string | null;
+    checkInGroupId?: string | null;
   },
   groupSize = 1
 ): number {
+  const total = guest.groupTotal ?? guest.guestCount;
+  const type = guest.guestType?.toUpperCase();
+  if (type === 'GROUP' || type === 'FAMILIA' || type === 'WAKWE') {
+    return guestTypeMaxScans(type, total);
+  }
+  if (guest.checkInGroupId && groupSize > 1) return 1;
   if (guest.cardGroupId) {
     const label = cardGroupIdCount(guest.cardGroupId);
     if (label !== null) return label;
     if (groupSize > 1) return 1;
   }
-  return guestTypeMaxScans(guest.guestType, guest.guestCount);
+  return guestTypeMaxScans(guest.guestType, total);
 }

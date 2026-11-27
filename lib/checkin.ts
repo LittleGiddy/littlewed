@@ -3,7 +3,7 @@
 // the decisions that matter (when to offer "Mark as Double") can be read and
 // tested on their own.
 
-import { cardGroupIdCount } from './guestTypes';
+import { isCountUpCard } from './checkInCards';
 
 export interface DoubleCandidate {
   fullyCheckedIn: boolean;
@@ -51,8 +51,10 @@ export function canMarkAsDouble(guest: DoubleCandidate): boolean {
 }
 
 export interface GroupCandidate extends DoubleCandidate {
-  /** The grouping label; a trailing number is the card's scan allowance. */
   cardGroupId?: string | null;
+  checkInGroupId?: string | null;
+  guestCount?: number | null;
+  groupTotal?: number | null;
 }
 
 /**
@@ -66,14 +68,7 @@ export interface GroupCandidate extends DoubleCandidate {
 export function canMarkAllAsGroup(guest: GroupCandidate): boolean {
   if (guest.fullyCheckedIn) return false;
 
-  const labelCount = cardGroupIdCount(guest.cardGroupId);
-  if (labelCount !== null && labelCount > 1) {
-    return (guest.checkInCount || 0) < labelCount;
-  }
-
-  // FAMILIA/WAKWE count-up cards ("Wakwe 30") are group cards too.
-  const type = guest.guestType?.toUpperCase();
-  if ((type === 'FAMILIA' || type === 'WAKWE') && guest.maxCheckIns > 1) {
+  if (isCountUpCard(guest) && guest.maxCheckIns > 1) {
     return guest.checkInCount < guest.maxCheckIns;
   }
 

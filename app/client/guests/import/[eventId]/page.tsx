@@ -519,7 +519,7 @@ export default function ImportGuestsPage() {
       ['MR', 'Bob Brown', '+255786345679', 'bob@example.com', 'double', 'pair-1'],
       ['MRS', 'Diana Mwaka', '+255788123456', 'diana@example.com', 'familia 30', ''],
       ['', 'James Mwaka', '+255789654321', 'james@example.com', 'wakwe 20', ''],
-      ['', 'Grace Mushi', '+255700112233', 'grace@example.com', '', ''],
+      ['', 'Grace Mushi', '+255700112233', 'grace@example.com', 'group 4', 'Watu 4'],
     ];
     const csv = [headers.join(','), ...sampleData.map(row => row.join(','))].join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -940,7 +940,7 @@ export default function ImportGuestsPage() {
                       <option value="email">Email</option>
                       <option value="guestType">Guest Type</option>
                       <option value="title">Title (Mr/Mrs/etc.)</option>
-                      <option value="cardGroupId">Card Group (pair)</option>
+                      <option value="cardGroupId">Card Group (label)</option>
                     </select>
                   </div>
                 ))}

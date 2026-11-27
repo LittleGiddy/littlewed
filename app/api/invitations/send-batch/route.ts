@@ -142,7 +142,12 @@ export async function POST(req: NextRequest) {
     // members of a shared DOUBLE card reuse the same composed image instead of
     // regenerating it twice.
     const cardCache = new Map<string, string>();
-    const cardCacheKey = (g: any) => g.cardGroupId ? `group:${g.cardGroupId}` : `guest:${g.id}`;
+    const cardCacheKey = (g: any) =>
+      g.checkInGroupId
+        ? `group:${g.checkInGroupId}`
+        : g.cardGroupId
+          ? `group:${g.cardGroupId}`
+          : `guest:${g.id}`;
 
     for (let i = 0; i < guests.length; i += BATCH_SIZE) {
       const batch = guests.slice(i, i + BATCH_SIZE);

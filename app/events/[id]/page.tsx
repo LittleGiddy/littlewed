@@ -24,6 +24,7 @@ interface Guest {
   routingChannel: string;
   guestType: string | null;
   guestCount: number | null;
+  groupTotal?: number | null;
 }
 
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
@@ -73,6 +74,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const doubleCount = guests.filter(g => g.guestType?.toUpperCase() === 'DOUBLE').length;
   const familiaCount = guests.filter(g => g.guestType?.toUpperCase() === 'FAMILIA').length;
   const wakweCount = guests.filter(g => g.guestType?.toUpperCase() === 'WAKWE').length;
+  const groupCount = guests.filter(g => g.guestType?.toUpperCase() === 'GROUP').length;
   const singleCount = guests.filter(g => g.guestType?.toUpperCase() === 'SINGLE' || !g.guestType).length;
 
   return (
@@ -136,6 +138,9 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               </span>
               <span className="flex items-center gap-1 text-warn bg-warn-soft px-2 py-0.5 rounded-full">
                 <UsersIcon size={12} /> {wakweCount}
+              </span>
+              <span className="flex items-center gap-1 text-success bg-success-soft px-2 py-0.5 rounded-full">
+                <UsersIcon size={12} /> {groupCount}
               </span>
               <span className="flex items-center gap-1 text-success bg-success-soft px-2 py-0.5 rounded-full">
                 <MessageCircle size={12} /> {whatsappCount}
@@ -202,7 +207,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                         <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-lg ${
                           guest.guestType.toUpperCase() === 'DOUBLE'
                             ? 'bg-purple-100 text-purple-700'
-                            : ['FAMILIA', 'WAKWE'].includes(guest.guestType.toUpperCase())
+                            : ['FAMILIA', 'WAKWE', 'GROUP'].includes(guest.guestType.toUpperCase())
                               ? 'bg-teal-100 text-teal-700'
                               : 'bg-blue-100 text-blue-700'
                         }`}>
@@ -213,8 +218,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                           ) : (
                             <User size={13} />
                           )}
-                          {(guest.guestType.toUpperCase() === 'FAMILIA' || guest.guestType.toUpperCase() === 'WAKWE')
-                            ? `${guest.guestType} ${guest.guestCount || ''}`.trim()
+                          {['FAMILIA', 'WAKWE', 'GROUP'].includes(guest.guestType.toUpperCase())
+                            ? `${guest.guestType} ${guest.groupTotal ?? guest.guestCount ?? ''}`.trim()
                             : guest.guestType}
                         </span>
                       ) : (

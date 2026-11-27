@@ -8,18 +8,23 @@ import { normalizePhone } from '@/lib/phone';
 import { parseGuestType, cardGroupIdCount, normalizeGuestTitle } from '@/lib/guestTypes';
 
 // ─── Helper: Generate a unique random card number ──────────────────────
-async function generateUniqueCardNumber(eventId: string): Promise<string> {
-  // Get all existing card numbers for this event
+async function generateUniqueCardNumber(eventId: string, reservedNumbers?: Set<string>): Promise<string> {
   const existingGuests = await prisma.guest.findMany({
     where: { eventId },
     select: { cardNumber: true },
   });
 
-  const existingNumbers = new Set(
-    existingGuests
+  const existingNumbers = new Set([
+    ...existingGuests
       .map(g => g.cardNumber)
-      .filter((num): num is string => num !== null)
-  );
+      .filter((num): num is string => num !== null),
+    ...(reservedNumbers ?? []),
+  ]);
+  const reserve = (num: string) => {
+    existingNumbers.add(num);
+    reservedNumbers?.add(num);
+    return num;
+  };
 
   // Try up to 100 times to find a unique random number
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -28,7 +33,7 @@ async function generateUniqueCardNumber(eventId: string): Promise<string> {
     const cardNumber = randomNum.toString().padStart(5, '0');
     
     if (!existingNumbers.has(cardNumber)) {
-      return cardNumber;
+      return reserve(cardNumber);
     }
   }
 
@@ -39,10 +44,10 @@ async function generateUniqueCardNumber(eventId: string): Promise<string> {
   // If even the fallback exists (unlikely), add a random suffix
   if (existingNumbers.has(fallbackNumber)) {
     const suffix = Math.floor(100 + Math.random() * 900).toString();
-    return (parseInt(fallbackNumber) + parseInt(suffix)).toString().padStart(5, '0').slice(-5);
+    return reserve((parseInt(fallbackNumber) + parseInt(suffix)).toString().padStart(5, '0').slice(-5));
   }
   
-  return fallbackNumber;
+  return reserve(fallbackNumber);
 }
 
 // ─── Helper: Check WhatsApp with rate limiting ──────────────────────────
@@ -161,25 +166,36 @@ export async function POST(req: NextRequest) {
     let smsCount = 0;
 
     const guestsToInsert = [];
-    // Maps a shared-card group id to the card number assigned to that group,
-    // so all rows in a shared DOUBLE card reuse the same card number.
-    const groupCardNumbers = new Map<string, string>();
+    const reservedNumbers = new Set<string>();
+    const sharedGroupCardNumbers = new Map<string, string>();
+    const sharedGroupIds = new Map<string, string>();
 
-    // ─── Sort guests by name to maintain consistent ordering ────────────
     const sortedGuests = [...uniqueGuests].sort((a, b) => {
-      // If cardNumber exists in the data, use it for sorting (for PDF imports)
       const aCard = a.cardNumber ? parseInt(a.cardNumber, 10) : 999999;
       const bCard = b.cardNumber ? parseInt(b.cardNumber, 10) : 999999;
       if (aCard !== 999999 && bCard !== 999999 && aCard !== bCard) {
         return aCard - bCard;
       }
-      // Otherwise sort by name
       return a.name.localeCompare(b.name);
     });
 
+    const sharedGroupSizes = new Map<string, number>();
+    for (const g of sortedGuests) {
+      const rawGroupId = typeof g.cardGroupId === 'string' ? g.cardGroupId.trim() : '';
+      const parsed = parseGuestType(g.guestType);
+      const isCountUp =
+        parsed.type === 'GROUP' ||
+        parsed.type === 'FAMILIA' ||
+        parsed.type === 'WAKWE' ||
+        cardGroupIdCount(rawGroupId) !== null;
+      if (rawGroupId && !isCountUp) {
+        sharedGroupSizes.set(rawGroupId, (sharedGroupSizes.get(rawGroupId) || 0) + 1);
+      }
+    }
+
     for (const g of sortedGuests) {
       let routingChannel = 'sms';
-      
+
       if (detectWhatsApp && g.phone) {
         try {
           const result = await checkWhatsAppWithRetry(g.phone);
@@ -197,38 +213,63 @@ export async function POST(req: NextRequest) {
         smsCount++;
       }
 
-      // ─── Guest type & shared card grouping ──────────────────────────
-      // Rows that share a non-empty `cardGroupId` form a shared DOUBLE
-      // card (two guests, one card number, one composed card image).
-      // FAMILIA/WAKWE keep their own type with a group count.
       const rawGroupId = typeof g.cardGroupId === 'string' ? g.cardGroupId.trim() : '';
-      const isGrouped = rawGroupId.length > 0;
       const parsed = parseGuestType(g.guestType);
-      // A numeric group label ("Watu 20") carries its own scan count, so it is
-      // not forced into DOUBLE; a plain shared group (no number) still is.
-      const groupHasCount = cardGroupIdCount(rawGroupId) !== null;
-      const guestType = isGrouped && !groupHasCount && parsed.type === 'SINGLE' ? 'DOUBLE' : parsed.type;
-      const guestCount = parsed.type === 'FAMILIA' || parsed.type === 'WAKWE' ? parsed.count : null;
+      const labelCount = cardGroupIdCount(rawGroupId);
+      const isCountUp =
+        parsed.type === 'GROUP' ||
+        parsed.type === 'FAMILIA' ||
+        parsed.type === 'WAKWE' ||
+        labelCount !== null;
+      const count = parsed.count ?? labelCount;
+      const isSharedGroup = rawGroupId.length > 0 && !isCountUp;
 
-      // ─── Card number: reuse the group's number or mint a new one ──────
       let cardNumber: string;
-      if (isGrouped && groupCardNumbers.has(rawGroupId)) {
-        cardNumber = groupCardNumbers.get(rawGroupId)!;
-      } else {
-        cardNumber = await generateUniqueCardNumber(eventId);
-        if (isGrouped) {
-          groupCardNumbers.set(rawGroupId, cardNumber);
+      let checkInGroupId: string | null = null;
+      let guestType = parsed.type;
+      let guestCount: number | null = null;
+      let groupTotal: number | null = null;
+      let cardGroupId: string | null = null;
+
+      if (isCountUp) {
+        guestType =
+          parsed.type === 'GROUP' || parsed.type === 'FAMILIA' || parsed.type === 'WAKWE'
+            ? parsed.type
+            : 'GROUP';
+        guestCount = count;
+        groupTotal = count;
+        checkInGroupId = randomBytes(12).toString('hex');
+        cardNumber = await generateUniqueCardNumber(eventId, reservedNumbers);
+        cardGroupId = rawGroupId || null;
+      } else if (isSharedGroup) {
+        guestType = parsed.type === 'SINGLE' ? 'DOUBLE' : parsed.type;
+        const size = Math.max(1, sharedGroupSizes.get(rawGroupId) || 1);
+        guestCount = size;
+        groupTotal = size;
+        cardGroupId = rawGroupId;
+        if (!sharedGroupIds.has(rawGroupId)) {
+          sharedGroupIds.set(rawGroupId, randomBytes(12).toString('hex'));
+          sharedGroupCardNumbers.set(
+            rawGroupId,
+            await generateUniqueCardNumber(eventId, reservedNumbers)
+          );
         }
+        checkInGroupId = sharedGroupIds.get(rawGroupId) ?? null;
+        cardNumber = sharedGroupCardNumbers.get(rawGroupId)!;
+      } else {
+        cardNumber = await generateUniqueCardNumber(eventId, reservedNumbers);
       }
 
       guestsToInsert.push({
         name: g.name.trim(),
         phone: g.phone,
         title: normalizeGuestTitle(g.title),
-        cardNumber: cardNumber,
-        guestType: guestType,
-        guestCount: guestCount,
-        cardGroupId: isGrouped ? rawGroupId : null,
+        cardNumber,
+        guestType,
+        guestCount,
+        groupTotal,
+        checkInGroupId,
+        cardGroupId,
         email: null,
         eventId,
         routingChannel,

@@ -37,8 +37,13 @@ export interface ScanResultCardGuest {
   maxCheckIns: number;
   fullyCheckedIn: boolean;
   sharedGroup?: boolean;
+  groupCard?: boolean;
+  groupLabel?: string | null;
+  groupTotal?: number | null;
+  remainingCheckIns?: number;
   groupMembers?: { id: string; name: string; checkedIn: boolean }[];
   cardGroupId?: string | null;
+  checkInGroupId?: string | null;
   /** True for the single event-level external QR (no Guest row; unlimited scans). */
   external?: boolean;
   phone?: string | null;
@@ -69,6 +74,7 @@ function guestTypeTone(guest: ScanResultCardGuest): AppChipTone {
   if (type === 'DOUBLE') return 'brand';
   if (type === 'FAMILIA') return 'success';
   if (type === 'WAKWE') return 'warn';
+  if (type === 'GROUP') return 'success';
   return 'neutral';
 }
 
@@ -196,6 +202,24 @@ export default function ScanResultCard({
             ) : null}
             {isExternal ? <AppChip tone="warn">Event QR</AppChip> : null}
           </div>
+
+          {guest.groupCard ? (
+            <div className="rounded-tap border border-success/20 bg-success/10 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-success">
+                  Group card · {guest.groupLabel || guestTypeBadge(guest.guestType, guest.guestCount)}
+                </span>
+                <span className="tabular-nums text-[13px] font-bold text-gray-900">
+                  {guest.checkInCount}/{guest.maxCheckIns}
+                </span>
+              </div>
+              <p className="mt-1 text-[13px] text-gray-700">
+                {guest.fullyCheckedIn
+                  ? 'All guests on this card are checked in.'
+                  : `${guest.remainingCheckIns ?? Math.max(0, guest.maxCheckIns - guest.checkInCount)} check-in${(guest.remainingCheckIns ?? Math.max(0, guest.maxCheckIns - guest.checkInCount)) === 1 ? '' : 's'} remaining`}
+              </p>
+            </div>
+          ) : null}
 
           {checkedInAt || guest.phone || guest.routingChannel ? (
             <dl className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">

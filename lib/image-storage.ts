@@ -60,7 +60,7 @@ function getGuestFullName(guest: any): string {
 export function composeCardName(guest: any, groupMembers: any[] = []): string {
   const primaryName = getGuestFullName(guest);
 
-  if (!guest.cardGroupId || groupMembers.length === 0) {
+  if ((!guest.checkInGroupId && !guest.cardGroupId) || groupMembers.length === 0) {
     return primaryName;
   }
 
@@ -301,7 +301,7 @@ export async function generateCardForGuest(
     const guestTitle = guest?.title || '';
     const cardNumber = guest?.cardNumber || '';
     // FAMILIA/WAKWE render with their group count, e.g. "Familia 30".
-    const guestType = guestTypeLabel(guest?.guestType, guest?.guestCount);
+    const guestType = guestTypeLabel(guest?.guestType, guest?.groupTotal ?? guest?.guestCount);
     const eventName = event?.name || '';
     const eventDate = event?.date ? new Date(event.date).toLocaleDateString('sw-TZ', {
       day: 'numeric',
@@ -517,14 +517,21 @@ export async function generateAndStoreCardForGuest(guestId: string): Promise<str
   // ─── Group-aware shared DOUBLE card ─────────────────────────────────
   // If this guest is part of a shared card group, generate ONE composed
   // image (both names) and store the same URL on every group member.
-  const groupMembers = guest.cardGroupId
+  const groupMembers = guest.checkInGroupId
     ? await prisma.guest.findMany({
         where: {
           eventId: guest.eventId,
-          cardGroupId: guest.cardGroupId,
+          checkInGroupId: guest.checkInGroupId,
         },
       })
-    : [];
+    : guest.cardGroupId
+      ? await prisma.guest.findMany({
+          where: {
+            eventId: guest.eventId,
+            cardGroupId: guest.cardGroupId,
+          },
+        })
+      : [];
 
   const displayName = composeCardName(guest, groupMembers);
   const imageUrl = await generateCardForGuest(guest, event, cardBuffer, displayName);

@@ -384,11 +384,13 @@ model Guest {
   reminderCount         Int       @default(0)
   lastSendStatus        String? // "SENT" | "FAILED" | "SKIPPED_LIMIT" | "NOT_SENT" - last WhatsApp attempt outcome
   lastSendError         String? // error/reason for the last send attempt
-  guestType             String?   @default("SINGLE") // SINGLE | DOUBLE | FAMILIA | WAKWE
+  guestType             String?   @default("SINGLE") // SINGLE | DOUBLE | FAMILIA | WAKWE | GROUP
   guestCount            Int? // Total people for FAMILIA/WAKWE groups (determines allowed scans)
+  groupTotal            Int? // Total people for GROUP cards (determines allowed scans)
   title                 String? // honorific, e.g. "Mr" — NULL when the guest has no title
   cardNumber            String?
   cardGroupId           String? // Shared by guests on a multi-person (DOUBLE) card
+  checkInGroupId        String? // Real identity of a check-in card, independent of its label
   waId                  String? // WhatsApp ID from Meta
   passCode              String?   @unique
 
@@ -403,6 +405,7 @@ model Guest {
   @@index([phone])
   @@index([cardNumber])
   @@index([cardGroupId])
+  @@index([eventId, checkInGroupId])
   @@index([passCode])
 }
 

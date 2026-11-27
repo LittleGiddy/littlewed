@@ -1929,6 +1929,7 @@ export default function InvitationDesigner() {
                     { v: 'DOUBLE', label: 'Double' },
                     { v: 'FAMILIA', label: 'Familia (30)' },
                     { v: 'WAKWE', label: 'Wakwe' },
+                    { v: 'GROUP', label: 'Group' },
                   ].map((opt) => (
                     <option key={opt.v} value={opt.v}>{opt.label}</option>
                   ))}

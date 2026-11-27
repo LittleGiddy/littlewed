@@ -37,6 +37,7 @@ export async function GET(
         phone: true,
         guestType: true,
         guestCount: true,
+        groupTotal: true,
         cardNumber: true,
         passCode: true,
         invitationCard: true,
@@ -44,6 +45,7 @@ export async function GET(
         checkInCount: true,     // ✅ Check-in progress (needed for check-in status)
         checkedInAt: true,      // ✅ When they checked in
         cardGroupId: true,      // ✅ Shared DOUBLE card group
+        checkInGroupId: true,
         routingChannel: true,   // ✅ Add for completeness (used in UI)
         attending: true,        // ✅ Add for completeness
         invitationSentAt: true,

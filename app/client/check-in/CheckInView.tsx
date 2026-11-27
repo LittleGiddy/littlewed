@@ -28,7 +28,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import jsQR from 'jsqr';
-import { guestTypeBadge, guestRecordMaxScans, cardGroupIdCount, cardTotalScans } from '@/lib/guestTypes';
+import { guestTypeBadge, guestRecordMaxScans } from '@/lib/guestTypes';
+import { cardIdentity, cardTotal, isCountUpCard } from '@/lib/checkInCards';
 import ScanResultCard from '@/app/components/ScanResultCard';
 import { phoneMatches } from '@/lib/phone';
 import { useReducedMotion } from '@/lib/motion';
@@ -52,6 +53,7 @@ interface Guest {
   cardNumber: string | null;
   guestType: string | null;
   guestCount?: number | null;
+  groupTotal?: number | null;
   checkInCount: number;
   checkedIn: boolean;
   checkedInAt: string | null;
@@ -59,6 +61,7 @@ interface Guest {
   routingChannel: string;
   createdAt: string;
   cardGroupId: string | null;
+  checkInGroupId?: string | null;
 }
 
 /** The richer shape `/api/check-in` returns for the guest that just scanned. */
@@ -68,6 +71,9 @@ interface ScanResult {
     fullyCheckedIn: boolean;
     maxCheckIns: number;
     sharedGroup?: boolean;
+    groupCard?: boolean;
+    groupLabel?: string | null;
+    remainingCheckIns?: number;
     groupMembers?: { id: string; name: string; checkedIn: boolean }[];
     /** True for the single event-level external QR (no Guest row; unlimited scans). */
     external?: boolean;
@@ -183,6 +189,7 @@ function guestTypeTone(guest: Guest): AppChipTone {
   if (type === 'DOUBLE') return 'brand';
   if (type === 'FAMILIA') return 'success';
   if (type === 'WAKWE') return 'warn';
+  if (type === 'GROUP') return 'success';
   return 'neutral';
 }
 
@@ -490,18 +497,22 @@ export default function CheckInView({
   };
 
   // ─── Guest actions ──────────────────────────────────────────────────
-  const groupMembersFor = (guest: Guest, list: Guest[] = guests) =>
-    guest.cardGroupId ? list.filter((g) => g.cardGroupId === guest.cardGroupId) : [];
+  const groupMembersFor = useCallback(
+    (guest: Guest, list: Guest[] = guests) => {
+      const key = cardIdentity(guest);
+      return key ? list.filter((g) => cardIdentity(g) === key) : [];
+    },
+    [guests]
+  );
 
-  // Rows sharing a cardGroupId are one card; the label count (if any) wins.
-  const groupSizeFor = (guest: Guest, list: Guest[] = guests) =>
-    guest.cardGroupId ? list.filter((g) => g.cardGroupId === guest.cardGroupId).length : 1;
+  const groupSizeFor = useCallback(
+    (guest: Guest, list: Guest[] = guests) => groupMembersFor(guest, list).length || 1,
+    [groupMembersFor, guests]
+  );
 
-  // A numeric label ("Watu 20") means the card is ONE count-up bucket, not a
-  // set of people, so force/group actions target the whole card.
-  const isNumericGroupCard = (guest: Guest) => cardGroupIdCount(guest.cardGroupId) !== null;
+  const isNumericGroupCard = (guest: Guest) => isCountUpCard(guest);
   const cardTotalFor = (guest: Guest, list: Guest[] = guests) =>
-    cardTotalScans(guest.cardGroupId, groupSizeFor(guest, list));
+    cardTotal(guest, groupSizeFor(guest, list));
 
   const isGuestFully = (guest: Guest, list: Guest[] = guests) =>
     (guest.checkInCount || 0) >= maxScansFor(guest, groupSizeFor(guest, list));
@@ -802,11 +813,11 @@ export default function CheckInView({
       arrived,
       percent: expected > 0 ? Math.round((arrived / expected) * 100) : 0,
     };
-  }, [guests]);
+  }, [guests, groupSizeFor]);
 
   const filteredGuests = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
-    let filtered = guests.filter((guest) => {
+    const filtered = guests.filter((guest) => {
       if (statusFilter !== 'all' && classify(guest, groupSizeFor(guest)) !== statusFilter) return false;
       if (!term) return true;
       const nameMatch = fullName(guest).toLowerCase().includes(term);
@@ -846,7 +857,7 @@ export default function CheckInView({
       }
     });
     return filtered;
-  }, [guests, searchTerm, statusFilter, sortBy]);
+  }, [guests, groupSizeFor, searchTerm, statusFilter, sortBy]);
 
   // ─── Missing event ──────────────────────────────────────────────────
   if (!eventId) {
