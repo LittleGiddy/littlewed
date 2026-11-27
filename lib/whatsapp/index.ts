@@ -1,5 +1,8 @@
 // lib/whatsapp/index.ts
 
+import sharp from 'sharp';
+import { v2 as cloudinary } from 'cloudinary';
+
 const NEXTSMS_TOKEN = process.env.NEXTSMS_TOKEN!;
 const DEFAULT_NEXTSMS_ACCOUNT = process.env.NEXTSMS_ACCOUNT || '';
 const NEXTSMS_API_URL = 'https://messaging-service.co.tz/api/whatsapp/v2/text/single';
@@ -44,6 +47,69 @@ export interface SendWhatsAppResult {
   data?: any;
 }
 
+const MAX_WHATSAPP_IMAGE_BYTES = 3 * 1024 * 1024;
+const WHATSAPP_IMAGE_TRANSFORMATION = 'f_jpg,q_auto:good,w_1600';
+
+cloudinary.config({
+  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+function cloudinaryDeliveryUrl(file: string): string | null {
+  try {
+    const url = new URL(file);
+    if (url.hostname !== 'res.cloudinary.com') return null;
+    const marker = url.pathname.match(/\/image\/(?:upload|fetch)\//)?.[0];
+    if (!marker) return null;
+
+    const markerIndex = url.pathname.indexOf(marker);
+    const prefix = url.pathname.slice(0, markerIndex + marker.length);
+    const segments = url.pathname.slice(markerIndex + marker.length).split('/');
+    if (segments.some((segment) => segment.startsWith('s--'))) return null;
+
+    const versionIndex = segments.findIndex((segment) => /^v\d+$/.test(segment));
+    segments.splice(versionIndex >= 0 ? versionIndex : 0, 0, WHATSAPP_IMAGE_TRANSFORMATION);
+    url.pathname = prefix + segments.join('/');
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+export async function toWhatsAppImageUrl(file: string | undefined): Promise<string | undefined> {
+  if (!file) return undefined;
+
+  const deliveryUrl = cloudinaryDeliveryUrl(file);
+  if (deliveryUrl) return deliveryUrl;
+
+  try {
+    const response = await fetch(file);
+    if (!response.ok) return file;
+
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (buffer.length <= MAX_WHATSAPP_IMAGE_BYTES) return file;
+
+    const compressed = await sharp(buffer)
+      .resize({ width: 1600, withoutEnlargement: true })
+      .jpeg({ quality: 78, mozjpeg: true })
+      .toBuffer();
+    if (compressed.length > MAX_WHATSAPP_IMAGE_BYTES) return file;
+
+    const uploaded = await cloudinary.uploader.upload(
+      `data:image/jpeg;base64,${compressed.toString('base64')}`,
+      {
+        public_id: `whatsapp-safe/${Date.now()}_${Math.random().toString(36).slice(2)}`,
+        resource_type: 'image',
+      }
+    );
+    return uploaded.secure_url || file;
+  } catch (error) {
+    console.error('[WhatsApp] Could not optimise header image:', error);
+    return file;
+  }
+}
+
 export async function sendWhatsAppTemplate({
   to,
   template,
@@ -81,7 +147,14 @@ export async function sendWhatsAppTemplate({
   }
 
   if (header) {
-    body.header = header;
+    const safeHeader: NonNullable<SendWhatsAppTemplateOptions['header']> = { ...header };
+    if (header.image?.file) {
+      safeHeader.image = {
+        ...header.image,
+        file: (await toWhatsAppImageUrl(header.image.file)) || header.image.file,
+      };
+    }
+    body.header = safeHeader;
   }
 
   if (button) {

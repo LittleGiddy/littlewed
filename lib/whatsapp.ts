@@ -1,5 +1,7 @@
 // lib/whatsapp.ts
 
+import { toWhatsAppImageUrl } from '@/lib/whatsapp/index';
+
 // ─── NexSMS Configuration ──────────────────────────────────────────────
 const NEXTSMS_API_URL = 'https://messaging-service.co.tz/api/whatsapp/v2/text/single';
 const NEXTSMS_TOKEN = process.env.NEXTSMS_TOKEN;
@@ -173,10 +175,9 @@ export async function sendWhatsAppMessage(params: SendMessageParams) {
           }, {} as Record<string, string>)]
         : undefined;
 
-      // Prepare header image if provided
       const header = imageUrl ? {
         image: {
-          file: imageUrl,
+          file: (await toWhatsAppImageUrl(imageUrl)) || imageUrl,
           name: 'Wedding Invitation',
         }
       } : undefined;
