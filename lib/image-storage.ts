@@ -2,7 +2,7 @@
 import './fonts';
 import { v2 as cloudinary } from 'cloudinary';
 import { prisma } from './prisma';
-import { generateQRFromCardNumber } from './qr';
+import { generateQRWithLogo } from './qr';
 import { guestTypeLabel } from './guestTypes';
 import { textSvg } from './cardFonts';
 import sharp from 'sharp';
@@ -428,11 +428,11 @@ export async function generateCardForGuest(
   try {
     let qrBuffer: Buffer;
     try {
-      qrBuffer = await generateQRFromCardNumber(cardNumber, qrSize, qrColor);
+      qrBuffer = await generateQRWithLogo(cardNumber, qrSize, qrColor, '#FFFFFF');
     } catch (colorError) {
       // Fall back to the default QR color once before giving up.
       console.error('[CardGen] QR color invalid, retrying with default:', colorError);
-      qrBuffer = await generateQRFromCardNumber(cardNumber, qrSize, '#0D4B4B');
+      qrBuffer = await generateQRWithLogo(cardNumber, qrSize, '#0D4B4B', '#FFFFFF');
     }
 
     let qrToComposite = qrBuffer;

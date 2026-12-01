@@ -1,7 +1,42 @@
 // lib/qr.ts
 import QRCode from 'qrcode';
 import sharp from 'sharp';
+import path from 'path';
 import { randomBytes } from 'crypto';
+
+const DEFAULT_QR_LOGO_PATH = path.join(process.cwd(), 'public', 'QR Logo-01.jpg');
+
+async function overlayLogoOnQR(qrBuffer: Buffer, size: number, logoPath: string = DEFAULT_QR_LOGO_PATH): Promise<Buffer> {
+  const logoSize = Math.round(size * 0.22);
+  const padding = Math.max(4, Math.round(size * 0.02));
+  const bgSize = logoSize + padding * 2;
+
+  const logo = await sharp(logoPath)
+    .resize(logoSize, logoSize, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 0 } })
+    .png()
+    .toBuffer();
+
+  const background = await sharp({
+    create: {
+      width: bgSize,
+      height: bgSize,
+      channels: 4,
+      background: { r: 255, g: 255, b: 255, alpha: 1 },
+    },
+  })
+    .png()
+    .toBuffer();
+
+  const logoBadge = await sharp(background)
+    .composite([{ input: logo, gravity: 'center' }])
+    .png()
+    .toBuffer();
+
+  return await sharp(qrBuffer)
+    .composite([{ input: logoBadge, gravity: 'center' }])
+    .png()
+    .toBuffer();
+}
 
 /**
  * Generate a QR code buffer from a card number
@@ -26,6 +61,24 @@ export async function generateQRFromCardNumber(
     },
     errorCorrectionLevel: 'M',
   });
+}
+
+export async function generateQRWithLogo(
+  data: string,
+  size: number = 400,
+  darkColor: string = '#000000',
+  lightColor: string = '#FFFFFF',
+  logoPath: string = DEFAULT_QR_LOGO_PATH
+): Promise<Buffer> {
+  const cleanData = data?.trim() || '00000';
+  const qrBuffer = await QRCode.toBuffer(cleanData, {
+    width: size,
+    margin: 2,
+    color: { dark: darkColor, light: lightColor },
+    errorCorrectionLevel: 'H',
+  });
+
+  return overlayLogoOnQR(qrBuffer, size, logoPath);
 }
 
 // ─── Generate QR code with custom colors ────────────────────────────────
