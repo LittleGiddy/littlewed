@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Phone } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { AppButton, AppCard, AppInput } from '@/components/ui';
 
 export default function SignupCompletePage() {
   const { data: session, status } = useSession();
@@ -26,7 +27,7 @@ export default function SignupCompletePage() {
       router.push('/client/dashboard');
       return;
     }
-    setNeedsPhone(true);
+    queueMicrotask(() => setNeedsPhone(true));
   }, [session, status, router]);
 
   const completeSignup = async (phoneNumber: string) => {
@@ -61,23 +62,27 @@ export default function SignupCompletePage() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F8FA]">
+      <div className="min-h-[100dvh] flex items-center justify-center bg-canvas px-4">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-brandtext animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Completing sign up...</p>
+          <Loader2 className="w-12 h-12 text-brand animate-spin mx-auto mb-4" aria-hidden="true" />
+          <p className="text-sm text-muted">Completing sign up...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F5F8FA] px-4">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-lg p-8">
-        <div className="w-14 h-14 rounded-card bg-brandbg flex items-center justify-center text-brandtext mx-auto mb-4">
-          {submitting ? <Loader2 className="w-7 h-7 animate-spin" /> : <Phone className="w-7 h-7" />}
+    <div className="min-h-[100dvh] flex items-center justify-center bg-canvas px-4 py-10">
+      <AppCard tone="raised" padded={false} className="w-full max-w-md p-6 sm:p-8">
+        <div className="w-14 h-14 rounded-card bg-brand text-white flex items-center justify-center mx-auto mb-4 shadow-brand-sm">
+          {submitting ? (
+            <Loader2 className="w-7 h-7 animate-spin" aria-hidden="true" />
+          ) : (
+            <Phone className="w-7 h-7" aria-hidden="true" />
+          )}
         </div>
-        <h1 className="font-display text-2xl font-bold text-gray-900 text-center">Almost there</h1>
-        <p className="text-sm text-gray-500 text-center mt-1 mb-6">
+        <h1 className="font-display text-2xl font-black text-ink text-center leading-tight">Almost there</h1>
+        <p className="text-sm text-muted text-center mt-1.5 mb-6 leading-relaxed">
           One last step: add your phone number so we can reach you about your account.
         </p>
         <form
@@ -90,23 +95,31 @@ export default function SignupCompletePage() {
             completeSignup(phone.trim());
           }}
           className="space-y-4"
+          aria-busy={needsPhone && submitting}
         >
-          <input
+          <AppInput
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="e.g., +255 700 000 000"
-            className="w-full p-3 text-center text-base border border-gray-200 rounded-tap focus:ring-2 focus:ring-brandring focus:border-transparent bg-gray-50"
+            aria-label="Phone number"
+            inputMode="tel"
+            autoComplete="tel"
+            className="text-center text-base tabular-nums h-12"
           />
-          <button
+          <AppButton
             type="submit"
-            disabled={submitting || !phone.trim()}
-            className="w-full py-3 bg-brandbg text-white rounded-tap font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+            size="lg"
+            fullWidth
+            loading={submitting}
+            loadingText="Finish Creating My Organization"
+            disabled={!phone.trim()}
+            className="tabular-nums"
           >
-            {submitting ? <Loader2 size={18} className="animate-spin" /> : 'Finish Creating My Organization'}
-          </button>
+            Finish Creating My Organization
+          </AppButton>
         </form>
-      </div>
+      </AppCard>
     </div>
   );
 }

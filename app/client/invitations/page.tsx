@@ -1,9 +1,35 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Send, RefreshCw, MessageCircle, Phone, CheckCircle, Clock, XCircle, Trash2, Edit2, Check, X, Square, CheckSquare, Users } from 'lucide-react';
+import {
+  Send,
+  RefreshCw,
+  MessageCircle,
+  Phone,
+  CheckCircle,
+  Clock,
+  Trash2,
+  Edit2,
+  Check,
+  X,
+  Users,
+  Loader2,
+  SearchX,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { confirmToast, isMassDelete } from '@/lib/confirmToast';
+import {
+  AppPageHeader,
+  AppStat,
+  AppChip,
+  AppButton,
+  AppCard,
+  AppEmptyState,
+  AppTableShell,
+  AppTableHead,
+  AppTableTh,
+  AppTableTd,
+  fieldClasses,
+} from '@/components/ui';
 
 interface Guest {
   id: string;
@@ -25,7 +51,6 @@ interface Event {
 }
 
 export default function GuestsPage() {
-  const router = useRouter();
   const [guests, setGuests] = useState<Guest[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -239,9 +264,9 @@ export default function GuestsPage() {
   };
 
   const getStatus = (guest: Guest) => {
-    if (guest.checkedIn) return { label: 'Checked In', icon: <CheckCircle size={16} className="text-[#1A7A4A]" /> };
-    if (guest.invitationSentAt) return { label: 'Sent', icon: <Send size={16} className="text-brandtext" /> };
-    return { label: 'Pending', icon: <Clock size={16} className="text-[#C07A20]" /> };
+    if (guest.checkedIn) return { label: 'Checked In', tone: 'success' as const, icon: <CheckCircle size={14} /> };
+    if (guest.invitationSentAt) return { label: 'Sent', tone: 'brand' as const, icon: <Send size={14} /> };
+    return { label: 'Pending', tone: 'warn' as const, icon: <Clock size={14} /> };
   };
 
   const stats = {
@@ -255,616 +280,370 @@ export default function GuestsPage() {
 
   const renderGuestItem = (guest: Guest) => {
     const status = getStatus(guest);
-    const statusClass = guest.checkedIn ? 'status-checked' : (guest.invitationSentAt ? 'status-sent' : 'status-pending');
     const isSelected = selected.has(guest.id);
     const isEditingName = editing?.id === guest.id && editing?.field === 'name';
     const isEditingPhone = editing?.id === guest.id && editing?.field === 'phone';
 
+    const editControls = (
+      <>
+        <button
+          onClick={() => saveEdit(guest)}
+          className="grid h-8 w-8 place-items-center rounded-tap text-success transition hover:bg-success-soft"
+          aria-label="Save"
+          type="button"
+        >
+          <Check size={16} />
+        </button>
+        <button
+          onClick={cancelEdit}
+          className="grid h-8 w-8 place-items-center rounded-tap text-danger transition hover:bg-danger-soft"
+          aria-label="Cancel"
+          type="button"
+        >
+          <X size={16} />
+        </button>
+      </>
+    );
+
     return (
       <div key={guest.id}>
         {/* Mobile Card */}
-        <div className="guest-card sm:hidden">
-          <div className="flex items-center gap-2 mb-2">
+        <AppCard padded={false} className="mb-2.5 p-4 sm:hidden">
+          <div className="flex items-start gap-2.5">
             <input
               type="checkbox"
               checked={isSelected}
               onChange={() => toggleSelect(guest.id)}
-              className="w-4 h-4 rounded border-gray-300 text-brandtext focus:ring-brandring"
+              className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 accent-brand focus:ring-brand/40"
             />
-            <div className="flex-1 min-w-0">
-              <div>
-                {isEditingName ? (
-                  <div className="flex items-center gap-1">
-                    <input
-                      type="text"
-                      value={editValue}
-                      onChange={(e) => setEditValue(e.target.value)}
-                      className="border rounded px-2 py-1 w-full text-sm focus:outline-none focus:ring-2 focus:ring-brandring"
-                      autoFocus
-                    />
-                    <button onClick={() => saveEdit(guest)} className="text-success hover:text-green-800"><Check size={16} /></button>
-                    <button onClick={cancelEdit} className="text-danger hover:text-danger"><X size={16} /></button>
-                  </div>
-                ) : (
-                  <span className="guest-name">{guest.name}</span>
-                )}
-                {isEditingPhone ? (
-                  <div className="flex items-center gap-1 mt-1">
-                    <input
-                      type="text"
-                      value={editValue}
-                      onChange={(e) => setEditValue(e.target.value)}
-                      className="border rounded px-2 py-1 w-full text-sm focus:outline-none focus:ring-2 focus:ring-brandring"
-                      autoFocus
-                    />
-                    <button onClick={() => saveEdit(guest)} className="text-success hover:text-green-800"><Check size={16} /></button>
-                    <button onClick={cancelEdit} className="text-danger hover:text-danger"><X size={16} /></button>
-                  </div>
-                ) : (
-                  <div className="guest-phone">{guest.phone}</div>
-                )}
-              </div>
+            <div className="min-w-0 flex-1">
+              {isEditingName ? (
+                <div className="flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={editValue}
+                    onChange={(e) => setEditValue(e.target.value)}
+                    className="w-full rounded-tap border border-gray-200 px-2.5 py-1.5 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+                    autoFocus
+                  />
+                  {editControls}
+                </div>
+              ) : (
+                <span className="text-[15px] font-semibold text-gray-900">{guest.name}</span>
+              )}
+              {isEditingPhone ? (
+                <div className="mt-1 flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={editValue}
+                    onChange={(e) => setEditValue(e.target.value)}
+                    className="w-full rounded-tap border border-gray-200 px-2.5 py-1.5 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+                    autoFocus
+                  />
+                  {editControls}
+                </div>
+              ) : (
+                <div className="mt-0.5 font-mono text-xs text-gray-400">{guest.phone}</div>
+              )}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`channel-badge ${guest.routingChannel === 'whatsapp' ? 'channel-whatsapp' : 'channel-sms'}`}>
-              {guest.routingChannel === 'whatsapp' ? <MessageCircle size={12} /> : <Phone size={12} />}
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <AppChip
+              tone={guest.routingChannel === 'whatsapp' ? 'whatsapp' : 'neutral'}
+              icon={guest.routingChannel === 'whatsapp' ? <MessageCircle size={11} /> : <Phone size={11} />}
+            >
               {guest.routingChannel === 'whatsapp' ? 'WhatsApp' : 'SMS'}
-            </span>
-            <span className={`status-badge ${statusClass}`}>
-              {status.icon} {status.label}
-            </span>
-            <span className="sent-date">
+            </AppChip>
+            <AppChip tone={status.tone} icon={status.icon}>
+              {status.label}
+            </AppChip>
+            <span className="text-[11px] text-gray-400">
               {guest.invitationSentAt ? new Date(guest.invitationSentAt).toLocaleString() : 'Not sent'}
             </span>
           </div>
-          <div className="mt-1 text-xs text-gray-500">
-            <span className="event-name">{guest.event.name}</span>
-            <span className="event-date ml-2">{new Date(guest.event.date).toLocaleDateString()}</span>
+
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
+            <span className="font-medium">{guest.event.name}</span>
+            <span className="text-gray-400">{new Date(guest.event.date).toLocaleDateString()}</span>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
-            <button
-              className="action-btn flex-1 sm:flex-none"
+
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
+            <AppButton
+              variant={guest.invitationSentAt ? 'outline' : 'primary'}
+              size="sm"
+              className="flex-1"
               onClick={() => resendInvitation(guest)}
               disabled={isResending(guest.id)}
+              loading={isResending(guest.id)}
             >
-              {isResending(guest.id) ? 'Sending...' : (guest.invitationSentAt ? 'Resend Invitation' : 'Send Invitation')}
-            </button>
-            <div className="flex items-center gap-1.5 shrink-0">
+              {guest.invitationSentAt ? 'Resend Invitation' : 'Send Invitation'}
+            </AppButton>
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 onClick={() => startEditing(guest, 'name')}
-                className="mobile-icon-btn"
+                className="grid h-11 w-11 place-items-center rounded-tap border border-gray-200 text-brand transition hover:bg-brand-soft"
                 title="Edit name"
+                type="button"
               >
-                <Edit2 size={14} />
+                <Edit2 size={15} />
               </button>
               <button
                 onClick={() => startEditing(guest, 'phone')}
-                className="mobile-icon-btn"
+                className="grid h-11 w-11 place-items-center rounded-tap border border-gray-200 text-brand transition hover:bg-brand-soft"
                 title="Edit phone"
+                type="button"
               >
-                <Phone size={14} />
+                <Phone size={15} />
               </button>
               <button
                 onClick={() => deleteGuest(guest.id)}
-                className="mobile-icon-btn mobile-icon-danger"
+                className="grid h-11 w-11 place-items-center rounded-tap border border-danger-border text-danger transition hover:bg-danger-soft"
                 title="Delete guest"
+                type="button"
               >
-                <Trash2 size={14} />
+                <Trash2 size={15} />
               </button>
             </div>
           </div>
-        </div>
+        </AppCard>
 
         {/* Desktop Table Row */}
-        <tr className="hidden sm:table-row hover:bg-gray-50/50">
-          <td className="px-4 py-3">
+        <tr className="hidden transition-colors hover:bg-gray-50/60 sm:table-row">
+          <AppTableTd className="w-10">
             <input
               type="checkbox"
               checked={isSelected}
               onChange={() => toggleSelect(guest.id)}
-              className="w-4 h-4 rounded border-gray-300 text-brandtext focus:ring-brandring"
+              className="h-4 w-4 rounded border-gray-300 accent-brand focus:ring-brand/40"
             />
-          </td>
-          <td className="px-4 py-3">
+          </AppTableTd>
+          <AppTableTd>
             {isEditingName ? (
               <div className="flex items-center gap-1">
                 <input
                   type="text"
                   value={editValue}
                   onChange={(e) => setEditValue(e.target.value)}
-                  className="border rounded px-2 py-1 w-full text-sm focus:outline-none focus:ring-2 focus:ring-brandring"
+                  className="w-full rounded-tap border border-gray-200 px-2.5 py-1.5 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
                   autoFocus
                 />
-                <button onClick={() => saveEdit(guest)} className="text-success hover:text-green-800"><Check size={16} /></button>
-                <button onClick={cancelEdit} className="text-danger hover:text-danger"><X size={16} /></button>
+                {editControls}
               </div>
             ) : (
               <div>
-                <div className="font-semibold">{guest.name}</div>
+                <div className="font-semibold text-gray-900">{guest.name}</div>
                 {isEditingPhone ? (
                   <div className="flex items-center gap-1">
                     <input
                       type="text"
                       value={editValue}
                       onChange={(e) => setEditValue(e.target.value)}
-                      className="border rounded px-2 py-1 w-full text-sm focus:outline-none focus:ring-2 focus:ring-brandring"
+                      className="w-full rounded-tap border border-gray-200 px-2.5 py-1.5 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
                       autoFocus
                     />
-                    <button onClick={() => saveEdit(guest)} className="text-success hover:text-green-800"><Check size={16} /></button>
-                    <button onClick={cancelEdit} className="text-danger hover:text-danger"><X size={16} /></button>
+                    {editControls}
                   </div>
                 ) : (
-                  <div className="text-xs text-gray-500 font-mono">{guest.phone}</div>
+                  <div className="font-mono text-xs text-gray-500">{guest.phone}</div>
                 )}
               </div>
             )}
-          </td>
-          <td className="px-4 py-3">
-            <div className="text-sm font-medium">{guest.event.name}</div>
+          </AppTableTd>
+          <AppTableTd>
+            <div className="text-sm font-medium text-gray-800">{guest.event.name}</div>
             <div className="text-xs text-gray-400">{new Date(guest.event.date).toLocaleDateString()}</div>
-          </td>
-          <td className="px-4 py-3">
-            {guest.routingChannel === 'whatsapp' ? (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-brandtext bg-brand/10 px-2 py-0.5 rounded-full">
-                <MessageCircle size={12} /> WhatsApp
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
-                <Phone size={12} /> SMS
-              </span>
-            )}
-          </td>
-          <td className="px-4 py-3 text-sm text-gray-500">
-            {guest.invitationSentAt ? new Date(guest.invitationSentAt).toLocaleString() : '-'}
-          </td>
-          <td className="px-4 py-3">
-            <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${statusClass === 'status-checked' ? 'bg-success-soft text-success' : statusClass === 'status-sent' ? 'bg-blue-50 text-brandtext' : 'bg-warn-soft text-warn'}`}>
-              {status.icon} {status.label}
-            </span>
-          </td>
-          <td className="px-4 py-3 text-right">
-            <div className="flex items-center justify-end gap-1.5">
-              <button onClick={() => startEditing(guest, 'name')} className="p-1.5 rounded-lg text-brandtext hover:bg-brandbg" title="Edit name"><Edit2 size={15} /></button>
-              <button onClick={() => startEditing(guest, 'phone')} className="p-1.5 rounded-lg text-brandtext hover:bg-brandbg" title="Edit phone"><Edit2 size={15} /></button>
-              <button onClick={() => deleteGuest(guest.id)} className="p-1.5 rounded-lg text-danger hover:bg-danger-soft" title="Delete guest"><Trash2 size={15} /></button>
+          </AppTableTd>
+          <AppTableTd>
+            <AppChip
+              tone={guest.routingChannel === 'whatsapp' ? 'whatsapp' : 'neutral'}
+              icon={guest.routingChannel === 'whatsapp' ? <MessageCircle size={11} /> : <Phone size={11} />}
+            >
+              {guest.routingChannel === 'whatsapp' ? 'WhatsApp' : 'SMS'}
+            </AppChip>
+          </AppTableTd>
+          <AppTableTd className="tabular-nums text-gray-500">
+            {guest.invitationSentAt ? new Date(guest.invitationSentAt).toLocaleString() : '—'}
+          </AppTableTd>
+          <AppTableTd>
+            <AppChip tone={status.tone} icon={status.icon}>
+              {status.label}
+            </AppChip>
+          </AppTableTd>
+          <AppTableTd align="right">
+            <div className="flex items-center justify-end gap-1">
               <button
-                className="inv-resend-btn ml-1.5"
+                onClick={() => startEditing(guest, 'name')}
+                className="grid h-9 w-9 place-items-center rounded-tap text-brand transition hover:bg-brand-soft"
+                title="Edit name"
+                type="button"
+              >
+                <Edit2 size={15} />
+              </button>
+              <button
+                onClick={() => startEditing(guest, 'phone')}
+                className="grid h-9 w-9 place-items-center rounded-tap text-brand transition hover:bg-brand-soft"
+                title="Edit phone"
+                type="button"
+              >
+                <Edit2 size={15} />
+              </button>
+              <button
+                onClick={() => deleteGuest(guest.id)}
+                className="grid h-9 w-9 place-items-center rounded-tap text-danger transition hover:bg-danger-soft"
+                title="Delete guest"
+                type="button"
+              >
+                <Trash2 size={15} />
+              </button>
+              <AppButton
+                variant={guest.invitationSentAt ? 'outline' : 'primary'}
+                size="sm"
+                className="ml-1.5"
                 onClick={() => resendInvitation(guest)}
                 disabled={isResending(guest.id)}
+                loading={isResending(guest.id)}
               >
-                {isResending(guest.id) ? 'Sending...' : (guest.invitationSentAt ? 'Resend' : 'Send Now')}
-              </button>
+                {guest.invitationSentAt ? 'Resend' : 'Send Now'}
+              </AppButton>
             </div>
-          </td>
+          </AppTableTd>
         </tr>
       </div>
     );
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap');
+    <div className="mx-auto max-w-6xl">
+      <AppPageHeader
+        eyebrow="Guest Management"
+        title={<>All <span className="text-coral">Guests</span></>}
+        description="View and manage all your guests across events."
+        actions={
+          <AppButton variant="outline" onClick={fetchData} icon={<RefreshCw size={15} />}>
+            Refresh
+          </AppButton>
+        }
+      />
 
-        .page-header {
-          display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          margin-bottom: 32px;
-          gap: 16px;
-          flex-wrap: wrap;
-        }
-
-        .page-eyebrow {
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 1.5px;
-          text-transform: uppercase;
-          color: var(--color-brand);
-          margin-bottom: 6px;
-        }
-
-        .page-title {
-          font-family: 'Playfair Display', serif;
-          font-size: 32px;
-          font-weight: 900;
-          color: #0D1B1B;
-          line-height: 1.1;
-          letter-spacing: -0.5px;
-        }
-
-        .page-title span { color: var(--color-coral); }
-
-        .page-sub {
-          color: #7A8FA6;
-          font-size: 14px;
-          margin-top: 6px;
-          font-weight: 400;
-        }
-
-        .stats-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-          gap: 12px;
-          margin-bottom: 32px;
-        }
-
-        .stat-card {
-          background: white;
-          border-radius: 16px;
-          padding: 16px 12px;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.05);
-          text-align: center;
-        }
-        .stat-value {
-          font-family: 'Playfair Display', serif;
-          font-size: 28px;
-          font-weight: 900;
-          color: #0D1B1B;
-        }
-        .stat-label {
-          font-size: 12px;
-          color: #9BAAB8;
-          font-weight: 600;
-          margin-top: 4px;
-        }
-
-        .filters {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 12px;
-          margin-bottom: 24px;
-        }
-
-        .filter-select {
-          padding: 8px 12px;
-          border: 1.5px solid #E2EAF0;
-          border-radius: 10px;
-          font-size: 13px;
-          font-family: inherit;
-          background: white;
-          outline: none;
-          transition: border-color 0.15s;
-        }
-        .filter-select:focus {
-          border-color: var(--color-brand);
-        }
-
-        .refresh-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 16px;
-          border: 1.5px solid #E2EAF0;
-          border-radius: 10px;
-          background: white;
-          font-size: 13px;
-          font-weight: 600;
-          font-family: inherit;
-          cursor: pointer;
-          transition: border-color 0.15s, color 0.15s;
-        }
-        .refresh-btn:hover {
-          border-color: var(--color-brand);
-          color: var(--color-brand);
-        }
-
-        .table-wrap {
-          background: white;
-          border-radius: 20px;
-          border: 1.5px solid #E2EAF0;
-          overflow: hidden;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        }
-
-        .inv-resend-btn {
-          background: none;
-          border: 1.5px solid #E2EAF0;
-          border-radius: 8px;
-          padding: 4px 10px;
-          font-size: 12px;
-          font-weight: 600;
-          font-family: inherit;
-          cursor: pointer;
-          color: var(--color-brand);
-          transition: background 0.15s, border-color 0.15s;
-          white-space: nowrap;
-        }
-        .inv-resend-btn:hover {
-          background: rgba(13,75,75,0.06);
-          border-color: var(--color-brand);
-        }
-        .inv-resend-btn:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-
-        .empty-state {
-          padding: 48px 24px;
-          text-align: center;
-          color: #9BAAB8;
-        }
-        .empty-icon {
-          font-size: 40px;
-          margin-bottom: 12px;
-        }
-
-        .guest-card {
-          background: white;
-          border-radius: 12px;
-          padding: 14px 16px;
-          border: 1px solid #E2EAF0;
-          margin-bottom: 10px;
-          transition: border-color 0.15s;
-        }
-        .guest-card:hover {
-          border-color: var(--color-brand);
-        }
-        .guest-card .guest-name {
-          font-weight: 700;
-          color: #0D1B1B;
-          font-size: 15px;
-        }
-        .guest-card .guest-phone {
-          font-size: 12px;
-          color: #9BAAB8;
-          font-family: monospace;
-        }
-        .guest-card .event-name {
-          font-size: 13px;
-          font-weight: 500;
-          color: #4A6072;
-        }
-        .guest-card .event-date {
-          font-size: 11px;
-          color: #9BAAB8;
-        }
-        .guest-card .channel-badge {
-          font-size: 11px;
-          font-weight: 600;
-          padding: 2px 8px;
-          border-radius: 20px;
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-        }
-        .guest-card .channel-whatsapp {
-          background: rgba(13,75,75,0.08);
-          color: var(--color-brand);
-        }
-        .guest-card .channel-sms {
-          background: #F0F4F8;
-          color: #4A6072;
-        }
-        .guest-card .status-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-          font-size: 12px;
-          font-weight: 600;
-          padding: 2px 8px;
-          border-radius: 20px;
-        }
-        .guest-card .status-pending { background: #FFF3E0; color: #C07A20; }
-        .guest-card .status-sent { background: #E3F2FD; color: var(--color-brand); }
-        .guest-card .status-checked { background: #E8F5E9; color: #1A7A4A; }
-        .guest-card .sent-date {
-          font-size: 11px;
-          color: #9BAAB8;
-        }
-        .guest-card .action-btn {
-          background: none;
-          border: 1.5px solid #E2EAF0;
-          border-radius: 8px;
-          padding: 4px 12px;
-          font-size: 12px;
-          font-weight: 600;
-          font-family: inherit;
-          cursor: pointer;
-          color: var(--color-brand);
-          transition: background 0.15s, border-color 0.15s;
-          white-space: nowrap;
-        }
-        .guest-card .action-btn:hover {
-          background: rgba(13,75,75,0.06);
-          border-color: var(--color-brand);
-        }
-        .guest-card .action-btn:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-        .guest-card .mobile-icon-btn {
-          width: 34px;
-          height: 34px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 10px;
-          border: 1.5px solid #E2EAF0;
-          background: white;
-          color: var(--color-brand);
-          transition: background 0.15s, border-color 0.15s;
-        }
-        .guest-card .mobile-icon-btn:hover {
-          background: rgba(13,75,75,0.06);
-          border-color: var(--color-brand);
-        }
-        .guest-card .mobile-icon-danger {
-          color: #C0392B;
-          border-color: #FECACA;
-        }
-        .guest-card .mobile-icon-danger:hover {
-          background: #FEF2F2;
-          border-color: #FCA5A5;
-        }
-
-        .bulk-bar {
-          background: white;
-          padding: 10px 16px;
-          border-radius: 12px;
-          border: 1px solid #E2EAF0;
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 12px;
-          margin-bottom: 16px;
-        }
-        .bulk-bar .selected-info {
-          font-size: 14px;
-          font-weight: 600;
-          color: #0D1B1B;
-        }
-        .bulk-bar button {
-          background: none;
-          border: 1.5px solid #E2EAF0;
-          border-radius: 8px;
-          padding: 4px 14px;
-          font-size: 13px;
-          font-weight: 600;
-          font-family: inherit;
-          cursor: pointer;
-          transition: border-color 0.15s, background 0.15s;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          white-space: nowrap;
-        }
-        .bulk-bar button:hover {
-          border-color: var(--color-brand);
-          background: rgba(13,75,75,0.04);
-        }
-        .bulk-bar .send-btn {
-          background: var(--color-brand);
-          color: white;
-          border-color: var(--color-brand);
-        }
-        .bulk-bar .send-btn:hover {
-          background: #0A3939;
-        }
-        .bulk-bar .delete-btn {
-          color: #C0392B;
-          border-color: #FECACA;
-        }
-        .bulk-bar .delete-btn:hover {
-          background: #FEF2F2;
-        }
-
-        @media (max-width: 640px) {
-          .page-title { font-size: 28px; }
-          .stats-grid { grid-template-columns: repeat(2, 1fr); }
-          .filter-select { flex: 1; min-width: 120px; }
-          .bulk-bar { flex-direction: column; align-items: stretch; gap: 8px; }
-          .bulk-bar .selected-info { text-align: center; }
-          .bulk-bar button { justify-content: center; }
-        }
-      `}</style>
-
-      <div className="page-header">
-        <div>
-          <div className="page-eyebrow">Guest Management</div>
-          <h1 className="page-title">All <span>Guests</span></h1>
-          <p className="page-sub">View and manage all your guests across events.</p>
-        </div>
-        <button className="refresh-btn" onClick={fetchData}>
-          <RefreshCw size={14} /> Refresh
-        </button>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 lg:grid-cols-4">
+        <AppStat label="Total Guests" value={stats.total} icon={<Users size={18} />} tone="brand" />
+        <AppStat label="Pending" value={stats.pending} icon={<Clock size={18} />} tone="warn" />
+        <AppStat label="Sent" value={stats.sent} icon={<Send size={18} />} tone="brand" />
+        <AppStat label="Checked In" value={stats.checkedIn} icon={<CheckCircle size={18} />} tone="success" />
       </div>
 
-      <div className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-value">{stats.total}</div>
-          <div className="stat-label">Total Guests</div>
+      <div className="mt-5 rounded-card border border-gray-200/80 bg-white p-3 shadow-elev-1 sm:mt-6 sm:p-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <select
+            className={`${fieldClasses} pr-8`}
+            value={filterEvent}
+            onChange={e => setFilterEvent(e.target.value)}
+            aria-label="Filter by event"
+          >
+            <option value="">All Events</option>
+            {events.map(e => (
+              <option key={e.id} value={e.id}>{e.name}</option>
+            ))}
+          </select>
+          <select
+            className={`${fieldClasses} pr-8`}
+            value={filterStatus}
+            onChange={e => setFilterStatus(e.target.value)}
+            aria-label="Filter by status"
+          >
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="sent">Sent</option>
+            <option value="checked_in">Checked In</option>
+          </select>
+          <select
+            className={`${fieldClasses} pr-8`}
+            value={filterChannel}
+            onChange={e => setFilterChannel(e.target.value)}
+            aria-label="Filter by channel"
+          >
+            <option value="">All Channels</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="sms">SMS</option>
+          </select>
         </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.pending}</div>
-          <div className="stat-label">Pending</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.sent}</div>
-          <div className="stat-label">Sent</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{stats.checkedIn}</div>
-          <div className="stat-label">Checked In</div>
-        </div>
-      </div>
-
-      <div className="filters">
-        <select className="filter-select" value={filterEvent} onChange={e => setFilterEvent(e.target.value)}>
-          <option value="">All Events</option>
-          {events.map(e => (
-            <option key={e.id} value={e.id}>{e.name}</option>
-          ))}
-        </select>
-        <select className="filter-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-          <option value="">All Status</option>
-          <option value="pending">Pending</option>
-          <option value="sent">Sent</option>
-          <option value="checked_in">Checked In</option>
-        </select>
-        <select className="filter-select" value={filterChannel} onChange={e => setFilterChannel(e.target.value)}>
-          <option value="">All Channels</option>
-          <option value="whatsapp">WhatsApp</option>
-          <option value="sms">SMS</option>
-        </select>
       </div>
 
       {selected.size > 0 && (
-        <div className="bulk-bar">
-          <span className="selected-info">{selected.size} selected</span>
-          <button onClick={toggleSelectAll}>Deselect All</button>
-          <button className="send-btn" onClick={bulkSend} disabled={resending.size > 0 || deleting}>
-            {resending.size > 0 ? 'Sending...' : <><Send size={14} /> Send Selected</>}
-          </button>
-          <button className="delete-btn" onClick={bulkDelete} disabled={deleting || resending.size > 0}>
-            {deleting ? 'Deleting...' : <><Trash2 size={14} /> Delete Selected</>}
-          </button>
-        </div>
+        <AppCard tone="tinted" padded={false} className="mt-4 flex flex-wrap items-center gap-2.5 p-3 sm:p-3.5">
+          <span className="mr-auto text-sm font-semibold tabular-nums text-brand">{selected.size} selected</span>
+          <AppButton variant="outline" size="sm" onClick={toggleSelectAll}>
+            Deselect All
+          </AppButton>
+          <AppButton
+            variant="primary"
+            size="sm"
+            onClick={bulkSend}
+            disabled={resending.size > 0 || deleting}
+            loading={resending.size > 0}
+            icon={<Send size={14} />}
+          >
+            Send Selected
+          </AppButton>
+          <AppButton
+            variant="danger"
+            size="sm"
+            onClick={bulkDelete}
+            disabled={deleting || resending.size > 0}
+            loading={deleting}
+            icon={<Trash2 size={14} />}
+          >
+            Delete Selected
+          </AppButton>
+        </AppCard>
       )}
 
-      <div className="table-wrap">
-        {loading ? (
-          <div className="p-6 text-center">Loading...</div>
-        ) : guests.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-icon"><Users size={40} /></div>
-            <p className="font-semibold text-gray-700">No guests found</p>
-            <p className="text-sm">Add guests to your events to see them here.</p>
-          </div>
-        ) : (
-          <>
-            <div className="sm:hidden p-3 max-h-[500px] overflow-y-auto">
-              {guests.map(renderGuestItem)}
+      <div className="mt-5">
+        <AppTableShell>
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 py-16 text-sm text-gray-400">
+              <Loader2 size={18} className="animate-spin text-brand" /> Loading guests…
             </div>
+          ) : guests.length === 0 ? (
+            <AppEmptyState
+              icon={<SearchX size={24} />}
+              title="No guests found"
+              description="Add guests to your events to see them here."
+            />
+          ) : (
+            <>
+              <div className="max-h-[560px] overflow-y-auto p-3 sm:hidden">
+                {guests.map(renderGuestItem)}
+              </div>
 
-            <div className="hidden sm:block overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-4 py-2 w-10">
+              <div className="hidden sm:block">
+                <table className="w-full text-sm">
+                  <AppTableHead>
+                    <AppTableTh className="w-10">
                       <input
                         type="checkbox"
                         checked={selected.size === guests.length && guests.length > 0}
                         onChange={toggleSelectAll}
-                        className="w-4 h-4 rounded border-gray-300 text-brandtext focus:ring-brandring"
+                        className="h-4 w-4 rounded border-gray-300 accent-brand focus:ring-brand/40"
+                        aria-label="Select all guests"
                       />
-                    </th>
-                    <th className="px-4 py-2 text-left whitespace-nowrap">Guest</th>
-                    <th className="px-4 py-2 text-left whitespace-nowrap">Event</th>
-                    <th className="px-4 py-2 text-left whitespace-nowrap">Channel</th>
-                    <th className="px-4 py-2 text-left whitespace-nowrap">Sent Date</th>
-                    <th className="px-4 py-2 text-left whitespace-nowrap">Status</th>
-                    <th className="px-4 py-2 text-right whitespace-nowrap">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {guests.map(renderGuestItem)}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
+                    </AppTableTh>
+                    <AppTableTh>Guest</AppTableTh>
+                    <AppTableTh>Event</AppTableTh>
+                    <AppTableTh>Channel</AppTableTh>
+                    <AppTableTh>Sent Date</AppTableTh>
+                    <AppTableTh>Status</AppTableTh>
+                    <AppTableTh align="right">Actions</AppTableTh>
+                  </AppTableHead>
+                  <tbody className="divide-y divide-gray-100">
+                    {guests.map(renderGuestItem)}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </AppTableShell>
       </div>
     </div>
   );

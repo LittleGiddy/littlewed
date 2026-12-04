@@ -2,8 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, Mail, Lock, CreditCard, ArrowLeft, CheckCircle } from 'lucide-react';
+import { Building2, Mail, Lock, ArrowLeft, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+  AppPageHeader,
+} from '@/components/ui';
 
 export default function NewTenantPage() {
   const router = useRouter();
@@ -41,105 +47,92 @@ export default function NewTenantPage() {
   ];
 
   return (
-    <div className="max-w-lg mx-auto space-y-8">
+    <div className="max-w-lg mx-auto space-y-6">
       <Link
         href="/admin/tenants"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-colors"
+        className="inline-flex items-center gap-1.5 min-h-11 -mx-2 px-2 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-colors"
       >
         <ArrowLeft size={14} />
         Back to Tenants
       </Link>
 
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Create Organisation</h1>
-        <p className="text-sm text-gray-500 mt-1">Set up a new tenant on the platform</p>
-      </div>
+      <AppPageHeader
+        eyebrow="Tenants"
+        title="Create Organisation"
+        description="Set up a new tenant on the platform."
+      />
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#0D4B4B]/5 flex items-center justify-center">
-            <Building2 size={16} className="text-[#0D4B4B]" />
+      <AppCard padded={false} className="overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-b border-gray-100 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-tap bg-brand-soft flex items-center justify-center">
+            <Building2 size={16} className="text-brand" />
           </div>
-          <h2 className="text-sm font-semibold text-gray-900">Tenant Details</h2>
+          <h2 className="text-[15px] font-semibold text-gray-900">Tenant Details</h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+            <div className="p-3 bg-danger-soft border border-danger-border rounded-tap text-sm text-danger">
               {error}
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-              Organisation Name
-            </label>
-            <div className="relative">
-              <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="e.g. Acme Events"
-                value={form.name}
-                onChange={e => setForm({ ...form, name: e.target.value })}
-                required
-                className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D4B4B]/20 focus:border-[#0D4B4B] transition-colors"
-              />
-            </div>
+          <div className="relative">
+            <Building2 size={16} className="absolute left-3.5 top-[42px] -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <AppInput
+              label="Organisation Name"
+              type="text"
+              placeholder="e.g. Acme Events"
+              value={form.name}
+              onChange={e => setForm({ ...form, name: e.target.value })}
+              required
+              className="pl-10"
+            />
+          </div>
+
+          <div className="relative">
+            <Mail size={16} className="absolute left-3.5 top-[42px] -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <AppInput
+              label="Admin Email"
+              type="email"
+              placeholder="admin@example.com"
+              value={form.email}
+              onChange={e => setForm({ ...form, email: e.target.value })}
+              required
+              className="pl-10"
+            />
+          </div>
+
+          <div className="relative">
+            <Lock size={16} className="absolute left-3.5 top-[42px] -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <AppInput
+              label="Admin Password"
+              type="password"
+              placeholder="Minimum 8 characters"
+              value={form.password}
+              onChange={e => setForm({ ...form, password: e.target.value })}
+              required
+              minLength={8}
+              className="pl-10"
+            />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-              Admin Email
-            </label>
-            <div className="relative">
-              <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="email"
-                placeholder="admin@example.com"
-                value={form.email}
-                onChange={e => setForm({ ...form, email: e.target.value })}
-                required
-                className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D4B4B]/20 focus:border-[#0D4B4B] transition-colors"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-              Admin Password
-            </label>
-            <div className="relative">
-              <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="password"
-                placeholder="Minimum 8 characters"
-                value={form.password}
-                onChange={e => setForm({ ...form, password: e.target.value })}
-                required
-                minLength={8}
-                className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D4B4B]/20 focus:border-[#0D4B4B] transition-colors"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-              Plan
-            </label>
-            <div className="grid grid-cols-3 gap-3">
+            <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Plan</label>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {plans.map(plan => (
                 <button
                   key={plan.value}
                   type="button"
                   onClick={() => setForm({ ...form, plan: plan.value })}
-                  className={`p-3 rounded-xl border-2 text-left transition-all ${
+                  className={`min-h-11 p-3 rounded-tap border-2 text-left transition-all ${
                     form.plan === plan.value
-                      ? 'border-[#0D4B4B] bg-[#0D4B4B]/5'
+                      ? 'border-brand bg-brand-soft'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    {form.plan === plan.value && <CheckCircle size={14} className="text-[#0D4B4B]" />}
+                    {form.plan === plan.value && <CheckCircle size={14} className="text-brand shrink-0" />}
                     <p className="text-sm font-semibold text-gray-900">{plan.label}</p>
                   </div>
                   <p className="text-xs text-gray-400 mt-0.5">{plan.description}</p>
@@ -149,23 +142,17 @@ export default function NewTenantPage() {
           </div>
 
           <div className="pt-2">
-            <button
+            <AppButton
               type="submit"
-              disabled={loading}
-              className="w-full py-2.5 bg-[#0D4B4B] text-white text-sm font-semibold rounded-xl hover:bg-[#0D4B4B] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              fullWidth
+              loading={loading}
+              icon={<Building2 size={16} />}
             >
-              {loading ? (
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <>
-                  <Building2 size={16} />
-                  Create Organisation
-                </>
-              )}
-            </button>
+              Create Organisation
+            </AppButton>
           </div>
         </form>
-      </div>
+      </AppCard>
     </div>
   );
 }

@@ -63,7 +63,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
   const guestName = [guest.title, guest.name].filter(Boolean).join(' ')
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#FFFDF8' }}>
+    <div className="min-h-screen overflow-x-hidden" style={{ backgroundColor: '#FFFDF8' }}>
       <style>{fontImports(theme)}</style>
       <style>{themeCss(theme)}</style>
       <style>{`
@@ -87,19 +87,19 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
 
       {/* ═══════════════ HEADER STRIP ═══════════════ */}
       <header
-        className="py-5 px-4 text-center"
+        className="px-4 py-4 sm:py-5 text-center"
         style={{ background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}
       >
         <Link href={`/invite/${token}`} className="inline-flex flex-col items-center gap-1 text-white/95 hover:text-white transition">
-          <span className="text-[10px] uppercase tracking-[3px] font-semibold opacity-80">Back to the invitation</span>
-          <span className="font-black text-lg" style={{ fontFamily: titleFont }}>
+          <span className="text-[10px] uppercase tracking-[2px] sm:tracking-[3px] font-semibold opacity-80">Back to the invitation</span>
+          <span className="font-black text-base sm:text-lg break-words max-w-[92vw]" style={{ fontFamily: titleFont }}>
             {couple || event.name}
           </span>
         </Link>
       </header>
 
       {/* ═══════════════ DETAILS ═══════════════ */}
-      <section className="relative px-4 sm:px-6 py-14 sm:py-20 max-w-2xl mx-auto">
+      <section className="relative px-4 sm:px-6 py-10 sm:py-16 max-w-2xl mx-auto">
         {/* Bride & groom photo - half-rounded arch frame, animated */}
         {(theme.coupleImage || couple) && (
           <div className="gp-fade-in flex flex-col items-center mb-8">
@@ -392,7 +392,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
 
         {/* RSVP */}
         <div
-          className="gp-fade-up gp-delay-4 bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 shadow-lg"
+          className="gp-fade-up gp-delay-4 bg-white rounded-sheet border border-gray-100 p-5 sm:p-8 shadow-elev-3"
           style={{ boxShadow: `0 12px 40px -18px ${primaryColor}88` }}
         >
           <div className="text-center mb-6">

@@ -6,9 +6,22 @@ import { useSession } from 'next-auth/react';
 import {
   FileText, Download, Search, RefreshCw, Building2,
   Calendar, Users, UserCheck, Mail, Loader2, AlertCircle,
-  BarChart3, TrendingUp,
+  TrendingUp,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import {
+  AppButton,
+  AppChip,
+  AppEmptyState,
+  AppInput,
+  AppPageHeader,
+  AppStat,
+  AppTableShell,
+  AppTableHead,
+  AppTableTh,
+  AppTableTd,
+  AppToolbar,
+} from '@/components/ui';
 
 interface TenantReport {
   id: string;
@@ -126,7 +139,7 @@ export default function AdminReportsPage() {
     try {
       const docx = await import('docx');
       const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-        WidthType, AlignmentType, HeadingLevel, BorderStyle } = docx;
+        WidthType, HeadingLevel } = docx;
 
       const headerCell = (text: string) =>
         new TableCell({
@@ -206,7 +219,7 @@ export default function AdminReportsPage() {
   if (sessionStatus === 'loading' || (!data && loading)) {
     return (
       <div className="flex items-center justify-center py-32">
-        <Loader2 size={28} className="animate-spin text-[#0D4B4B]" />
+        <Loader2 size={28} className="animate-spin text-brand" />
       </div>
     );
   }
@@ -214,208 +227,190 @@ export default function AdminReportsPage() {
   if (!data && !loading) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4">
-        <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center">
-          <AlertCircle size={24} className="text-red-500" />
+        <div className="w-14 h-14 rounded-blob bg-danger-soft flex items-center justify-center">
+          <AlertCircle size={24} className="text-danger" />
         </div>
         <p className="text-sm font-semibold text-gray-900">Failed to load reports</p>
-        <button
-          onClick={fetchData}
-          className="px-4 py-2 bg-[#0D4B4B] text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-colors"
-        >
-          Retry
-        </button>
+        <AppButton onClick={fetchData}>Retry</AppButton>
       </div>
     );
   }
 
   const summaryCards = [
-    { label: 'Total Tenants', value: data!.totalTenants, icon: Building2, color: 'text-[#0D4B4B]', bg: 'bg-[#0D4B4B]/5' },
-    { label: 'Total Events', value: data!.totalEvents, icon: Calendar, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Total Guests', value: data!.totalGuests, icon: Users, color: 'text-violet-600', bg: 'bg-violet-50' },
-    { label: 'Checked In', value: data!.checkedIn, icon: UserCheck, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Invitations Sent', value: data!.invitationsSent, icon: Mail, color: 'text-[#FF6B5C]', bg: 'bg-[#FF6B5C]/5' },
+    { label: 'Total Tenants', value: data!.totalTenants, icon: <Building2 size={18} />, tone: 'brand' as const },
+    { label: 'Total Events', value: data!.totalEvents, icon: <Calendar size={18} />, tone: 'info' as const },
+    { label: 'Total Guests', value: data!.totalGuests, icon: <Users size={18} />, tone: 'neutral' as const },
+    { label: 'Checked In', value: data!.checkedIn, icon: <UserCheck size={18} />, tone: 'success' as const },
+    { label: 'Invitations Sent', value: data!.invitationsSent, icon: <Mail size={18} />, tone: 'warn' as const },
   ];
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 font-serif">Reports</h1>
-          <p className="text-sm text-gray-500 mt-1">Platform-wide analytics across all tenants</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={exportPDF}
-            disabled={!!exporting}
-            className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
-          >
-            {exporting === 'pdf' ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />}
-            PDF
-          </button>
-          <button
-            onClick={exportExcel}
-            disabled={!!exporting}
-            className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
-          >
-            {exporting === 'excel' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-            Excel
-          </button>
-          <button
-            onClick={exportWord}
-            disabled={!!exporting}
-            className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
-          >
-            {exporting === 'word' ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />}
-            Word
-          </button>
-        </div>
-      </div>
+      <AppPageHeader
+        eyebrow="Admin Panel"
+        title="Reports"
+        description="Platform-wide analytics across all tenants."
+        actions={
+          <>
+            <AppButton
+              variant="outline"
+              onClick={exportPDF}
+              disabled={!!exporting}
+              loading={exporting === 'pdf'}
+              icon={<FileText size={14} />}
+            >
+              PDF
+            </AppButton>
+            <AppButton
+              variant="outline"
+              onClick={exportExcel}
+              disabled={!!exporting}
+              loading={exporting === 'excel'}
+              icon={<Download size={14} />}
+            >
+              Excel
+            </AppButton>
+            <AppButton
+              variant="outline"
+              onClick={exportWord}
+              disabled={!!exporting}
+              loading={exporting === 'word'}
+              icon={<FileText size={14} />}
+            >
+              Word
+            </AppButton>
+          </>
+        }
+      />
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         {summaryCards.map(card => (
-          <div
+          <AppStat
             key={card.label}
-            className="bg-white rounded-[20px] border border-gray-200 p-5 hover:shadow-sm transition-shadow"
-          >
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-lg ${card.bg} flex items-center justify-center flex-shrink-0`}>
-                <card.icon size={18} className={card.color} />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-gray-900">{card.value.toLocaleString()}</p>
-                <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">{card.label}</p>
-              </div>
-            </div>
-          </div>
+            label={card.label}
+            value={card.value.toLocaleString()}
+            icon={card.icon}
+            tone={card.tone}
+          />
         ))}
       </div>
 
-      {/* Search & Refresh */}
-      <div className="flex flex-wrap items-center gap-3">
+      <AppToolbar>
         <div className="relative flex-1 min-w-[220px]">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+          <AppInput
             type="text"
             placeholder="Search tenants..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D4B4B]/20 focus:border-[#0D4B4B] transition-colors"
+            className="pl-10"
           />
         </div>
-        <button
+        <AppButton
+          variant="outline"
           onClick={fetchData}
           disabled={loading}
-          className="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-1.5"
+          icon={<RefreshCw size={14} className={loading ? 'animate-spin' : ''} />}
         >
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           Refresh
-        </button>
-      </div>
+        </AppButton>
+      </AppToolbar>
 
-      {/* Report Table */}
-      <div ref={reportRef} className="bg-white rounded-[20px] border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-100">
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Tenant</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Plan</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Events</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Guests</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Checked In</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Invitations</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Credits</th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Guest Distribution</th>
-              </tr>
-            </thead>
+      <div ref={reportRef}>
+        <AppTableShell>
+          <table className="w-full min-w-[980px]">
+            <AppTableHead>
+              <AppTableTh>Tenant</AppTableTh>
+              <AppTableTh>Plan</AppTableTh>
+              <AppTableTh>Events</AppTableTh>
+              <AppTableTh>Guests</AppTableTh>
+              <AppTableTh>Checked In</AppTableTh>
+              <AppTableTh>Invitations</AppTableTh>
+              <AppTableTh>Credits</AppTableTh>
+              <AppTableTh>Guest Distribution</AppTableTh>
+            </AppTableHead>
             <tbody className="divide-y divide-gray-50">
               {loading ? (
                 [...Array(5)].map((_, i) => (
                   <tr key={i}>
-                    <td colSpan={8} className="px-6 py-4">
+                    <td colSpan={8} className="px-4 sm:px-5 py-4">
                       <div className="h-4 bg-gray-100 rounded-full animate-pulse w-3/4" />
                     </td>
                   </tr>
                 ))
               ) : filteredTenants.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-16 text-center">
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center">
-                        <Building2 size={24} className="text-gray-300" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-gray-900">No tenants found</p>
-                        <p className="text-xs text-gray-400 mt-1">Try adjusting your search</p>
-                      </div>
-                    </div>
+                  <td colSpan={8}>
+                    <AppEmptyState
+                      size="sm"
+                      icon={<Building2 size={22} />}
+                      title="No tenants found"
+                      description="Try adjusting your search."
+                    />
                   </td>
                 </tr>
               ) : (
                 filteredTenants.map((tenant) => (
                   <tr key={tenant.id} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="px-6 py-3.5">
+                    <AppTableTd>
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-[#0D4B4B]/5 flex items-center justify-center text-[#0D4B4B] flex-shrink-0">
+                        <span className="w-9 h-9 rounded-tap bg-brand-soft text-brand grid place-items-center shrink-0">
                           <Building2 size={16} />
-                        </div>
+                        </span>
                         <p className="text-sm font-semibold text-gray-900 truncate max-w-[200px]">{tenant.name}</p>
                       </div>
-                    </td>
-                    <td className="px-6 py-3.5">
-                      <span className="text-xs font-semibold bg-gray-100 text-gray-600 px-2.5 py-1 rounded-lg">{tenant.plan}</span>
-                    </td>
-                    <td className="px-6 py-3.5">
+                    </AppTableTd>
+                    <AppTableTd>
+                      <AppChip tone="neutral">{tenant.plan}</AppChip>
+                    </AppTableTd>
+                    <AppTableTd>
                       <div className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
                         <Calendar size={13} className="text-gray-400" />
                         {tenant.totalEvents}
                       </div>
-                    </td>
-                    <td className="px-6 py-3.5">
+                    </AppTableTd>
+                    <AppTableTd>
                       <div className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
                         <Users size={13} className="text-gray-400" />
                         {tenant.totalGuests}
                       </div>
-                    </td>
-                    <td className="px-6 py-3.5">
+                    </AppTableTd>
+                    <AppTableTd>
                       <div className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
-                        <UserCheck size={13} className="text-green-500" />
+                        <UserCheck size={13} className="text-success" />
                         {tenant.checkedIn}
                       </div>
-                    </td>
-                    <td className="px-6 py-3.5">
+                    </AppTableTd>
+                    <AppTableTd>
                       <div className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
-                        <Mail size={13} className="text-[#FF6B5C]" />
+                        <Mail size={13} className="text-coral" />
                         {tenant.invitationsSent}
                       </div>
-                    </td>
-                    <td className="px-6 py-3.5">
-                      <span className="text-sm font-semibold text-violet-600">{tenant.credits}</span>
-                    </td>
-                    <td className="px-6 py-3.5">
+                    </AppTableTd>
+                    <AppTableTd>
+                      <span className="text-sm font-semibold text-brand">{tenant.credits}</span>
+                    </AppTableTd>
+                    <AppTableTd>
                       <div className="w-full max-w-[160px]">
                         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-[#0D4B4B] to-[#0D4B4B]/70 rounded-full transition-all duration-500"
+                            className="h-full bg-gradient-to-r from-brand to-brand/70 rounded-full transition-all duration-500"
                             style={{ width: `${Math.max((tenant.totalGuests / maxGuests) * 100, 2)}%` }}
                           />
                         </div>
                         <p className="text-[10px] text-gray-400 mt-1">{tenant.totalGuests.toLocaleString()} guests</p>
                       </div>
-                    </td>
+                    </AppTableTd>
                   </tr>
                 ))
               )}
             </tbody>
           </table>
-        </div>
+        </AppTableShell>
       </div>
 
-      {/* Footer */}
       {!loading && data && (
-        <div className="flex items-center justify-between text-sm text-gray-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-500">
           <span>Showing {filteredTenants.length} of {data.tenants.length} tenants</span>
           <span className="flex items-center gap-1.5 text-xs text-gray-400">
             <TrendingUp size={12} />

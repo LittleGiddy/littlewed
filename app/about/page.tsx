@@ -38,13 +38,9 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap');
-      `}</style>
-
+    <div className="min-h-screen bg-canvas">
       {/* Hero Section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-brandfrom via-brand-deepvia to-[#072B2B] text-white">
+      <div className="relative overflow-hidden bg-gradient-to-br from-brand-600 via-brand-dark to-brand-deep text-white">
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-20 left-10 w-72 h-72 bg-coralbg rounded-full blur-3xl" />
           <div className="absolute bottom-10 right-10 w-96 h-96 bg-coralbg rounded-full blur-3xl" />

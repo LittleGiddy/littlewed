@@ -98,38 +98,39 @@ export default function InvitationDesigner({ params }: { params: Promise<{ event
       }
       console.log('QR generation successful, redirecting...');
       router.push(`/invitations/send/${eventId}`);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Generation error:', error);
-      toast.error('Generation failed: ' + error.message);
+      toast.error('Generation failed: ' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setGenerating(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-canvas py-8 sm:py-12 px-3 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-serif font-bold text-gray-900">Design Invitation</h1>
-          <p className="text-gray-600 mt-2">Upload your card, drag QR code to desired position</p>
+        <div className="text-center mb-8 sm:mb-12">
+          <p className="text-[11px] font-bold tracking-[1.5px] text-brand uppercase mb-1.5">Invitations</p>
+          <h1 className="font-display text-2xl sm:text-4xl font-black text-gray-900">Design Invitation</h1>
+          <p className="text-gray-500 text-sm sm:text-base mt-2">Upload your card, drag QR code to desired position</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12">
           {/* Left side: upload and controls */}
-          <div className="space-y-6">
-            <div className="bg-white rounded-2xl shadow-xl p-6">
-              <h2 className="text-xl font-semibold text-gray-800 mb-4">1. Upload Card Design</h2>
+          <div className="space-y-4 sm:space-y-6 min-w-0">
+            <div className="bg-white rounded-card border border-gray-200/80 shadow-elev-1 p-5 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">1. Upload Card Design</h2>
               <div
                 onClick={handleUploadClick}
-                className="border-2 border-dashed border-indigo-300 rounded-xl p-8 text-center cursor-pointer hover:border-indigo-500 transition bg-indigo-50/30"
+                className="border-2 border-dashed border-brand/30 rounded-tap p-6 sm:p-8 text-center cursor-pointer hover:border-brand/60 transition bg-brand-50/40"
               >
                 {cardImage ? (
                   <div>
-                    <svg className="w-12 h-12 text-green-500 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-12 h-12 text-success mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
-                    <p className="text-green-600 font-medium">Card uploaded</p>
-                    <button className="text-sm text-indigo-600 mt-1" onClick={(e) => { e.stopPropagation(); setCardImage(null); }}>Change</button>
+                    <p className="text-success font-medium">Card uploaded</p>
+                    <button className="text-sm text-brand mt-1" onClick={(e) => { e.stopPropagation(); setCardImage(null); }}>Change</button>
                   </div>
                 ) : (
                   <>
@@ -150,14 +151,14 @@ export default function InvitationDesigner({ params }: { params: Promise<{ event
               />
             </div>
 
-            <div className="bg-white rounded-2xl shadow-xl p-6">
-              <h2 className="text-xl font-semibold text-gray-800 mb-4">2. QR Code Settings</h2>
+            <div className="bg-white rounded-card border border-gray-200/80 shadow-elev-1 p-5 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">2. QR Code Settings</h2>
               <div>
-                <label className="block text-sm font-medium text-gray-700">QR Size (px)</label>
+                <label className="block text-[13px] font-semibold text-gray-700">QR Size (px)</label>
                 <input
                   type="range" min="60" max="200" value={qrPosition.size}
                   onChange={(e) => setQrPosition({ ...qrPosition, size: Number(e.target.value) })}
-                  className="w-full mt-1"
+                  className="w-full mt-2"
                 />
                 <span className="text-sm text-gray-500">{qrPosition.size}px</span>
               </div>
@@ -167,7 +168,7 @@ export default function InvitationDesigner({ params }: { params: Promise<{ event
               <button
                 onClick={handleGenerate}
                 disabled={generating}
-                className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition disabled:opacity-50"
+                className="w-full bg-brand text-white py-3 rounded-tap font-semibold shadow-brand-sm hover:bg-brand-800 transition disabled:opacity-45 disabled:pointer-events-none"
               >
                 {generating ? 'Generating QR codes...' : '✨ Generate QR Codes for All Guests'}
               </button>
@@ -175,19 +176,19 @@ export default function InvitationDesigner({ params }: { params: Promise<{ event
           </div>
 
           {/* Right side: preview with draggable QR */}
-          <div className="bg-white rounded-2xl shadow-xl p-6 sticky top-8">
-            <h2 className="text-xl font-semibold text-gray-800 mb-4">Preview</h2>
+          <div className="bg-white rounded-card border border-gray-200/80 shadow-elev-1 p-5 sm:p-6 lg:sticky lg:top-8 min-w-0">
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">Preview</h2>
             {cardImage ? (
               <div
                 ref={canvasRef}
-                className="relative rounded-lg overflow-hidden shadow-md"
+                className="relative rounded-tap overflow-hidden shadow-elev-2 select-none"
                 onMouseMove={handleMouseMove}
                 onMouseUp={() => setIsDragging(false)}
                 onMouseLeave={() => setIsDragging(false)}
               >
-                <img src={cardImage} alt="Card" className="w-full h-auto" />
+                <img src={cardImage} alt="Card" className="w-full h-auto" draggable={false} />
                 <div
-                  className="absolute border-2 border-white rounded-lg shadow-lg cursor-move bg-black/30 backdrop-blur-sm flex items-center justify-center text-white text-xs font-mono"
+                  className="absolute border-2 border-white rounded-tap shadow-lg cursor-move bg-black/30 backdrop-blur-sm flex items-center justify-center text-white text-xs font-mono touch-none"
                   style={{
                     width: qrPosition.size,
                     height: qrPosition.size,
@@ -200,7 +201,7 @@ export default function InvitationDesigner({ params }: { params: Promise<{ event
                 </div>
               </div>
             ) : (
-              <div className="aspect-[3/4] bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
+              <div className="aspect-[3/4] bg-gray-100 rounded-tap flex items-center justify-center text-gray-400 text-sm text-center px-4">
                 Upload card to see preview
               </div>
             )}

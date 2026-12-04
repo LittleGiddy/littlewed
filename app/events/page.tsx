@@ -1,18 +1,19 @@
 import { getServerSession } from '@/lib/authGuard'
-import { authOptions } from '@/lib/auth' // ✅ add this import
+import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
+import { ArrowRight, CalendarDays, CalendarPlus, MapPin } from 'lucide-react'
+import { AppCard, AppEmptyState, AppPageHeader, buttonClasses } from '@/components/ui'
 
 export default async function EventsPage() {
-  const session = await getServerSession(authOptions) // ✅ now authOptions is available
+  const session = await getServerSession(authOptions)
   if (!session) redirect('/login')
 
-  const role = (session.user as any).role // ✅ type cast
-  const tenantId = (session.user as any).tenantId // ✅ use tenantId, not userId
+  const role = (session.user as { role?: string }).role
+  const tenantId = (session.user as { tenantId?: string }).tenantId
 
-  // ✅ verify user has access
-  if (!['CLIENT', 'SUPER_ADMIN', 'STAFF'].includes(role)) {
+  if (!role || !['CLIENT', 'SUPER_ADMIN', 'STAFF'].includes(role)) {
     redirect('/login')
   }
 
@@ -21,46 +22,65 @@ export default async function EventsPage() {
   }
 
   const events = await prisma.event.findMany({
-    where: { tenantId }, // ✅ changed from userId to tenantId
+    where: { tenantId },
     orderBy: { date: 'asc' },
   })
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Your Events</h1>
-        <Link 
-          href="/client/events/new" 
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-        >
-          + New Event
-        </Link>
-      </div>
+    <div className="space-y-6">
+      <AppPageHeader
+        eyebrow="Events"
+        title="Your Events"
+        description="Manage the celebrations you have created and jump into any event workspace."
+        actions={
+          <Link href="/client/events/new" className={buttonClasses({ size: 'md' })}>
+            <CalendarPlus size={16} /> New Event
+          </Link>
+        }
+      />
 
       {events.length === 0 ? (
-        <div className="bg-white rounded-lg shadow p-8 text-center">
-          <p className="text-gray-500">No events yet. Create your first event!</p>
-        </div>
-      ) : (
-        <div className="grid gap-4">
-          {events.map((event) => (
-            <div 
-              key={event.id} 
-              className="bg-white rounded-lg shadow p-6 flex justify-between items-center"
-            >
-              <div>
-                <h3 className="text-lg font-semibold">{event.name}</h3>
-                <p className="text-gray-600">
-                  {new Date(event.date).toLocaleDateString()} at {event.venue}
-                </p>
-              </div>
-              <Link 
-                href={`/client/events/${event.id}`} 
-                className="text-blue-600 hover:underline"
-              >
-                View →
+        <AppCard tone="plain" padded={false}>
+          <AppEmptyState
+            icon={<CalendarDays size={22} />}
+            title="No events yet"
+            description="Create your first event to start adding guests and designing invitations."
+            action={
+              <Link href="/client/events/new" className={buttonClasses({ size: 'md' })}>
+                Create your first event
               </Link>
-            </div>
+            }
+          />
+        </AppCard>
+      ) : (
+        <div className="grid gap-3 sm:gap-4">
+          {events.map((event) => (
+            <Link key={event.id} href={`/client/events/${event.id}`} className="block">
+              <AppCard
+                interactive
+                className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+              >
+              <div className="flex items-start gap-4 min-w-0">
+                <span className="grid place-items-center w-11 h-11 rounded-tap bg-brand-soft text-brand shrink-0">
+                  <CalendarDays size={20} />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-semibold text-gray-900 leading-tight break-words">{event.name}</h3>
+                  <p className="flex items-center gap-1.5 text-[13px] text-gray-500 mt-1">
+                    <CalendarDays size={13} className="shrink-0" />
+                    {new Date(event.date).toLocaleDateString()}
+                  </p>
+                  <p className="flex items-center gap-1.5 text-[13px] text-gray-400 mt-0.5">
+                    <MapPin size={13} className="shrink-0" />
+                    <span className="truncate">{event.venue}</span>
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand shrink-0">
+                View event <ArrowRight size={15} />
+              </span>
+              </AppCard>
+            </Link>
           ))}
         </div>
       )}

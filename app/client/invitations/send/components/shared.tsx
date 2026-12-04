@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Loader2, Phone, MessageCircle, Check } from 'lucide-react';
 import { guestTypeLabel } from '@/lib/guestTypes';
+import AppChip from '@/components/ui/AppChip';
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -273,7 +274,7 @@ export function FlowHeader({
       <Link
         href={backUrl}
         aria-label="Go back"
-        className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-tap border border-gray-200 bg-white text-gray-600 shadow-elev-1 transition-all duration-150 ease-soft hover:border-brand/30 hover:text-brand active:scale-95"
+        className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-tap border border-gray-200 bg-white text-gray-600 shadow-elev-1 transition-all duration-150 ease-soft hover:border-brand/30 hover:text-brand active:scale-95"
       >
         <ArrowLeft size={18} />
       </Link>
@@ -294,10 +295,10 @@ export function VariableChip({ variable, onInsert }: { variable: { key: string; 
     <button
       type="button"
       onClick={onInsert}
-      className="flex items-center gap-1.5 text-[11px] bg-white border border-brandborder px-2.5 py-1.5 rounded-full hover:border-brandborder hover:bg-brandbg transition"
+      className="flex min-h-8 items-center gap-1.5 text-[11px] bg-white border border-brand/20 px-2.5 py-1.5 rounded-full transition-all duration-150 ease-soft hover:border-brand/40 hover:bg-brand-soft active:scale-[0.98]"
       title={`${variable.label}: ${variable.example}`}
     >
-      <code className="text-brandtext font-mono font-semibold">{variable.key}</code>
+      <code className="text-brand font-mono font-semibold">{variable.key}</code>
       <span className="text-gray-400 text-[9px]">+</span>
     </button>
   );
@@ -307,7 +308,7 @@ export function VariableChip({ variable, onInsert }: { variable: { key: string; 
 
 export function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-white rounded-card border border-gray-200 shadow-sm ${className}`}>
+    <div className={`bg-white rounded-card border border-gray-200/80 shadow-elev-1 ${className}`}>
       {children}
     </div>
   );
@@ -318,7 +319,7 @@ export function Card({ children, className = '' }: { children: React.ReactNode; 
 export function LoadingState({ label = 'Loading...' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
-      <Loader2 size={28} className="animate-spin text-brandtext" />
+      <Loader2 size={28} className="animate-spin text-brand" />
       <p className="text-sm text-gray-400">{label}</p>
     </div>
   );
@@ -329,15 +330,15 @@ export function LoadingState({ label = 'Loading...' }: { label?: string }) {
 export function ChannelBadge({ channel }: { channel: string }) {
   if (channel === 'whatsapp') {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#1da851] bg-[#1da851]/10 px-2 py-0.5 rounded-full">
-        <MessageCircle size={11} /> WhatsApp
-      </span>
+      <AppChip tone="whatsapp" icon={<MessageCircle size={11} />}>
+        WhatsApp
+      </AppChip>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
-      <Phone size={11} /> SMS
-    </span>
+    <AppChip tone="neutral" icon={<Phone size={11} />}>
+      SMS
+    </AppChip>
   );
 }
 
@@ -396,10 +397,9 @@ export function SendProgressCard({
   const { percent, processed, status } = useSendSimulation(total, channel);
   const isWa = channel === 'whatsapp';
   const accent = isWa ? '#25D366' : '#0D4B4B';
-  const text = isWa ? '#15803d' : '#0D4B4B';
 
   return (
-    <div className="rounded-card bg-brandbg/[0.04] border border-brandborder p-4">
+    <div className="rounded-card bg-brand-soft/60 border border-brand/15 p-4">
       <div className="flex items-center justify-between gap-3 text-xs font-semibold text-gray-800">
         <span className="flex items-center gap-1.5">
           <Loader2 size={13} className="animate-spin" style={{ color: accent }} />
@@ -413,7 +413,7 @@ export function SendProgressCard({
           style={{ width: `${Math.max(2, percent)}%`, backgroundColor: accent }}
         />
       </div>
-      <p className="mt-2 text-[11px] font-medium" style={{ color: text }}>
+      <p className={`mt-2 text-[11px] font-medium ${isWa ? 'text-success' : 'text-brand'}`}>
         {status} <span className="text-gray-400 tabular-nums">({percent}%)</span>
       </p>
       <p className="mt-1.5 text-[11px] text-gray-500 leading-relaxed">
@@ -429,12 +429,12 @@ export function SendProgressCard({
 export function NeedCardsBanner({ count }: { count: number }) {
   return (
     <div className="rounded-card border border-warn-border bg-warn-soft px-4 py-3 flex items-start gap-3">
-      <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-warn font-bold flex-shrink-0">
+      <div className="w-8 h-8 rounded-full bg-warn/15 flex items-center justify-center text-warn font-bold flex-shrink-0 tabular-nums">
         {count}
       </div>
       <div>
-        <p className="text-sm font-semibold text-amber-800">Cards not generated yet</p>
-        <p className="text-xs text-warn">
+        <p className="text-sm font-semibold text-warn">Cards not generated yet</p>
+        <p className="text-xs text-warn/90">
           {count} guest{count === 1 ? '' : 's'} need a pass-code card before their invitation can be sent. Missing
           cards are generated automatically when you send — just make sure the card design is final first.
         </p>

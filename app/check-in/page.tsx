@@ -3,9 +3,10 @@
 import { useCallback, useRef, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { AnimatePresence } from 'framer-motion'
-import { CircleCheck, TriangleAlert, Loader2 } from 'lucide-react'
+import { CircleCheck, Loader2, TriangleAlert } from 'lucide-react'
 import ScanResultCard, { type ScanResultCardGuest } from '@/app/components/ScanResultCard'
 import { useReducedMotion } from '@/lib/motion'
+import { AppButton } from '@/components/ui'
 
 function playHaptic(type: 'success' | 'fail') {
   try {
@@ -141,14 +142,17 @@ function CheckInContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
-        <h1 className="text-3xl font-bold text-center text-gray-800 mb-2">Venue Check-In</h1>
-        {eventId && <p className="text-center text-gray-500 text-sm mb-6">Event ID: {eventId}</p>}
+    <div className="min-h-screen bg-gradient-to-br from-brand-deep via-brand-dark to-brand flex items-center justify-center p-4 py-8">
+      <div className="bg-white rounded-blob shadow-elev-3 max-w-md w-full p-6 sm:p-8">
+        <div className="text-center mb-6">
+          <p className="text-[11px] font-bold tracking-[1.5px] text-brand uppercase mb-1.5">Welcome Desk</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-black text-gray-900">Venue Check-In</h1>
+          {eventId && <p className="text-center text-gray-400 text-sm mt-1 break-all">Event ID: {eventId}</p>}
+        </div>
 
         <form onSubmit={handleCheckIn} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-[13px] font-semibold text-gray-700 mb-2 text-center">
               Enter the 5-digit card number
             </label>
             <input
@@ -156,7 +160,7 @@ function CheckInContent() {
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 5))}
-              className="w-full p-4 text-3xl text-center font-mono tracking-widest border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full p-4 text-3xl text-center font-mono tracking-widest bg-white border border-gray-200 rounded-tap text-gray-900 placeholder:text-gray-300 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 transition-all duration-150"
               placeholder="00000"
               maxLength={5}
               inputMode="numeric"
@@ -164,31 +168,27 @@ function CheckInContent() {
             />
           </div>
 
-          <button
+          <AppButton
             type="submit"
-            disabled={loading || code.length !== 5}
-            className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-semibold text-lg disabled:opacity-50 disabled:cursor-not-allowed hover:from-purple-700 hover:to-blue-700 transition"
+            size="lg"
+            fullWidth
+            disabled={code.length !== 5}
+            loading={loading}
+            loadingText="Checking..."
+            icon={<CircleCheck size={20} />}
           >
-            {loading ? (
-              <>
-                <Loader2 size={20} className="animate-spin" /> Checking...
-              </>
-            ) : (
-              <>
-                <CircleCheck size={20} /> Check In
-              </>
-            )}
-          </button>
+            Check In
+          </AppButton>
         </form>
 
         {error && (
-          <div className="mt-6 p-4 rounded-xl text-center font-medium bg-red-100 text-red-800 flex items-center justify-center gap-2">
+          <div className="mt-6 p-4 rounded-tap text-center font-semibold bg-danger-soft text-danger border border-danger-border flex items-center justify-center gap-2 text-sm">
             <TriangleAlert size={18} /> {error}
           </div>
         )}
 
         {notice && !error && (
-          <div className="mt-6 p-4 rounded-xl text-center font-medium bg-green-100 text-green-800">
+          <div className="mt-6 p-4 rounded-tap text-center font-semibold bg-success-soft text-success border border-success-border text-sm">
             {notice}
           </div>
         )}
@@ -216,8 +216,9 @@ function CheckInContent() {
 export default function CheckInPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 flex items-center justify-center">
-        <div className="text-white">Loading...</div>
+      <div className="min-h-screen bg-gradient-to-br from-brand-deep via-brand-dark to-brand flex flex-col items-center justify-center gap-3 text-white/90 px-6 text-center">
+        <Loader2 size={28} className="animate-spin" aria-hidden="true" />
+        <p className="text-sm">Loading check-in station…</p>
       </div>
     }>
       <CheckInContent />

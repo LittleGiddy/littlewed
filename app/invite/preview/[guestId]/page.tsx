@@ -3,7 +3,8 @@ import { prisma } from '@/lib/prisma';
 import QRCode from 'qrcode';
 import { getServerSession } from '@/lib/authGuard';
 import { authOptions } from '@/lib/auth';
-import { CheckCircle, FlaskConical, Target } from 'lucide-react';
+import { CheckCircle, FlaskConical, ImageOff, Target } from 'lucide-react';
+import { AppButton, AppEmptyState } from '@/components/ui';
 
 export default async function PreviewPage({ params }: { params: Promise<{ guestId: string }> }) {
   const { guestId } = await params;
@@ -39,10 +40,15 @@ export default async function PreviewPage({ params }: { params: Promise<{ guestI
   const checkedIn = guest.checkedIn;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4 py-8 sm:py-12">
       <div className="relative max-w-md w-full">
+        <div className="text-center mb-4">
+          <p className="text-[11px] font-bold tracking-[1.5px] text-brand uppercase mb-1">Invitation Preview</p>
+          <p className="text-sm text-gray-400">{guest.name}</p>
+        </div>
+
         {/* Card */}
-        <div className="relative rounded-card overflow-hidden shadow-lg bg-white border border-gray-200">
+        <div className="relative rounded-blob overflow-hidden shadow-elev-2 bg-white border border-gray-200/80">
           {templateUrl ? (
             <div className="relative">
               <img src={templateUrl} alt="Invitation" className="w-full h-auto" />
@@ -77,40 +83,43 @@ export default async function PreviewPage({ params }: { params: Promise<{ guestI
               )}
             </div>
           ) : (
-            <div className="p-8 text-center text-gray-500">
-              No card template uploaded. Please design your invitation card first.
-            </div>
+            <AppEmptyState
+              icon={<ImageOff size={22} />}
+              title="No card template yet"
+              description="Design your invitation card first, then come back to preview it here."
+            />
           )}
 
           {/* Status badge */}
           {checkedIn && (
-            <div className="absolute top-4 right-4 bg-success-soft0 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
-              <CheckCircle size={14} /> Checked In
+            <div className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-success px-3 py-1 text-[11px] font-bold text-white shadow-elev-2">
+              <CheckCircle size={13} /> Checked In
             </div>
           )}
         </div>
 
         {/* Footer with test controls */}
-        <div className="mt-4 text-center">
+        <div className="mt-4">
           {isTestMode ? (
-            <div className="bg-warn-soft border border-warn-border rounded-tap p-3">
-              <p className="inline-flex items-center gap-1.5 text-xs text-warn font-medium mb-2"><FlaskConical size={14} /> Test Mode - Preview Only</p>
+            <div className="bg-warn-soft border border-warn-border rounded-card p-4 text-center">
+              <p className="inline-flex items-center gap-1.5 text-xs text-warn font-semibold mb-3">
+                <FlaskConical size={14} /> Test Mode - Preview Only
+              </p>
               {checkedIn ? (
-                <span className="inline-flex items-center gap-1.5 text-sm text-success font-semibold"><CheckCircle size={16} /> Guest is checked in</span>
+                <span className="inline-flex items-center gap-1.5 text-sm text-success font-semibold">
+                  <CheckCircle size={16} /> Guest is checked in
+                </span>
               ) : (
                 <form action={`/api/check-in?guestId=${guest.id}`} method="POST">
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-2 bg-brandbg text-white px-6 py-2 rounded-lg font-bold hover:bg-brand-deepbg transition"
-                  >
-                    <Target size={15} /> Test Check-In
-                  </button>
+                  <AppButton type="submit" icon={<Target size={15} />}>
+                    Test Check-In
+                  </AppButton>
                 </form>
               )}
-              <p className="text-[10px] text-warn mt-2">This guest will be marked as checked in (simulated)</p>
+              <p className="text-[10px] text-warn mt-3">This guest will be marked as checked in (simulated)</p>
             </div>
           ) : (
-            <p className="text-xs text-gray-400">Scan this QR code at the venue to check in.</p>
+            <p className="text-xs text-gray-400 text-center">Scan this QR code at the venue to check in.</p>
           )}
         </div>
       </div>

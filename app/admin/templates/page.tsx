@@ -3,7 +3,14 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { confirmToast } from '@/lib/confirmToast';
-import { Palette, Plus, Trash2, RefreshCw, Image, Upload, X } from 'lucide-react';
+import { Palette, Plus, Trash2, RefreshCw, Image as ImageIcon, Upload } from 'lucide-react';
+import {
+  AppButton,
+  AppCard,
+  AppEmptyState,
+  AppInput,
+  AppPageHeader,
+} from '@/components/ui';
 
 interface Template {
   id: string;
@@ -17,7 +24,6 @@ export default function AdminTemplatesPage() {
   const [name, setName] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const fetchTemplates = async () => {
     setLoading(true);
@@ -76,50 +82,43 @@ export default function AdminTemplatesPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Invitation Templates</h1>
-        <p className="text-sm text-gray-500 mt-1">Manage invitation card templates for events</p>
-      </div>
+      <AppPageHeader
+        eyebrow="Admin Panel"
+        title="Invitation Templates"
+        description="Manage invitation card templates for events."
+      />
 
-      {/* Add New Template */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#0D4B4B]/5 flex items-center justify-center">
-            <Plus size={16} className="text-[#0D4B4B]" />
+      <AppCard padded={false} className="overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-b border-gray-100 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-tap bg-brand-soft flex items-center justify-center">
+            <Plus size={16} className="text-brand" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-gray-900">Add New Template</h2>
+            <h2 className="text-[15px] font-semibold text-gray-900">Add New Template</h2>
             <p className="text-xs text-gray-400">Create a new invitation card template</p>
           </div>
         </div>
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Template Name</label>
-              <input
-                type="text"
-                placeholder="e.g. Floral Garden"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D4B4B]/20 focus:border-[#0D4B4B] transition-colors"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Image URL</label>
-              <input
-                type="url"
-                placeholder="https://example.com/template.jpg"
-                value={imageUrl}
-                onChange={e => setImageUrl(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0D4B4B]/20 focus:border-[#0D4B4B] transition-colors"
-              />
-            </div>
+            <AppInput
+              label="Template Name"
+              type="text"
+              placeholder="e.g. Floral Garden"
+              value={name}
+              onChange={e => setName(e.target.value)}
+            />
+            <AppInput
+              label="Image URL"
+              type="url"
+              placeholder="https://example.com/template.jpg"
+              value={imageUrl}
+              onChange={e => setImageUrl(e.target.value)}
+            />
           </div>
           {imageUrl && (
             <div className="mb-4">
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Preview</label>
-              <div className="w-32 h-40 rounded-xl overflow-hidden border border-gray-200 bg-gray-50">
+              <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Preview</label>
+              <div className="w-32 h-40 rounded-tap overflow-hidden border border-gray-200 bg-gray-50">
                 <img
                   src={imageUrl}
                   alt="Preview"
@@ -129,69 +128,60 @@ export default function AdminTemplatesPage() {
               </div>
             </div>
           )}
-          <button
+          <AppButton
             onClick={addTemplate}
             disabled={submitting || !name.trim() || !imageUrl.trim()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0D4B4B] text-white text-sm font-semibold rounded-xl hover:bg-[#0D4B4B] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            loading={submitting}
+            icon={<Upload size={16} />}
           >
-            {submitting ? (
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            ) : (
-              <Upload size={16} />
-            )}
             Add Template
-          </button>
+          </AppButton>
         </div>
-      </div>
+      </AppCard>
 
-      {/* Templates Grid */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+      <AppCard padded={false} className="overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center">
-              <Palette size={16} className="text-violet-600" />
+            <div className="w-9 h-9 rounded-tap bg-brand-soft flex items-center justify-center">
+              <Palette size={16} className="text-brand" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-gray-900">All Templates</h2>
+              <h2 className="text-[15px] font-semibold text-gray-900">All Templates</h2>
               <p className="text-xs text-gray-400">{templates.length} template{templates.length !== 1 ? 's' : ''} available</p>
             </div>
           </div>
-          <button
+          <AppButton
+            size="sm"
+            variant="outline"
             onClick={fetchTemplates}
             disabled={loading}
-            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-1.5"
+            icon={<RefreshCw size={12} className={loading ? 'animate-spin' : ''} />}
           >
-            <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
             Refresh
-          </button>
+          </AppButton>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {loading ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="space-y-2">
-                  <div className="aspect-[3/4] bg-gray-100 rounded-xl animate-pulse" />
+                  <div className="aspect-[3/4] bg-gray-100 rounded-tap animate-pulse" />
                   <div className="h-4 bg-gray-100 rounded-full w-2/3 animate-pulse" />
                 </div>
               ))}
             </div>
           ) : templates.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center">
-                  <Image size={24} className="text-gray-300" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900">No templates yet</p>
-                  <p className="text-xs text-gray-400 mt-1">Add your first template above</p>
-                </div>
-              </div>
-            </div>
+            <AppEmptyState
+              size="sm"
+              icon={<ImageIcon size={22} />}
+              title="No templates yet"
+              description="Add your first template above."
+            />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {templates.map((template) => (
-                <div key={template.id} className="group relative bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-200">
+                <div key={template.id} className="group relative bg-white rounded-card border border-gray-200 overflow-hidden hover:shadow-elev-2 transition-all duration-200">
                   <div className="aspect-[3/4] bg-gray-50 overflow-hidden">
                     <img
                       src={template.imageUrl}
@@ -206,22 +196,24 @@ export default function AdminTemplatesPage() {
                       }}
                     />
                   </div>
-                  <div className="p-3 flex items-center justify-between">
+                  <div className="p-3 flex items-center justify-between gap-2">
                     <p className="text-sm font-semibold text-gray-900 truncate">{template.name}</p>
-                    <button
+                    <AppButton
+                      size="sm"
+                      variant="ghost"
                       onClick={() => deleteTemplate(template.id, template.name)}
-                      className="p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                      aria-label="Delete template"
                       title="Delete template"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                      className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-danger hover:bg-danger-soft"
+                      icon={<Trash2 size={14} />}
+                    />
                   </div>
                 </div>
               ))}
             </div>
           )}
         </div>
-      </div>
+      </AppCard>
     </div>
   );
 }

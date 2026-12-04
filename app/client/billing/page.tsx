@@ -3,6 +3,11 @@ import { useEffect, useState } from 'react';
 import { Coins, TrendingUp, MessageCircle, Phone, RefreshCw, Clock, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import RequestCreditsButton from '@/app/components/RequestCreditsButton';
+import AppPageHeader from '@/components/ui/AppPageHeader';
+import AppCard from '@/components/ui/AppCard';
+import AppChip from '@/components/ui/AppChip';
+import AppButton from '@/components/ui/AppButton';
+import AppEmptyState from '@/components/ui/AppEmptyState';
 
 export default function BillingPage() {
   const [balance, setBalance] = useState<number | null>(null);

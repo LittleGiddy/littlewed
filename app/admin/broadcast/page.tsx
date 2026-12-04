@@ -4,7 +4,15 @@ import { useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { Megaphone, Send, Loader2, FileUp, X, Users, Mail } from 'lucide-react';
+import { Megaphone, Send, FileUp, X, Users, Mail } from 'lucide-react';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+  AppPageHeader,
+  AppStat,
+  AppTextarea,
+} from '@/components/ui';
 
 const AUDIENCES = [
   { value: 'all', label: 'All users', desc: 'Every active wedding owner and staff account' },
@@ -113,31 +121,40 @@ export default function BroadcastPage() {
     }
   };
 
+  const modeClass = (isActive: boolean) =>
+    `text-left rounded-tap border px-4 py-3 min-h-11 transition-colors ${
+      isActive ? 'border-brand bg-brand-soft' : 'border-gray-200 hover:border-gray-300'
+    }`;
+
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 max-w-2xl">
-        <div className="flex items-center gap-3 mb-1">
-          <div className="w-10 h-10 rounded-xl bg-[#0D4B4B]/5 flex items-center justify-center text-[#0D4B4B]">
+      <AppPageHeader
+        eyebrow="Admin Panel"
+        title="Broadcast"
+        description="Notify owners and staff by email, in-app, and push notification."
+      />
+
+      <AppCard padded={false} className="max-w-2xl overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-b border-gray-100 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-tap bg-brand-soft flex items-center justify-center text-brand">
             <Megaphone size={20} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Send Broadcast</h2>
-            <p className="text-sm text-gray-400">Notify owners and staff by email, in-app, and push notification.</p>
+            <h2 className="text-[15px] font-semibold text-gray-900">Send Broadcast</h2>
+            <p className="text-xs text-gray-400">Reaches owners and staff through every channel.</p>
           </div>
         </div>
 
-        <div className="mt-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Recipients</label>
+            <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Recipients</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
               <button
                 type="button"
                 onClick={() => setMode('users')}
-                className={`text-left rounded-xl border px-4 py-3 transition-colors ${
-                  mode === 'users' ? 'border-[#0D4B4B] bg-[#0D4B4B]/5' : 'border-gray-200 hover:border-gray-300'
-                }`}
+                className={modeClass(mode === 'users')}
               >
-                <p className={`text-sm font-semibold flex items-center gap-1.5 ${mode === 'users' ? 'text-[#0D4B4B]' : 'text-gray-800'}`}>
+                <p className={`text-sm font-semibold flex items-center gap-1.5 ${mode === 'users' ? 'text-brand' : 'text-gray-800'}`}>
                   <Users size={15} /> Platform accounts
                 </p>
                 <p className="text-xs text-gray-400 mt-0.5">Owners and staff (email, in-app, push)</p>
@@ -145,11 +162,9 @@ export default function BroadcastPage() {
               <button
                 type="button"
                 onClick={() => setMode('external')}
-                className={`text-left rounded-xl border px-4 py-3 transition-colors ${
-                  mode === 'external' ? 'border-[#0D4B4B] bg-[#0D4B4B]/5' : 'border-gray-200 hover:border-gray-300'
-                }`}
+                className={modeClass(mode === 'external')}
               >
-                <p className={`text-sm font-semibold flex items-center gap-1.5 ${mode === 'external' ? 'text-[#0D4B4B]' : 'text-gray-800'}`}>
+                <p className={`text-sm font-semibold flex items-center gap-1.5 ${mode === 'external' ? 'text-brand' : 'text-gray-800'}`}>
                   <Mail size={15} /> External email list
                 </p>
                 <p className="text-xs text-gray-400 mt-0.5">Paste or import emails (bulk marketing, email only)</p>
@@ -159,20 +174,16 @@ export default function BroadcastPage() {
 
           {mode === 'users' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Audience</label>
+              <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Audience</label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {AUDIENCES.map((a) => (
                   <button
                     key={a.value}
                     type="button"
                     onClick={() => setAudience(a.value)}
-                    className={`text-left rounded-xl border px-4 py-3 transition-colors ${
-                      audience === a.value
-                        ? 'border-[#0D4B4B] bg-[#0D4B4B]/5'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                    className={modeClass(audience === a.value)}
                   >
-                    <p className={`text-sm font-semibold ${audience === a.value ? 'text-[#0D4B4B]' : 'text-gray-800'}`}>{a.label}</p>
+                    <p className={`text-sm font-semibold ${audience === a.value ? 'text-brand' : 'text-gray-800'}`}>{a.label}</p>
                     <p className="text-xs text-gray-400 mt-0.5">{a.desc}</p>
                   </button>
                 ))}
@@ -182,13 +193,12 @@ export default function BroadcastPage() {
 
           {mode === 'external' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">External email list</label>
-              <textarea
+              <AppTextarea
+                label="External email list"
                 value={externalText}
                 onChange={(e) => { setExternalText(e.target.value); if (fileName) setFileName(''); }}
                 rows={6}
                 placeholder={'Paste one email per line (or comma-separated)...\ne.g. guest1@example.com, guest2@example.com'}
-                className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0D4B4B]/30 focus:border-[#0D4B4B] resize-none"
               />
               <input
                 ref={fileInputRef}
@@ -202,23 +212,24 @@ export default function BroadcastPage() {
                 }}
               />
               <div className="flex flex-wrap items-center gap-3 mt-2">
-                <button
-                  type="button"
+                <AppButton
+                  variant="outline"
+                  size="sm"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                  icon={<FileUp size={14} />}
                 >
-                  <FileUp size={14} /> Import .csv / .txt
-                </button>
+                  Import .csv / .txt
+                </AppButton>
                 {fileName && (
                   <span className="inline-flex items-center gap-1 text-xs text-gray-500">
-                    <span className="font-medium text-[#0D4B4B]">{fileName}</span>
-                    <button onClick={() => { setFileName(''); }} className="p-0.5 rounded hover:bg-gray-100 text-gray-400" title="Clear file name">
+                    <span className="font-medium text-brand">{fileName}</span>
+                    <button onClick={() => { setFileName(''); }} className="p-1 rounded text-gray-400 hover:bg-gray-100" title="Clear file name">
                       <X size={12} />
                     </button>
                   </span>
                 )}
                 {externalText.trim() && (
-                  <span className={`text-xs ${validatedEmails.invalid > 0 ? 'text-red-500' : 'text-gray-400'}`}>
+                  <span className={`text-xs ${validatedEmails.invalid > 0 ? 'text-danger' : 'text-gray-400'}`}>
                     {validatedEmails.valid.length} valid email{validatedEmails.valid.length === 1 ? '' : 's'}
                     {validatedEmails.invalid > 0 ? `, ${validatedEmails.invalid} ignored` : ''}
                   </span>
@@ -227,24 +238,20 @@ export default function BroadcastPage() {
             </div>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Subject</label>
-            <input
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="e.g. Scheduled maintenance this weekend"
-              className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0D4B4B]/30 focus:border-[#0D4B4B]"
-            />
-          </div>
+          <AppInput
+            label="Subject"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="e.g. Scheduled maintenance this weekend"
+          />
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Message</label>
-            <textarea
+            <AppTextarea
+              label="Message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={5}
               placeholder="Write your announcement here..."
-              className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0D4B4B]/30 focus:border-[#0D4B4B] resize-none"
             />
             <p className="text-xs text-gray-400 mt-1.5">
               {mode === 'external'
@@ -254,38 +261,31 @@ export default function BroadcastPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <AppButton
               onClick={handleSend}
               disabled={sending}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0D4B4B] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#0D4B4B]/90 transition-colors disabled:opacity-60"
+              loading={sending}
+              icon={<Send size={16} />}
             >
-              {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
-              {sending ? 'Sending...' : 'Send Broadcast'}
-            </button>
+              Send Broadcast
+            </AppButton>
           </div>
         </div>
-      </div>
+      </AppCard>
 
       {result && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 max-w-2xl">
-          <h3 className="text-sm font-bold text-gray-900 mb-3">Broadcast Result</h3>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="rounded-xl bg-gray-50 p-4">
-              <p className="text-2xl font-bold text-gray-900">
-                {mode === 'external' ? result.externalCount ?? 0 : result.userCount}
-              </p>
-              <p className="text-xs text-gray-400">{mode === 'external' ? 'Recipients' : 'Users notified'}</p>
-            </div>
-            <div className="rounded-xl bg-[#0D4B4B]/5 p-4">
-              <p className="text-2xl font-bold text-[#0D4B4B]">{result.emailed}</p>
-              <p className="text-xs text-gray-400">Emails sent</p>
-            </div>
-            <div className="rounded-xl bg-red-50 p-4">
-              <p className="text-2xl font-bold text-red-600">{result.failedEmails}</p>
-              <p className="text-xs text-gray-400">Email failures</p>
-            </div>
+        <AppCard className="max-w-2xl">
+          <h3 className="text-[15px] font-semibold text-gray-900 mb-3">Broadcast Result</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <AppStat
+              label={mode === 'external' ? 'Recipients' : 'Users notified'}
+              value={mode === 'external' ? result.externalCount ?? 0 : result.userCount}
+              tone="neutral"
+            />
+            <AppStat label="Emails sent" value={result.emailed} tone="brand" />
+            <AppStat label="Email failures" value={result.failedEmails} tone="danger" />
           </div>
-        </div>
+        </AppCard>
       )}
     </div>
   );

@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
+import { CalendarPlus } from 'lucide-react'
+import { AppButton, AppInput, AppPageHeader, AppTextarea } from '@/components/ui'
 
 export default function NewEventPage() {
   const router = useRouter()
@@ -45,55 +47,45 @@ export default function NewEventPage() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Create New Event</h1>
-      <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6 space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Event Name</label>
-          <input
-            type="text"
-            required
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Event Date</label>
-          <input
-            type="datetime-local"
-            required
-            value={formData.date}
-            onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-            className="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Venue Name</label>
-          <input
-            type="text"
-            required
-            value={formData.venue}
-            onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
-            className="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Venue Address</label>
-          <textarea
-            required
-            value={formData.address}
-            onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-            className="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-            rows={3}
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-        >
-          {loading ? 'Creating...' : 'Create Event'}
-        </button>
+      <AppPageHeader
+        eyebrow="Create"
+        title="Create New Event"
+        description="Set the date, venue and address for your celebration."
+        className="mb-6"
+      />
+      <form onSubmit={handleSubmit} className="bg-white rounded-card border border-gray-200/80 shadow-elev-1 p-5 sm:p-6 space-y-4">
+        <AppInput
+          label="Event Name"
+          type="text"
+          required
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+        />
+        <AppInput
+          label="Event Date"
+          type="datetime-local"
+          required
+          className="min-w-0"
+          value={formData.date}
+          onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+        />
+        <AppInput
+          label="Venue Name"
+          type="text"
+          required
+          value={formData.venue}
+          onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
+        />
+        <AppTextarea
+          label="Venue Address"
+          required
+          value={formData.address}
+          onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+          rows={3}
+        />
+        <AppButton type="submit" fullWidth loading={loading} loadingText="Creating..." icon={<CalendarPlus size={16} />}>
+          Create Event
+        </AppButton>
       </form>
     </div>
   )

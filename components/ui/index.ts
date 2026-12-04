@@ -8,6 +8,15 @@ export { default as AppChip } from './AppChip';
 export type { AppChipTone } from './AppChip';
 
 export { default as AppAvatar } from './AppAvatar';
+export {
+  AppSection,
+  AppStat,
+  AppToolbar,
+  AppTableShell,
+  AppTableHead,
+  AppTableTh,
+  AppTableTd,
+} from './AppSection';
 export { default as AppEmptyState } from './AppEmptyState';
 export { default as AppPageHeader } from './AppPageHeader';
 export { default as AppSegmentedControl } from './AppSegmentedControl';

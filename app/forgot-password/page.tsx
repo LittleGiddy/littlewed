@@ -1,8 +1,19 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Mail, CheckCircle, Shield, KeyRound, AlertCircle, Info } from 'lucide-react';
+import { Mail, CheckCircle, Shield, KeyRound, AlertCircle, Info } from 'lucide-react';
 import Link from 'next/link';
+import { AppButton, AppInput, buttonClasses } from '@/components/ui';
+
+function Logo() {
+  return (
+    <img
+      src="/White Little Wed Logo.svg"
+      alt="Little Wed"
+      className="block h-auto w-[150px] sm:w-[180px]"
+    />
+  );
+}
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -52,8 +63,8 @@ export default function ForgotPasswordPage() {
       setIsGoogleUser(data.googleAccount || false);
       setSuccess('If an account exists with this email, we\'ve sent a verification code.');
       setStep(2);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -87,8 +98,8 @@ export default function ForgotPasswordPage() {
       setResetToken(data.resetToken);
       setSuccess('OTP verified! Now set your new password.');
       setStep(3);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -129,443 +140,283 @@ export default function ForgotPasswordPage() {
       
       setSuccess(successMessage);
       setTimeout(() => router.push('/login'), 2000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
   };
 
-  const Logo = () => (
-    <img
-      src="/White Little Wed Logo.svg"
-      alt="Little Wed"
-      style={{ display: 'block', width: '180px', height: 'auto' }}
-    />
-  );
+  const focusClass = (key: string) => (focused === key ? 'ring-4 ring-brand/10 border-brand' : '');
 
   return (
-    <div style={{ minHeight: '100vh', fontFamily: "'DM Sans', 'Segoe UI', sans-serif" }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap');
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        .page { display: flex; min-height: 100vh; }
-
-        .left {
-          width: 420px; flex-shrink: 0;
-          background: linear-gradient(160deg, var(--color-brand) 0%, var(--color-brand-deep) 55%, #072B2B 100%);
-          display: flex; flex-direction: column; justify-content: space-between;
-          padding: 48px 40px; position: relative; overflow: hidden;
-          animation: panelIn 0.7s cubic-bezier(0.16,1,0.3,1) both;
-        }
-        @keyframes panelIn {
-          from { opacity: 0; transform: translateX(-32px); }
-          to   { opacity: 1; transform: translateX(0); }
-        }
-        .left::before {
-          content: ''; position: absolute; top: -100px; right: -100px;
-          width: 340px; height: 340px; border-radius: 50%;
-          background: rgba(255,255,255,0.04);
-          animation: floatA 8s ease-in-out infinite;
-        }
-        .left::after {
-          content: ''; position: absolute; bottom: -80px; left: -80px;
-          width: 280px; height: 280px; border-radius: 50%;
-          background: rgba(232,165,152,0.07);
-          animation: floatB 10s ease-in-out infinite;
-        }
-        @keyframes floatA {
-          0%,100% { transform: translate(0,0) scale(1); }
-          50% { transform: translate(20px,-20px) scale(1.05); }
-        }
-        @keyframes floatB {
-          0%,100% { transform: translate(0,0) scale(1); }
-          50% { transform: translate(-15px,15px) scale(1.08); }
-        }
-        .left-logo { position: relative; z-index: 2; animation: fadeDown 0.6s 0.2s cubic-bezier(0.16,1,0.3,1) both; }
-        .left-copy { position: relative; z-index: 2; animation: fadeDown 0.6s 0.35s cubic-bezier(0.16,1,0.3,1) both; }
-        @keyframes fadeDown {
-          from { opacity: 0; transform: translateY(-16px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .tagline {
-          font-family: 'Playfair Display', serif;
-          font-size: 36px; font-weight: 900; color: white;
-          line-height: 1.15; margin-bottom: 14px; letter-spacing: -0.5px;
-        }
-        .tagline span { color: var(--color-coral); }
-        .tagline-sub { color: rgba(255,255,255,0.5); font-size: 14px; line-height: 1.65; }
-
-        .features-left {
-          position: relative; z-index: 2;
-          display: flex; flex-direction: column; gap: 11px;
-          animation: fadeUp 0.6s 0.5s cubic-bezier(0.16,1,0.3,1) both;
-        }
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .feat { display: flex; align-items: center; gap: 11px; color: rgba(255,255,255,0.72); font-size: 13.5px; font-weight: 500; }
-        .feat-dot {
-          width: 27px; height: 27px; border-radius: 8px; flex-shrink: 0;
-          background: rgba(232,165,152,0.18); border: 1px solid rgba(232,165,152,0.28);
-          display: flex; align-items: center; justify-content: center; color: var(--color-coral);
-        }
-
-        .right {
-          flex: 1; display: flex; align-items: center; justify-content: center;
-          padding: 40px 24px; background: #F0F4F8;
-          animation: fadeIn 0.6s 0.1s both;
-        }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .right-inner { width: 100%; max-width: 460px; }
-
-        .card {
-          background: white; border-radius: 24px; overflow: hidden;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.07), 0 24px 48px rgba(0,0,0,0.05);
-          animation: cardIn 0.65s 0.25s cubic-bezier(0.16,1,0.3,1) both;
-        }
-        @keyframes cardIn {
-          from { opacity: 0; transform: translateY(24px) scale(0.98); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        .mobile-hero {
-          display: none;
-          flex-direction: column;
-          align-items: center;
-          padding: 40px 28px 32px;
-          background: linear-gradient(160deg, var(--color-brand) 0%, var(--color-brand-deep) 100%);
-          position: relative; overflow: hidden; text-align: center;
-        }
-        .mobile-hero::before {
-          content: ''; position: absolute; top: -60px; right: -60px;
-          width: 220px; height: 220px; border-radius: 50%;
-          background: rgba(255,255,255,0.04);
-          animation: floatA 8s ease-in-out infinite;
-        }
-        .mobile-hero::after {
-          content: ''; position: absolute; bottom: -40px; left: -40px;
-          width: 160px; height: 160px; border-radius: 50%;
-          background: rgba(232,165,152,0.07);
-          animation: floatB 10s ease-in-out infinite;
-        }
-        .mobile-logo-wrap { position: relative; z-index: 2; margin-bottom: 20px; animation: fadeDown 0.6s 0.1s cubic-bezier(0.16,1,0.3,1) both; }
-        .mobile-tagline {
-          position: relative; z-index: 2;
-          font-family: 'Playfair Display', serif;
-          font-size: 24px; font-weight: 900; color: white;
-          line-height: 1.2; margin-bottom: 10px;
-          animation: fadeDown 0.6s 0.2s cubic-bezier(0.16,1,0.3,1) both;
-        }
-        .mobile-tagline span { color: var(--color-coral); }
-        .mobile-sub {
-          position: relative; z-index: 2;
-          color: rgba(255,255,255,0.55); font-size: 13px; line-height: 1.6;
-          margin-bottom: 22px; max-width: 300px;
-          animation: fadeDown 0.6s 0.3s cubic-bezier(0.16,1,0.3,1) both;
-        }
-        .mobile-pills {
-          position: relative; z-index: 2;
-          display: flex; flex-wrap: wrap; gap: 7px; justify-content: center;
-          animation: fadeUp 0.6s 0.4s cubic-bezier(0.16,1,0.3,1) both;
-        }
-        .pill {
-          display: flex; align-items: center; gap: 5px;
-          background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
-          border-radius: 20px; padding: 5px 12px;
-          color: rgba(255,255,255,0.82); font-size: 11.5px; font-weight: 500;
-        }
-        .pill svg { color: var(--color-coral); flex-shrink: 0; }
-
-        .form-body { padding: 36px 36px 32px; }
-        .form-title {
-          font-family: 'Playfair Display', serif;
-          font-size: 28px;
-          font-weight: 800;
-          color: #0D1B1B; margin-bottom: 8px; letter-spacing: -0.3px;
-        }
-        .form-subtitle { font-size: 13.5px; color: #7A8FA6; margin-bottom: 28px; line-height: 1.5; }
-
-        .field-wrap { position: relative; margin-bottom: 18px; }
-        .field-label {
-          position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
-          font-size: 14px; color: #9BAAB8; pointer-events: none; background: white;
-          padding: 0 4px; font-weight: 500;
-          transition: top 0.2s cubic-bezier(0.4,0,0.2,1), font-size 0.2s cubic-bezier(0.4,0,0.2,1), color 0.2s cubic-bezier(0.4,0,0.2,1);
-        }
-        .field-label.up { top: 0; font-size: 10.5px; color: var(--color-brand); font-weight: 700; letter-spacing: 0.3px; }
-        .field-input {
-          width: 100%; padding: 15px; border: 1.5px solid #E2EAF0; border-radius: 13px;
-          font-size: 14px; font-family: inherit; outline: none; color: #0D1B1B;
-          background: white; font-weight: 500;
-          transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        .field-input:focus { border-color: var(--color-brand); box-shadow: 0 0 0 4px rgba(13,75,75,0.08); }
-
-        .btn-primary {
-          width: 100%; padding: 15px; border: none; border-radius: 13px;
-          background: linear-gradient(135deg, var(--color-brand), #0A3939);
-          color: white; font-size: 15px; font-weight: 700; font-family: inherit;
-          cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-          box-shadow: 0 4px 16px rgba(13,75,75,0.35);
-          transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
-        }
-        .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,75,75,0.4); }
-        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .btn-secondary {
-          width: 100%; padding: 14px; border: 1.5px solid #E2EAF0; border-radius: 13px;
-          background: white; color: #4A6072; font-size: 14px; font-weight: 600;
-          font-family: inherit; cursor: pointer; margin-top: 10px;
-          transition: border-color 0.15s, background 0.15s, color 0.15s;
-        }
-        .btn-secondary:hover { border-color: var(--color-brand); color: var(--color-brand); background: #F5FAF9; }
-
-        .spinner {
-          width: 17px; height: 17px; border: 2px solid rgba(255,255,255,0.3);
-          border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .err-box {
-          background: #FEF2F2; border: 1px solid #FECACA; color: #C0392B;
-          padding: 11px 14px; border-radius: 11px; font-size: 13px; font-weight: 600;
-          margin-bottom: 18px; display: flex; gap: 8px; align-items: flex-start;
-          animation: shake 0.35s ease;
-        }
-        @keyframes shake {
-          0%,100% { transform: translateX(0); }
-          20% { transform: translateX(-6px); }
-          60% { transform: translateX(6px); }
-        }
-        .success-box {
-          background: #E8F5E9; border: 1px solid #A5D6A7; color: #2E7D32;
-          padding: 11px 14px; border-radius: 11px; font-size: 13px; font-weight: 600;
-          margin-bottom: 18px; display: flex; gap: 8px; align-items: center;
-        }
-
-        .info-box {
-          background: #E3F2FD; border: 1px solid #90CAF9; color: #0D47A1;
-          padding: 12px 14px; border-radius: 11px; font-size: 13px; font-weight: 500;
-          margin-bottom: 18px; display: flex; gap: 10px; align-items: flex-start;
-          line-height: 1.5;
-        }
-        .info-box svg { flex-shrink: 0; margin-top: 1px; }
-
-        .footer-link { text-align: center; font-size: 13px; color: #7A8FA6; padding: 16px 36px 28px; }
-        .footer-link a { color: var(--color-brand); font-weight: 700; text-decoration: none; }
-
-        .google-note {
-          background: #F0F4F8;
-          border-left: 4px solid #FF6B5C;
-          padding: 12px 14px;
-          border-radius: 8px;
-          margin-bottom: 18px;
-          font-size: 13px;
-          color: #4A6072;
-          line-height: 1.5;
-        }
-        .google-note strong { color: var(--color-brand); }
-
-        @media (max-width: 768px) {
-          .left { display: none; }
-          .right { padding: 0; background: #F0F4F8; align-items: flex-start; }
-          .right-inner { max-width: 100%; }
-          .card { border-radius: 0 0 28px 28px; }
-          .mobile-hero { display: flex; }
-          .form-body { padding: 26px 22px 22px; }
-          .footer-link { padding: 12px 22px 20px; }
-        }
-        @media (min-width: 769px) {
-          .mobile-hero { display: none; }
-        }
-      `}</style>
-
-      <div className="page">
+    <div className="min-h-[100dvh] bg-canvas text-ink">
+      <div className="flex min-h-[100dvh]">
         {/* Left panel */}
-        <div className="left">
-          <div className="left-logo"><Logo /></div>
-          <div className="left-copy">
-            <div className="tagline">
-              Beautiful weddings,<br /><span>perfectly managed.</span>
+        <aside className="relative hidden w-[420px] shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-b from-brand via-brand-deep to-brand-deep px-10 py-12 lg:flex">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-white/[0.04] animate-pulse" />
+          <div className="pointer-events-none absolute -bottom-20 -left-20 h-[280px] w-[280px] rounded-full bg-coral/[0.07] animate-pulse" />
+
+          <div className="relative z-10">
+            <Logo />
+          </div>
+          <div className="relative z-10">
+            <div className="font-display text-4xl font-black leading-[1.15] tracking-tight text-white">
+              Beautiful weddings,<br /><span className="text-coral">perfectly managed.</span>
             </div>
-            <p className="tagline-sub">
+            <p className="mt-3.5 max-w-xs text-sm leading-relaxed text-white/60">
               Reset your password and get back to managing your events.
             </p>
           </div>
-          <div className="features-left">
-            <div className="feat"><div className="feat-dot"><Mail size={13} /></div><span>WhatsApp & SMS invitations</span></div>
-            <div className="feat"><div className="feat-dot"><CheckCircle size={13} /></div><span>QR code check-in system</span></div>
-            <div className="feat"><div className="feat-dot"><Shield size={13} /></div><span>Secure & private</span></div>
-            <div className="feat"><div className="feat-dot"><KeyRound size={13} /></div><span>Password recovery</span></div>
+          <div className="relative z-10 flex flex-col gap-3">
+            <div className="flex items-center gap-3 text-[13.5px] font-medium text-white/75">
+              <div className="flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-lg border border-coral/25 bg-coral/[0.18] text-coral"><Mail size={13} /></div>
+              <span>WhatsApp &amp; SMS invitations</span>
+            </div>
+            <div className="flex items-center gap-3 text-[13.5px] font-medium text-white/75">
+              <div className="flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-lg border border-coral/25 bg-coral/[0.18] text-coral"><CheckCircle size={13} /></div>
+              <span>QR code check-in system</span>
+            </div>
+            <div className="flex items-center gap-3 text-[13.5px] font-medium text-white/75">
+              <div className="flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-lg border border-coral/25 bg-coral/[0.18] text-coral"><Shield size={13} /></div>
+              <span>Secure &amp; private</span>
+            </div>
+            <div className="flex items-center gap-3 text-[13.5px] font-medium text-white/75">
+              <div className="flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-lg border border-coral/25 bg-coral/[0.18] text-coral"><KeyRound size={13} /></div>
+              <span>Password recovery</span>
+            </div>
           </div>
-        </div>
+        </aside>
 
         {/* Right panel */}
-        <div className="right">
-          <div className="right-inner">
-            <div className="card">
-              <div className="mobile-hero">
-                <div className="mobile-logo-wrap"><Logo /></div>
-                <div className="mobile-tagline">Reset <span>Password</span></div>
-                <p className="mobile-sub">Enter your email to receive a reset code.</p>
+        <main className="flex flex-1 items-center justify-center bg-canvas px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+          <div className="w-full max-w-[460px]">
+            <div className="overflow-hidden rounded-card border border-gray-200/70 bg-white shadow-elev-3 lg:rounded-sheet">
+              <div className="relative overflow-hidden bg-gradient-to-b from-brand via-brand-deep to-brand-deep px-6 py-8 text-center lg:hidden">
+                <div className="pointer-events-none absolute -right-16 -top-16 h-[220px] w-[220px] rounded-full bg-white/[0.04]" />
+                <div className="pointer-events-none absolute -bottom-10 -left-10 h-[160px] w-[160px] rounded-full bg-coral/[0.07]" />
+                <div className="relative z-10 mb-4 flex justify-center"><Logo /></div>
+                <div className="relative z-10 font-display text-2xl font-black leading-[1.2] text-white">
+                  Reset <span className="text-coral">Password</span>
+                </div>
+                <p className="relative z-10 mx-auto mt-2 max-w-[300px] text-[13px] leading-relaxed text-white/60">
+                  Enter your email to receive a reset code.
+                </p>
               </div>
 
-              <div className="form-body">
+              <div className="p-5 sm:p-7 lg:p-9">
                 {step === 1 ? (
                   <>
-                    <div className="form-title">Forgot password?</div>
-                    <p className="form-subtitle">Enter your email address and we'll send you a code to reset your password.</p>
+                    <div className="font-display text-2xl font-black tracking-tight text-ink sm:text-[28px]">Forgot password?</div>
+                    <p className="mb-6 mt-2 text-[13.5px] leading-relaxed text-muted">Enter your email address and we&apos;ll send you a code to reset your password.</p>
                     
                     {error && (
-                      <div className="err-box">
-                        <AlertCircle size={16} />
+                      <div className="mb-4 flex items-start gap-2 rounded-tap border border-danger-border bg-danger-soft px-3.5 py-3 text-[13px] font-semibold text-danger">
+                        <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                         <span>{error}</span>
                         {error.includes('Google account') && (
-                          <Link href="/login" className="text-sm font-bold text-brandtext hover:underline ml-1">
+                          <Link href="/login" className="ml-1 text-sm font-bold text-brand hover:underline">
                             Sign in with Google →
                           </Link>
                         )}
                       </div>
                     )}
-                    {success && <div className="success-box"><CheckCircle size={16} /><span>{success}</span></div>}
+                    {success && (
+                      <div className="mb-4 flex items-center gap-2 rounded-tap border border-success-border bg-success-soft px-3.5 py-3 text-[13px] font-semibold text-success">
+                        <CheckCircle size={16} className="shrink-0" aria-hidden="true" />
+                        <span>{success}</span>
+                      </div>
+                    )}
                     
-                    <div className="field-wrap">
-                      <label className={`field-label ${focused === 'email' || email ? 'up' : ''}`}>Email Address</label>
-                      <input
-                        type="email"
-                        className="field-input"
-                        value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        onFocus={() => setFocused('email')}
-                        onBlur={() => setFocused(null)}
-                      />
-                    </div>
-                    <button className="btn-primary" disabled={loading} onClick={handleSendOtp}>
-                      {loading ? <><div className="spinner" /> Sending...</> : 'Send Reset Code'}
-                    </button>
-                    <Link href="/login" className="btn-secondary" style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }}>
+                    <AppInput
+                      type="email"
+                      label="Email Address"
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      onFocus={() => setFocused('email')}
+                      onBlur={() => setFocused(null)}
+                      className={`h-12 ${focusClass('email')}`}
+                      autoComplete="email"
+                    />
+                    <AppButton
+                      size="lg"
+                      fullWidth
+                      loading={loading}
+                      loadingText="Sending..."
+                      disabled={loading}
+                      onClick={handleSendOtp}
+                      className="mt-5"
+                    >
+                      Send Reset Code
+                    </AppButton>
+                    <Link
+                      href="/login"
+                      className={buttonClasses({ variant: 'secondary', size: 'lg', fullWidth: true, className: 'mt-2.5 no-underline' })}
+                    >
                       ← Back to Login
                     </Link>
                   </>
                 ) : step === 2 ? (
                   <>
-                    <div className="form-title">
+                    <div className="font-display text-2xl font-black tracking-tight text-ink sm:text-[28px]">
                       {isGoogleUser ? 'Set Your Password' : 'Verify Code'}
                     </div>
-                    <p className="form-subtitle">
+                    <p className="mb-6 mt-2 text-[13.5px] leading-relaxed text-muted">
                       {isGoogleUser ? (
-                        <>Enter the code sent to <strong>{email}</strong> to set a password for your Google account.</>
+                        <>Enter the code sent to <strong className="text-ink">{email}</strong> to set a password for your Google account.</>
                       ) : (
-                        <>Enter the 6-digit code sent to <strong>{email}</strong>.</>
+                        <>Enter the 6-digit code sent to <strong className="text-ink">{email}</strong>.</>
                       )}
                     </p>
 
                     {isGoogleUser && (
-                      <div className="info-box">
-                        <Info size={18} />
+                      <div className="mb-4 flex items-start gap-2.5 rounded-tap border border-brand/20 bg-brand-50 px-3.5 py-3 text-[13px] leading-relaxed text-brand-deep">
+                        <Info size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                         <div>
-                          <strong>Google Account:</strong> After setting a password, you'll be able to sign in with <strong>either Google or email/password</strong>.
+                          <strong>Google Account:</strong> After setting a password, you&apos;ll be able to sign in with <strong>either Google or email/password</strong>.
                         </div>
                       </div>
                     )}
 
                     {!isGoogleUser && (
-                      <div className="google-note">
-                        💡 <strong>Google user?</strong> If you signed up with Google, you can still set a password here to use both sign-in methods.
+                      <div className="mb-4 rounded-tap border-l-4 border-coral bg-brand-50 px-3.5 py-3 text-[13px] leading-relaxed text-brand-deep">
+                        💡 <strong className="text-brand">Google user?</strong> If you signed up with Google, you can still set a password here to use both sign-in methods.
                       </div>
                     )}
 
-                    {error && <div className="err-box"><AlertCircle size={16} /><span>{error}</span></div>}
-                    {success && <div className="success-box"><CheckCircle size={16} /><span>{success}</span></div>}
+                    {error && (
+                      <div className="mb-4 flex items-start gap-2 rounded-tap border border-danger-border bg-danger-soft px-3.5 py-3 text-[13px] font-semibold text-danger">
+                        <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        <span>{error}</span>
+                      </div>
+                    )}
+                    {success && (
+                      <div className="mb-4 flex items-center gap-2 rounded-tap border border-success-border bg-success-soft px-3.5 py-3 text-[13px] font-semibold text-success">
+                        <CheckCircle size={16} className="shrink-0" aria-hidden="true" />
+                        <span>{success}</span>
+                      </div>
+                    )}
 
-                    <div className="field-wrap">
-                      <label className={`field-label ${focused === 'otp' || otp ? 'up' : ''}`}>Verification Code</label>
-                      <input
-                        className="field-input"
-                        value={otp}
-                        onChange={e => setOtp(e.target.value.slice(0, 6))}
-                        onFocus={() => setFocused('otp')}
-                        onBlur={() => setFocused(null)}
-                        maxLength={6}
-                        placeholder="000000"
-                        type="text"
-                        inputMode="numeric"
-                      />
-                    </div>
+                    <AppInput
+                      label="Verification Code"
+                      value={otp}
+                      onChange={e => setOtp(e.target.value.slice(0, 6))}
+                      onFocus={() => setFocused('otp')}
+                      onBlur={() => setFocused(null)}
+                      maxLength={6}
+                      placeholder="000000"
+                      type="text"
+                      inputMode="numeric"
+                      className={`h-12 text-center text-lg tabular-nums tracking-[0.5em] ${focusClass('otp')}`}
+                    />
 
-                    <button className="btn-primary" disabled={loading} onClick={handleVerifyOtp}>
-                      {loading ? <><div className="spinner" /> Verifying...</> : 'Verify Code'}
-                    </button>
-                    <button className="btn-secondary" onClick={() => { setStep(1); setError(''); setSuccess(''); }}>
+                    <AppButton
+                      size="lg"
+                      fullWidth
+                      loading={loading}
+                      loadingText="Verifying..."
+                      disabled={loading}
+                      onClick={handleVerifyOtp}
+                      className="mt-5"
+                    >
+                      Verify Code
+                    </AppButton>
+                    <AppButton
+                      variant="secondary"
+                      size="lg"
+                      fullWidth
+                      onClick={() => { setStep(1); setError(''); setSuccess(''); }}
+                      className="mt-2.5"
+                    >
                       ← Back to email
-                    </button>
+                    </AppButton>
                   </>
                 ) : (
                   <>
-                    <div className="form-title">
+                    <div className="font-display text-2xl font-black tracking-tight text-ink sm:text-[28px]">
                       {isGoogleUser ? 'Set Your Password' : 'New Password'}
                     </div>
-                    <p className="form-subtitle">
+                    <p className="mb-6 mt-2 text-[13.5px] leading-relaxed text-muted">
                       {isGoogleUser ? (
-                        <>Create a password for your Google account. You'll be able to sign in with either method.</>
+                        <>Create a password for your Google account. You&apos;ll be able to sign in with either method.</>
                       ) : (
                         <>Create a new password for your account.</>
                       )}
                     </p>
 
-                    {error && <div className="err-box"><AlertCircle size={16} /><span>{error}</span></div>}
-                    {success && <div className="success-box"><CheckCircle size={16} /><span>{success}</span></div>}
+                    {error && (
+                      <div className="mb-4 flex items-start gap-2 rounded-tap border border-danger-border bg-danger-soft px-3.5 py-3 text-[13px] font-semibold text-danger">
+                        <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        <span>{error}</span>
+                      </div>
+                    )}
+                    {success && (
+                      <div className="mb-4 flex items-center gap-2 rounded-tap border border-success-border bg-success-soft px-3.5 py-3 text-[13px] font-semibold text-success">
+                        <CheckCircle size={16} className="shrink-0" aria-hidden="true" />
+                        <span>{success}</span>
+                      </div>
+                    )}
 
-                    <div className="field-wrap">
-                      <label className={`field-label ${focused === 'newPassword' || newPassword ? 'up' : ''}`}>New Password</label>
-                      <input
+                    <div className="space-y-4">
+                      <AppInput
                         type={showPassword ? 'text' : 'password'}
-                        className="field-input"
+                        label="New Password"
                         value={newPassword}
                         onChange={e => setNewPassword(e.target.value)}
                         onFocus={() => setFocused('newPassword')}
                         onBlur={() => setFocused(null)}
+                        className={`h-12 ${focusClass('newPassword')}`}
+                        autoComplete="new-password"
                       />
-                    </div>
-                    <div className="field-wrap">
-                      <label className={`field-label ${focused === 'confirmPassword' || confirmPassword ? 'up' : ''}`}>Confirm Password</label>
-                      <input
+                      <AppInput
                         type={showPassword ? 'text' : 'password'}
-                        className="field-input"
+                        label="Confirm Password"
                         value={confirmPassword}
                         onChange={e => setConfirmPassword(e.target.value)}
                         onFocus={() => setFocused('confirmPassword')}
                         onBlur={() => setFocused(null)}
+                        className={`h-12 ${focusClass('confirmPassword')}`}
+                        autoComplete="new-password"
                       />
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '16px' }}>
+                    <div className="mb-4 mt-2 flex justify-end">
                       <button
                         onClick={() => setShowPassword(!showPassword)}
-                        style={{ background: 'none', border: 'none', color: 'var(--color-brand)', fontSize: '12px', cursor: 'pointer' }}
+                        className="inline-flex min-h-9 items-center text-xs font-semibold text-brand hover:underline"
                       >
                         {showPassword ? 'Hide' : 'Show'} passwords
                       </button>
                     </div>
 
-                    <button className="btn-primary" disabled={loading} onClick={handleResetPassword}>
-                      {loading ? <><div className="spinner" /> Resetting...</> : (isGoogleUser ? 'Set Password' : 'Reset Password')}
-                    </button>
-                    <button className="btn-secondary" onClick={() => { setStep(2); setError(''); setSuccess(''); }}>
+                    <AppButton
+                      size="lg"
+                      fullWidth
+                      loading={loading}
+                      loadingText="Resetting..."
+                      disabled={loading}
+                      onClick={handleResetPassword}
+                    >
+                      {isGoogleUser ? 'Set Password' : 'Reset Password'}
+                    </AppButton>
+                    <AppButton
+                      variant="secondary"
+                      size="lg"
+                      fullWidth
+                      onClick={() => { setStep(2); setError(''); setSuccess(''); }}
+                      className="mt-2.5"
+                    >
                       ← Back to verification
-                    </button>
+                    </AppButton>
                   </>
                 )}
               </div>
             </div>
-            <div className="footer-link">
-              Remember your password? <a href="/login">Sign in</a>
+            <div className="px-5 pb-4 pt-4 text-center text-[13px] text-muted">
+              Remember your password? <a href="/login" className="font-bold text-brand hover:underline">Sign in</a>
             </div>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

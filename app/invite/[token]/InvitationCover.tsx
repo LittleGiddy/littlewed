@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Heart, Mail } from 'lucide-react'
+import { ArrowRight, Heart, Mail } from 'lucide-react'
 import { GUEST_NAME_SCRIPT_FONT } from '@/lib/inviteTheme'
 import type { GuestPageTheme } from '@/lib/inviteTheme'
 import { fontStack } from '@/lib/fonts'
@@ -113,7 +113,7 @@ export default function InvitationCover({
             }}
           >
             {/* ─── Envelope (artwork only — no text inside) ─── */}
-            <div className="lw-float-env relative" style={{ width: 'min(20rem, 88vw)', height: '13.5rem', animation: 'lwFloat 6s ease-in-out 0.6s infinite' }}>
+            <div className="lw-float-env relative" style={{ width: 'min(20rem, 88vw)', height: 'clamp(10.5rem, 42vw, 13.5rem)', animation: 'lwFloat 6s ease-in-out 0.6s infinite' }}>
               {/* right fold (back triangle) */}
               <div
                 className="pointer-events-none absolute inset-0 rounded-card"
@@ -200,14 +200,18 @@ export default function InvitationCover({
             </div>
 
             {/* hint */}
-            <p
-              className="mt-8 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[3px]"
-              style={{ fontFamily: titleFont, opacity: 0.9 }}
+            <span
+              className="mt-8 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-[2px] sm:tracking-[3px]"
+              style={{
+                fontFamily: titleFont,
+                borderColor: 'rgba(255,255,255,0.45)',
+                background: 'rgba(255,255,255,0.12)',
+                color: '#fff',
+              }}
             >
-              <span className="h-px w-8" style={{ background: 'rgba(255,255,255,0.5)' }} />
               {theme.coverHint}
-              <span className="h-px w-8" style={{ background: 'rgba(255,255,255,0.5)' }} />
-            </p>
+              <ArrowRight size={13} aria-hidden="true" />
+            </span>
           </div>
         </button>
       )}

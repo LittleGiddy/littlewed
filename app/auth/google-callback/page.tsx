@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Building, AlertCircle, LogOut } from 'lucide-react';
+import { Building, AlertCircle, LogOut, Loader2 } from 'lucide-react';
+import { AppButton, AppCard, AppInput } from '@/components/ui';
 
 function GoogleCallbackInner() {
   const { data: session, status, update } = useSession();
@@ -89,197 +90,106 @@ function GoogleCallbackInner() {
     }
   };
 
-  const wrapperStyle: React.CSSProperties = {
-    minHeight: '100vh',
-    background: '#F0F4F8',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontFamily: "'DM Sans', sans-serif",
-    padding: 24,
-  };
-  const cardStyle: React.CSSProperties = {
-    background: 'white',
-    borderRadius: 24,
-    padding: '44px 40px',
-    maxWidth: 440,
-    width: '100%',
-    textAlign: 'center',
-    boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
-  };
-
   if (phase === 'checking' || phase === 'redirecting' || status === 'loading') {
     return (
-      <div style={wrapperStyle}>
-        <div style={cardStyle}>
-          <div
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: '50%',
-              margin: '0 auto 20px',
-              border: '4px solid #E2EAF0',
-              borderTopColor: '#0D4B4B',
-              animation: 'spin 0.8s linear infinite',
-            }}
-          />
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-          <p style={{ color: '#7A8FA6', fontSize: 15 }}>
+      <div className="min-h-[100dvh] flex items-center justify-center bg-canvas px-4 py-10">
+        <AppCard tone="raised" className="w-full max-w-md text-center p-8 sm:p-10">
+          <Loader2 className="w-12 h-12 text-brand animate-spin mx-auto mb-5" aria-hidden="true" />
+          <p className="text-[15px] text-muted">
             {phase === 'redirecting' ? 'Taking you to your dashboard…' : 'Checking your account…'}
           </p>
-        </div>
+        </AppCard>
       </div>
     );
   }
 
   return (
-    <div style={wrapperStyle}>
-      <div style={cardStyle}>
-        <div
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 16,
-            background: 'rgba(13,75,75,0.08)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#0D4B4B',
-            margin: '0 auto 16px',
-          }}
-        >
-          <Building size={32} />
+    <div className="min-h-[100dvh] flex items-center justify-center bg-canvas px-4 py-10">
+      <AppCard tone="raised" className="w-full max-w-md text-center p-6 sm:p-10">
+        <div className="w-16 h-16 rounded-card bg-brand/10 border border-brand/15 flex items-center justify-center text-brand mx-auto mb-4">
+          <Building size={32} aria-hidden="true" />
         </div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: '#0D1B1B', marginBottom: 8 }}>
+        <h2 className="font-display text-[22px] font-black text-ink mb-2 leading-tight">
           {intent === 'login' ? "Let's finish setting up your account" : 'Create your organization'}
         </h2>
-        <p style={{ color: '#7A8FA6', fontSize: 14, lineHeight: 1.6, marginBottom: 22 }}>
+        <p className="text-muted text-sm leading-relaxed mb-6">
           {intent === 'login' ? (
             <>
-              We don&apos;t see an organization linked to <strong>{session?.user?.email}</strong> yet. Create one to
+              We don&apos;t see an organization linked to <strong className="text-ink">{session?.user?.email}</strong> yet. Create one to
               continue - it only takes a second.
             </>
           ) : (
             <>
-              You&apos;re signed in as <strong>{session?.user?.email}</strong>. Give your organization a name to finish
+              You&apos;re signed in as <strong className="text-ink">{session?.user?.email}</strong>. Give your organization a name to finish
               creating your account.
             </>
           )}
         </p>
 
-        <form onSubmit={handleCreateOrg} style={{ textAlign: 'left' }}>
-          <label style={{ fontSize: 12, fontWeight: 700, color: '#0D4B4B', display: 'block', marginBottom: 6 }}>
-            Organization Name
-          </label>
-          <input
+        <form onSubmit={handleCreateOrg} className="text-left space-y-4">
+          <AppInput
             type="text"
+            label="Organization Name"
             value={orgName}
             onChange={(e) => setOrgName(e.target.value)}
             placeholder="e.g., ABC Events"
             autoFocus
             disabled={submitting}
-            style={{
-              width: '100%',
-              padding: '13px 15px',
-              border: '1.5px solid #E2EAF0',
-              borderRadius: 13,
-              fontSize: 15,
-              outline: 'none',
-              fontFamily: 'inherit',
-              fontWeight: 500,
-              marginBottom: orgName ? 4 : 0,
-            }}
+            autoComplete="organization"
+            hint={
+              orgName ? (
+                <>
+                  Your URL: <strong className="text-brand">{subdomainFromName(orgName)}.littlewed.co.tz</strong>
+                </>
+              ) : undefined
+            }
           />
-          {orgName && (
-            <div style={{ fontSize: 11, color: '#9BAAB8', marginBottom: 14 }}>
-              Your URL: <strong style={{ color: '#0D4B4B' }}>{subdomainFromName(orgName)}.littlewed.co.tz</strong>
-            </div>
-          )}
 
-          <label style={{ fontSize: 12, fontWeight: 700, color: '#0D4B4B', display: 'block', marginBottom: 6, marginTop: 14 }}>
-            Phone Number
-          </label>
-          <input
+          <AppInput
             type="tel"
+            label="Phone Number"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="e.g., +255 700 000 000"
             disabled={submitting}
-            style={{
-              width: '100%',
-              padding: '13px 15px',
-              border: '1.5px solid #E2EAF0',
-              borderRadius: 13,
-              fontSize: 15,
-              outline: 'none',
-              fontFamily: 'inherit',
-              fontWeight: 500,
-            }}
+            inputMode="tel"
+            autoComplete="tel"
+            className="tabular-nums"
+            hint="We'll use this to reach you about your account and credit requests."
           />
-          <div style={{ fontSize: 11, color: '#9BAAB8', marginTop: 6 }}>
-            We&apos;ll use this to reach you about your account and credit requests.
-          </div>
 
           {error && (
             <div
-              style={{
-                background: '#FEF2F2',
-                border: '1px solid #FECACA',
-                color: '#C0392B',
-                padding: '10px 14px',
-                borderRadius: 11,
-                fontSize: 13,
-                fontWeight: 600,
-                marginTop: 10,
-                display: 'flex',
-                gap: 8,
-                alignItems: 'center',
-              }}
+              role="alert"
+              className="flex items-center gap-2 rounded-tap border border-danger-border bg-danger-soft px-3.5 py-2.5 text-[13px] font-semibold text-danger"
             >
-              <AlertCircle size={16} />
+              <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
 
-          <button
+          <AppButton
             type="submit"
-            disabled={submitting || !orgName.trim() || !phone.trim()}
-            style={{
-              width: '100%',
-              marginTop: 18,
-              padding: 14,
-              border: 'none',
-              borderRadius: 13,
-              background: 'linear-gradient(135deg, var(--color-brand), #0A3939)',
-              color: 'white',
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: submitting ? 'not-allowed' : 'pointer',
-              opacity: submitting || !orgName.trim() || !phone.trim() ? 0.6 : 1,
-            }}
+            size="lg"
+            fullWidth
+            loading={submitting}
+            loadingText="Creating…"
+            disabled={!orgName.trim() || !phone.trim()}
           >
-            {submitting ? 'Creating…' : 'Create Organization'}
-          </button>
+            Create Organization
+          </AppButton>
         </form>
 
-        <button
+        <AppButton
+          variant="ghost"
+          size="sm"
           onClick={() => signOut({ callbackUrl: '/login' })}
-          style={{
-            marginTop: 16,
-            background: 'none',
-            border: 'none',
-            color: '#7A8FA6',
-            fontSize: 12.5,
-            fontWeight: 600,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-          }}
+          icon={<LogOut size={14} />}
+          className="mt-4 text-gray-500"
         >
-          <LogOut size={14} /> Not you? Sign out
-        </button>
-      </div>
+          Not you? Sign out
+        </AppButton>
+      </AppCard>
     </div>
   );
 }

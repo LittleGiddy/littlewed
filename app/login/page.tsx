@@ -1,9 +1,24 @@
 'use client';
 
 import { signIn } from 'next-auth/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Eye, EyeOff, ArrowRight, MessageCircle, ScanLine, LayoutDashboard, FileHeart, Menu, X, Heart, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
+import { AppButton, buttonClasses } from '@/components/ui';
+
+function Logo({ size = 'default' }: { size?: 'default' | 'mobile' }) {
+  return (
+    <img
+      src="/Little Wed Logo.svg"
+      alt="Little Wed"
+      style={{
+        display: 'block',
+        width: size === 'mobile' ? '100px' : '132px',
+        height: 'auto',
+      }}
+    />
+  );
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -58,42 +73,10 @@ export default function LoginPage() {
     }, 6000);
 
     return () => clearInterval(id);
-  }, []);
-
-  // ─── Check for error parameters on mount ──────────────────────────────
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const errorParam = urlParams.get('error');
-    const fromGoogle = urlParams.get('from');
-
-
-    if (errorParam === 'UserNotFound') {
-      setError('No account related, create one?');
-      setUserNotFound(true);
-      setIsInactiveUser(false);
-      setLoading(false);
-      return;
-    }
-
-    if (errorParam === 'AccessDenied') {
-      setError('Your account is pending activation. Please contact support or wait for a super admin to activate your account.');
-      setIsInactiveUser(true);
-      setLoading(false);
-    }
-
-    if (errorParam === 'SessionExpired') {
-      setError('You were signed out because your account signed in on another device.');
-      setLoading(false);
-    }
-
-    // If coming back from Google sign-in, check status
-    if (fromGoogle === 'google') {
-      routeAfterAuth();
-    }
-  }, []);
+  }, [heroSlides.length]);
 
   // ─── Route the user after a confirmed session ─────────────────────────
-  const routeAfterAuth = async () => {
+  const routeAfterAuth = useCallback(async () => {
     try {
       const res = await fetch('/api/auth/check-tenant', {
         credentials: 'include',
@@ -134,7 +117,42 @@ export default function LoginPage() {
       setError('Failed to check your account status. Please try again.');
       setLoading(false);
     }
-  };
+  }, []);
+
+  // ─── Check for error parameters on mount ──────────────────────────────
+  useEffect(() => {
+    const applyUrlState = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const errorParam = urlParams.get('error');
+      const fromGoogle = urlParams.get('from');
+
+      if (errorParam === 'UserNotFound') {
+        setError('No account related, create one?');
+        setUserNotFound(true);
+        setIsInactiveUser(false);
+        setLoading(false);
+        return;
+      }
+
+      if (errorParam === 'AccessDenied') {
+        setError('Your account is pending activation. Please contact support or wait for a super admin to activate your account.');
+        setIsInactiveUser(true);
+        setLoading(false);
+      }
+
+      if (errorParam === 'SessionExpired') {
+        setError('You were signed out because your account signed in on another device.');
+        setLoading(false);
+      }
+
+      // If coming back from Google sign-in, check status
+      if (fromGoogle === 'google') {
+        routeAfterAuth();
+      }
+    };
+
+    queueMicrotask(applyUrlState);
+  }, [routeAfterAuth]);
 
   // ─── Handle credential sign-in ─────────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
@@ -183,18 +201,6 @@ export default function LoginPage() {
     }
   };
 
-  const Logo = ({ size = 'default' }: { size?: 'default' | 'mobile' }) => (
-    <img
-      src="/Little Wed Logo.svg"
-      alt="Little Wed"
-      style={{
-        display: 'block',
-        width: size === 'mobile' ? '100px' : '132px',
-        height: 'auto',
-      }}
-    />
-  );
-
   const navLinks = [
     { href: '/about', label: 'About', slug: 'about' },
     { href: '/pricing', label: 'Pricing', slug: 'pricing' },
@@ -208,933 +214,120 @@ export default function LoginPage() {
   ];
 
   const slide = heroSlides[activeSlide];
+  const fieldBase =
+    'h-12 w-full rounded-tap border bg-white px-3.5 text-[16px] font-medium text-ink transition-all duration-150 ease-soft focus:outline-none focus:ring-4 disabled:bg-surface-2 disabled:text-gray-400 disabled:cursor-not-allowed';
 
   return (
-    <div style={{ height: '100dvh', fontFamily: "'DM Sans', 'Segoe UI', sans-serif" }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap');
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        html, body {
-          height: 100%;
-          overflow: hidden;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          *, *::before, *::after {
-            animation-duration: 0.01ms !important;
-            animation-iteration-count: 1 !important;
-            transition-duration: 0.01ms !important;
-          }
-        }
-
-        .page {
-          display: flex;
-          height: 100dvh;
-          overflow: hidden;
-        }
-
-        .left {
-          width: 42%;
-          max-width: 520px;
-          min-width: 400px;
-          flex-shrink: 0;
-          position: relative;
-          overflow: hidden;
-          animation: panelIn 0.7s cubic-bezier(0.16,1,0.3,1) both;
-        }
-
-        @keyframes panelIn {
-          from { opacity: 0; transform: translateX(-24px); }
-          to   { opacity: 1; transform: translateX(0); }
-        }
-
-        .left-image {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          opacity: 0;
-          transition: opacity 1.1s ease;
-        }
-
-        .left-image.is-active { opacity: 1; }
-
-        .left-overlay {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background: linear-gradient(
-            to top,
-            rgba(13, 79, 79, 0.94) 0%,
-            rgba(13, 79, 79, 0.62) 42%,
-            rgba(13, 79, 79, 0.22) 72%,
-            rgba(13, 79, 79, 0.06) 100%
-          );
-        }
-
-        .left-texture {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background:
-            radial-gradient(ellipse at 20% 50%, rgba(232, 165, 152, 0.10) 0%, transparent 60%),
-            radial-gradient(ellipse at 80% 80%, rgba(232, 165, 152, 0.06) 0%, transparent 50%);
-          pointer-events: none;
-        }
-
-        .left-hero-nav {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          z-index: 3;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          padding: clamp(20px, 4vh, 32px) clamp(28px, 4vw, 48px) 0;
-          animation: fadeUp 0.7s 0.2s cubic-bezier(0.16,1,0.3,1) both;
-        }
-
-        .hero-nav-links {
-          display: flex;
-          align-items: center;
-          gap: 20px;
-        }
-
-        .hero-nav-link {
-          color: rgba(255,255,255,0.82);
-          text-decoration: none;
-          font-size: 13px;
-          font-weight: 600;
-          transition: color 0.2s, filter 0.2s;
-          border-radius: 6px;
-        }
-
-        .hero-nav-link:hover { filter: brightness(1.15); }
-
-        .hero-nav-link.link-about { color: #0A3837; }
-        .hero-nav-link.link-about:hover { color: #FF8A65; }
-
-        .hero-nav-link.link-pricing { color: #0A3837; }
-        .hero-nav-link.link-pricing:hover { color: #FF8A65; }
-
-        .hero-nav-link.cta {
-          background: rgba(255,255,255,0.95);
-          color: var(--color-brand);
-          padding: 8px 18px;
-          border-radius: 20px;
-          font-weight: 700;
-          transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.15s;
-        }
-
-        .hero-nav-link.cta:hover {
-          background: var(--color-coral);
-          color: white;
-          transform: translateY(-2px);
-          box-shadow: 0 6px 16px rgba(0,0,0,0.25);
-        }
-
-        .left-content {
-          position: relative;
-          z-index: 2;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-end;
-          height: 100%;
-          padding: clamp(24px, 5vh, 40px) clamp(28px, 4vw, 48px) clamp(64px, 14vh, 120px);
-        }
-
-        .hero-text {
-          position: relative;
-          z-index: 2;
-          animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
-        }
-
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .hero-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          background: rgba(255,255,255,0.12);
-          backdrop-filter: blur(10px);
-          border: 1px solid rgba(255,255,255,0.16);
-          padding: 5px 14px 5px 11px;
-          border-radius: 50px;
-          color: rgba(255,255,255,0.9);
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: 0.5px;
-          text-transform: uppercase;
-          margin-bottom: 16px;
-        }
-
-        .hero-badge svg { color: var(--color-coral); }
-
-        .hero-title {
-          font-family: 'Playfair Display', serif;
-          font-size: clamp(26px, 3.4vh, 40px);
-          font-weight: 900;
-          color: white;
-          line-height: 1.12;
-          margin-bottom: 12px;
-          letter-spacing: -0.5px;
-        }
-
-        .hero-title span {
-          background: linear-gradient(135deg, #FFD1CF, #FC8C86);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-        }
-
-        .hero-sub {
-          color: rgba(255,255,255,0.88);
-          font-size: 14px;
-          line-height: 1.55;
-          font-weight: 400;
-          max-width: 320px;
-          min-height: 44px;
-        }
-
-        .features {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-          margin-top: 20px;
-          animation: fadeUp 0.6s 0.2s cubic-bezier(0.16,1,0.3,1) both;
-        }
-
-        .feat {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          color: rgba(255,255,255,0.75);
-          font-size: 12.5px;
-          font-weight: 500;
-        }
-
-        .feat-dot {
-          width: 26px;
-          height: 26px;
-          border-radius: 8px;
-          flex-shrink: 0;
-          background: rgba(232,165,152,0.15);
-          border: 1px solid rgba(232,165,152,0.22);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: var(--color-coral);
-        }
-
-        .hero-dots {
-          display: flex;
-          gap: 8px;
-          margin-top: 22px;
-        }
-
-        .hero-dot {
-          width: 22px;
-          height: 4px;
-          border-radius: 4px;
-          background: rgba(255,255,255,0.3);
-          border: none;
-          padding: 0;
-          cursor: pointer;
-          transition: background 0.3s, width 0.3s;
-        }
-
-        .hero-dot:hover { background: rgba(255,255,255,0.5); }
-        .hero-dot.active { background: var(--color-coral); width: 34px; }
-
-        .right {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          padding: clamp(12px, 3vh, 28px) 32px;
-          background: #F5F8FA;
-          animation: fadeIn 0.6s 0.1s cubic-bezier(0.16,1,0.3,1) both;
-          overflow-y: auto;
-        }
-
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-
-        .right-inner {
-          width: 100%;
-          max-width: 430px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-        }
-
-        .nav {
-          width: 100%;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 4px 0 clamp(10px, 2vh, 18px);
-          position: relative;
-        }
-
-        @media (min-width: 769px) {
-          .nav--card { display: none; }
-        }
-
-        .nav-left { display: flex; align-items: center; flex-shrink: 0; }
-        .nav-desktop { display: flex; gap: 24px; align-items: center; }
-
-        .nav-link {
-          color: #4A6072;
-          text-decoration: none;
-          font-size: 13.5px;
-          font-weight: 600;
-          transition: color 0.2s;
-          position: relative;
-          border-radius: 6px;
-        }
-
-        .nav-link::after {
-          content: '';
-          position: absolute;
-          bottom: -4px;
-          left: 0;
-          width: 0;
-          height: 2px;
-          background: var(--color-brand);
-          transition: width 0.3s;
-        }
-
-        .nav-link:hover { color: var(--color-brand); }
-        .nav-link:hover::after { width: 100%; }
-
-        .nav-link.cta {
-          background: var(--color-brand);
-          color: white;
-          padding: 8px 20px;
-          border-radius: 20px;
-          font-weight: 600;
-        }
-
-        .nav-link.cta::after { display: none; }
-
-        .nav-link.cta:hover {
-          background: #0A3939;
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(13,75,75,0.3);
-        }
-
-        .mobile-menu-btn {
-          display: none;
-          background: none;
-          border: none;
-          color: var(--color-brand);
-          cursor: pointer;
-          padding: 8px;
-          border-radius: 8px;
-          transition: background 0.2s;
-        }
-
-        .mobile-menu-btn:hover { background: rgba(13,75,75,0.08); }
-
-        .mobile-menu {
-          display: none;
-          flex-direction: column;
-          gap: 4px;
-          padding: 12px 0;
-          width: 100%;
-          background: white;
-          border-radius: 12px;
-          box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-          margin-top: 8px;
-          position: absolute;
-          top: 100%;
-          left: 0;
-          right: 0;
-          z-index: 50;
-        }
-
-        .mobile-menu.open { display: flex; }
-        .mobile-menu .nav-link { padding: 10px 16px; border-radius: 8px; }
-        .mobile-menu .nav-link:hover { background: rgba(13,75,75,0.06); }
-        .mobile-menu .nav-link.cta { margin: 4px 16px; }
-
-        .card {
-          width: 100%;
-          background: white;
-          border-radius: 22px;
-          overflow: hidden;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.07), 0 24px 48px rgba(0,0,0,0.05);
-          animation: cardIn 0.65s 0.2s cubic-bezier(0.16,1,0.3,1) both;
-        }
-
-        @keyframes cardIn {
-          from { opacity: 0; transform: translateY(16px) scale(0.98); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        .card-bar { height: 4px; background: linear-gradient(90deg, var(--color-brand), #FF6B5C); }
-
-        .mobile-hero {
-          display: none;
-          flex-direction: column;
-          align-items: center;
-          position: relative;
-          overflow: hidden;
-          text-align: center;
-          min-height: 180px;
-        }
-
-        .mobile-hero-image {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          opacity: 0;
-          transition: opacity 1.1s ease;
-        }
-
-        .mobile-hero-image.is-active { opacity: 1; }
-
-        .mobile-hero-overlay {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background: linear-gradient(
-            to bottom,
-            rgba(13, 79, 79, 0.45) 0%,
-            rgba(13, 79, 79, 0.82) 60%,
-            rgba(13, 79, 79, 0.96) 100%
-          );
-        }
-
-        .mobile-hero-content {
-          position: relative;
-          z-index: 2;
-          padding: 24px 22px 20px;
-          width: 100%;
-        }
-
-        .mobile-tagline {
-          font-family: 'Playfair Display', serif;
-          font-size: clamp(21px, 5.2vw, 25px);
-          font-weight: 900;
-          color: white;
-          line-height: 1.18;
-          margin-bottom: 6px;
-        }
-
-        .mobile-tagline span { color: var(--color-coral); }
-
-        .mobile-sub {
-          color: rgba(255,255,255,0.75);
-          font-size: 12.5px;
-          line-height: 1.45;
-          margin-bottom: 12px;
-          min-height: 34px;
-        }
-
-        .mobile-features {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-          justify-content: center;
-        }
-
-        .mobile-feat-pill {
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          background: rgba(255,255,255,0.1);
-          border: 1px solid rgba(255,255,255,0.14);
-          border-radius: 20px;
-          padding: 4px 10px;
-          color: rgba(255,255,255,0.85);
-          font-size: 11px;
-          font-weight: 500;
-        }
-
-        .mobile-feat-pill svg { color: var(--color-coral); flex-shrink: 0; }
-
-        .mobile-hero-dots {
-          display: flex;
-          gap: 6px;
-          justify-content: center;
-          margin-top: 12px;
-        }
-
-        .mobile-hero-dots .hero-dot { width: 16px; height: 3px; }
-        .mobile-hero-dots .hero-dot.active { width: 24px; }
-
-        .form-body { padding: clamp(18px, 3vh, 28px) 28px clamp(16px, 2.5vh, 22px); }
-
-        .eyebrow {
-          font-size: 10.5px;
-          font-weight: 700;
-          letter-spacing: 1.5px;
-          color: var(--color-brand);
-          text-transform: uppercase;
-          margin-bottom: 4px;
-        }
-
-        .form-title {
-          font-family: 'Playfair Display', serif;
-          font-size: 20px;
-          font-weight: 800;
-          color: #0D1B1B;
-          margin-bottom: 4px;
-          letter-spacing: -0.3px;
-        }
-
-        .form-sub {
-          font-size: 12.5px;
-          color: #7A8FA6;
-          margin-bottom: clamp(14px, 2.5vh, 20px);
-          line-height: 1.5;
-        }
-
-        .field { position: relative; margin-bottom: 13px; }
-        .flabel {
-          position: absolute;
-          left: 15px;
-          top: 50%;
-          transform: translateY(-50%);
-          font-size: 14px;
-          color: #9BAAB8;
-          pointer-events: none;
-          background: white;
-          padding: 0 4px;
-          font-weight: 500;
-          transition: top 0.2s cubic-bezier(0.4,0,0.2,1),
-                      font-size 0.2s cubic-bezier(0.4,0,0.2,1),
-                      color 0.2s cubic-bezier(0.4,0,0.2,1);
-        }
-        .flabel.up { top: 0; font-size: 10.5px; color: var(--color-brand); font-weight: 700; letter-spacing: 0.3px; }
-
-        .finput {
-          width: 100%;
-          padding: 13px 15px;
-          border: 1.5px solid #E2EAF0;
-          border-radius: 13px;
-          font-size: 16px;
-          font-family: inherit;
-          outline: none;
-          color: #0D1B1B;
-          background: white;
-          font-weight: 500;
-          transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        .finput:focus { border-color: var(--color-brand); box-shadow: 0 0 0 4px rgba(13,75,75,0.08); }
-        .finput.err { border-color: #E05C5C; box-shadow: 0 0 0 4px rgba(224,92,92,0.08); }
-        .finput:disabled { background: #F7F9FB; cursor: not-allowed; }
-
-        .eye-btn {
-          position: absolute;
-          right: 13px;
-          top: 50%;
-          transform: translateY(-50%);
-          background: none;
-          border: none;
-          cursor: pointer;
-          color: #9BAAB8;
-          display: flex;
-          align-items: center;
-          padding: 4px;
-          border-radius: 6px;
-          transition: color 0.15s;
-        }
-        .eye-btn:hover { color: var(--color-brand); }
-
-        .forgot {
-          display: block;
-          text-align: right;
-          margin-top: -6px;
-          margin-bottom: 14px;
-          font-size: 12px;
-          font-weight: 600;
-          color: var(--color-brand);
-          text-decoration: none;
-          transition: opacity 0.15s;
-        }
-        .forgot:hover { opacity: 0.65; }
-
-        .err-box {
-          background: #FEF2F2;
-          border: 1px solid #FECACA;
-          color: #C0392B;
-          padding: 9px 13px;
-          border-radius: 11px;
-          font-size: 12.5px;
-          font-weight: 600;
-          margin-bottom: 13px;
-          display: flex;
-          gap: 8px;
-          align-items: flex-start;
-          animation: shake 0.35s ease;
-        }
-        @keyframes shake {
-          0%,100% { transform: translateX(0); }
-          20% { transform: translateX(-6px); }
-          60% { transform: translateX(6px); }
-          80% { transform: translateX(-3px); }
-        }
-
-        .btn {
-          width: 100%;
-          padding: 14px;
-          border: none;
-          border-radius: 13px;
-          background: linear-gradient(135deg, var(--color-brand), #0A3939);
-          color: white;
-          font-size: 14.5px;
-          font-weight: 700;
-          font-family: inherit;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          box-shadow: 0 4px 16px rgba(13,75,75,0.35);
-          transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
-          letter-spacing: 0.2px;
-          position: relative;
-          overflow: hidden;
-        }
-        .btn::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
-          opacity: 0;
-          transition: opacity 0.2s;
-        }
-        .btn:hover:not(:disabled)::after { opacity: 1; }
-        .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,75,75,0.4); }
-        .btn:active:not(:disabled) { transform: translateY(0); }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .spinner {
-          width: 16px;
-          height: 16px;
-          border: 2px solid rgba(255,255,255,0.3);
-          border-top-color: white;
-          border-radius: 50%;
-          animation: spin 0.7s linear infinite;
-          flex-shrink: 0;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .divider {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin: 14px 0 0;
-          color: #C8D4DE;
-          font-size: 11px;
-          font-weight: 600;
-        }
-        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #EEF2F6; }
-
-        .btn-google {
-          width: 100%;
-          padding: 12px;
-          border: 1.5px solid #E2EAF0;
-          border-radius: 13px;
-          background: white;
-          color: #4A6072;
-          font-size: 13.5px;
-          font-weight: 600;
-          font-family: inherit;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-          transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
-          margin-top: 8px;
-        }
-        .btn-google:hover { border-color: var(--color-brand); background: #F5FAF9; box-shadow: 0 2px 8px rgba(13,75,75,0.08); }
-        .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .card-footer {
-          text-align: center;
-          font-size: 12.5px;
-          color: #7A8FA6;
-          padding: 12px 28px 16px;
-        }
-        .card-footer a { color: var(--color-brand); font-weight: 700; text-decoration: none; }
-        .card-footer a:hover { text-decoration: underline; }
-
-        .page-footer {
-          width: 100%;
-          margin-top: clamp(10px, 2vh, 20px);
-          padding: 10px 0 4px;
-          border-top: 1px solid #E8EEF2;
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          align-items: center;
-          gap: 16px;
-        }
-
-        .footer-brand {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          color: #7A8FA6;
-          font-size: 11.5px;
-          font-weight: 500;
-        }
-
-        .footer-brand strong { color: var(--color-brand); font-weight: 700; }
-        .footer-heart { color: var(--color-coral); }
-
-        .footer-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-
-        .footer-link {
-          color: #9BAAB8;
-          text-decoration: none;
-          font-size: 11.5px;
-          font-weight: 500;
-          transition: color 0.2s;
-        }
-        .footer-link:hover { color: var(--color-brand); }
-        .footer-sep { color: #DCE4EA; font-weight: 300; }
-
-        .float-element {
-          position: absolute;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.04);
-          pointer-events: none;
-          animation: float 14s ease-in-out infinite;
-          z-index: 1;
-        }
-
-        .float-element:nth-child(2) { width: 110px; height: 110px; top: 12%; right: 10%; animation-delay: 0s; }
-        .float-element:nth-child(3) { width: 70px; height: 70px; bottom: 30%; left: 8%; animation-delay: 4s; }
-        .float-element:nth-child(4) { width: 50px; height: 50px; top: 55%; right: 20%; animation-delay: 8s; }
-
-        @keyframes float {
-          0%,100% { transform: translate(0, 0) scale(1); }
-          33% { transform: translate(10px, -15px) scale(1.05); }
-          66% { transform: translate(-8px, 10px) scale(0.95); }
-        }
-
-        @media (max-width: 1024px) {
-          .left { width: 38%; min-width: 300px; }
-        }
-
-        @media (max-width: 768px) {
-          html, body { overflow: auto; }
-          .page { height: auto; min-height: 100dvh; overflow: visible; }
-
-          .left { display: none; }
-
-          .right {
-            height: auto;
-            min-height: 100dvh;
-            padding: 0 16px calc(20px + env(safe-area-inset-bottom));
-            background: #F5F8FA;
-            justify-content: flex-start;
-            overflow: visible;
-          }
-
-          .right-inner { max-width: 100%; }
-
-          .card {
-            border-radius: 0 0 24px 24px;
-            animation: cardInMobile 0.65s 0.1s cubic-bezier(0.16,1,0.3,1) both;
-            overflow: hidden;
-          }
-
-          @keyframes cardInMobile {
-            from { opacity: 0; transform: translateY(-16px); }
-            to   { opacity: 1; transform: translateY(0); }
-          }
-
-          .mobile-hero { display: flex; min-height: 200px; }
-          .card-bar { display: none; }
-
-          .form-body { padding: 22px 20px 18px; }
-          .form-title { font-size: 19px; }
-          .card-footer { padding: 10px 20px 16px; }
-
-          .nav--card {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            background: rgba(245, 248, 250, 0.92);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            box-shadow: 0 2px 14px rgba(13, 79, 79, 0.08);
-            margin: 0 -16px;
-            padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
-          }
-
-          .nav-desktop { display: none; }
-
-          .mobile-menu-btn { display: flex; align-items: center; justify-content: center; }
-
-          .mobile-menu {
-            display: none;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-            padding: 8px 0;
-            z-index: 50;
-          }
-          .mobile-menu.open { display: flex; }
-
-          .page-footer { flex-direction: column; text-align: center; padding: 16px 0 8px; gap: 10px; }
-          .footer-links { justify-content: center; }
-        }
-
-        @media (max-width: 380px) {
-          .form-body { padding: 18px 16px 16px; }
-          .mobile-hero { min-height: 170px; }
-          .mobile-hero-content { padding: 20px 16px 16px; }
-        }
-
-        @media (min-width: 769px) {
-          .mobile-menu-btn { display: none; }
-          .mobile-menu { display: none !important; }
-        }
-
-        /* Large devices: give the form more room and scale the type/controls so
-           the heading, inputs and buttons share one consistent column width
-           instead of a small card floating in a wide panel. The card + footer
-           stay centred together as a single block. */
-        @media (min-width: 1024px) {
-          .right { justify-content: flex-start; padding: clamp(16px, 4vh, 40px) 56px; }
-          .right-inner { max-width: 480px; margin: auto 0; }
-
-          .card { border-radius: 24px; }
-          .card-bar { height: 5px; }
-
-          .form-body { padding: 32px 36px 26px; }
-          .eyebrow { font-size: 11px; }
-          .form-title { font-size: 24px; }
-          .form-sub { font-size: 13.5px; }
-
-          .field { margin-bottom: 15px; }
-          .flabel { font-size: 15px; }
-          .finput { padding: 15px 17px; }
-
-          .btn { padding: 15px; font-size: 15px; }
-          .btn-google { padding: 13px; font-size: 14px; }
-          .divider { margin-top: 16px; }
-
-          .card-footer { padding: 14px 36px 18px; font-size: 13px; }
-        }
-      `}</style>
-
-      <div className="page">
+    <div className="min-h-[100dvh] bg-canvas text-ink">
+      <div className="flex min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden">
         {/* ── Desktop left panel ── */}
-        <div className="left">
+        <aside className="relative hidden shrink-0 overflow-hidden bg-brand-deep lg:flex lg:w-[42%] lg:max-w-[520px] lg:min-w-[400px]">
           {heroSlides.map((s, i) => (
             <img
               key={s.image + i}
               src={s.image}
               alt=""
-              className={`left-image ${i === activeSlide ? 'is-active' : ''}`}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+                i === activeSlide ? 'opacity-100' : 'opacity-0'
+              }`}
               fetchPriority={i === 0 ? 'high' : undefined}
               loading={i === 0 ? 'eager' : 'lazy'}
             />
           ))}
 
-          <div className="left-overlay"></div>
-          <div className="left-texture"></div>
+          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-brand-deep/95 via-brand/60 to-transparent" />
+          <div className="absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_20%_50%,var(--color-coral),transparent_60%)] opacity-10" />
 
-          <div className="float-element"></div>
-          <div className="float-element"></div>
-          <div className="float-element"></div>
-
-          <div className="left-hero-nav">
+          <div className="absolute left-0 right-0 top-0 z-[3] flex items-center justify-between gap-3 px-8 pt-8 xl:px-12">
             <Logo />
-            <div className="hero-nav-links">
+            <div className="flex items-center gap-3">
               {navLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={`hero-nav-link link-${link.slug}`}>
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="inline-flex min-h-11 items-center rounded-tap px-2 text-[13px] font-semibold text-white/85 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
                   {link.label}
                 </Link>
               ))}
-              <Link href="/signup" className="hero-nav-link cta">
+              <Link
+                href="/signup"
+                className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[13px] font-bold text-brand transition-all hover:bg-coral hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
                 Get Started
               </Link>
             </div>
           </div>
 
-          <div className="left-content">
-            <div className="hero-text" key={activeSlide}>
-              <div className="hero-badge">
-                <Heart size={12} fill="currentColor" />
+          <div className="relative z-[2] flex h-full flex-col justify-end px-8 pb-20 pt-28 xl:px-12 xl:pb-28">
+            <div key={activeSlide} className="animate-fade-rise">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-white/90 backdrop-blur">
+                <Heart size={12} fill="currentColor" className="text-coral" />
                 {slide.badge}
               </div>
-              <h1 className="hero-title">
-                {slide.titleLine1}<br /><span>{slide.titleHighlight}</span>
+              <h1 className="mb-3 font-display text-[clamp(26px,3.4vh,40px)] font-black leading-[1.12] tracking-tight text-white">
+                {slide.titleLine1}
+                <br />
+                <span className="bg-gradient-to-br from-coral/70 to-coral bg-clip-text text-transparent">
+                  {slide.titleHighlight}
+                </span>
               </h1>
-              <p className="hero-sub">{slide.sub}</p>
+              <p className="min-h-11 max-w-[320px] text-sm leading-relaxed text-white/85">{slide.sub}</p>
             </div>
 
-            <div className="features">
+            <div className="mt-5 flex flex-col gap-2">
               {features.map(({ icon, label }) => (
-                <div className="feat" key={label}>
-                  <div className="feat-dot">{icon}</div>
+                <div className="flex items-center gap-3 text-[12.5px] font-medium text-white/75" key={label}>
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-coral/20 bg-coral/15 text-coral">
+                    {icon}
+                  </div>
                   <span>{label}</span>
                 </div>
               ))}
             </div>
 
-            <div className="hero-dots">
+            <div className="mt-6 flex items-center gap-1.5">
               {heroSlides.map((_, i) => (
                 <button
                   key={i}
                   type="button"
-                  className={`hero-dot ${i === activeSlide ? 'active' : ''}`}
+                  className="group flex h-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   onClick={() => setActiveSlide(i)}
                   aria-label={`Show slide ${i + 1} of ${heroSlides.length}`}
                   aria-current={i === activeSlide}
-                />
+                >
+                  <span
+                    className={`h-1 rounded-full transition-all duration-300 ${
+                      i === activeSlide ? 'w-8 bg-coral' : 'w-5 bg-white/30 group-hover:bg-white/50'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </div>
-        </div>
+        </aside>
 
         {/* ── Right panel ── */}
-        <div className="right">
-          <div className="right-inner">
-            <div className="nav nav--card">
-              <div className="nav-left">
+        <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto bg-canvas px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+          <div className="flex w-full max-w-[440px] flex-col items-center">
+            <div className="relative mb-3 flex w-full items-center justify-between lg:hidden">
+              <div className="flex items-center">
                 <Logo />
               </div>
 
-              <div className="nav-desktop">
+              <div className="hidden gap-5 sm:flex">
                 {navLinks.map((link) => (
-                  <Link key={link.href} href={link.href} className={`nav-link link-${link.slug}`}>
+                  <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center text-[13.5px] font-semibold text-gray-600 hover:text-brand">
                     {link.label}
                   </Link>
                 ))}
-                <Link href="/signup" className="nav-link cta">
+                <Link href="/signup" className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-[13.5px] font-semibold text-white">
                   Get Started
                 </Link>
               </div>
 
               <button
-                className="mobile-menu-btn"
+                className="flex h-11 w-11 items-center justify-center rounded-tap text-brand transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:hidden"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileMenuOpen}
@@ -1142,12 +335,16 @@ export default function LoginPage() {
                 {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
 
-              <div className={`mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
+              <div
+                className={`${
+                  mobileMenuOpen ? 'flex' : 'hidden'
+                } absolute left-0 right-0 top-full z-50 mt-2 flex-col gap-1 rounded-card border border-gray-200/70 bg-white p-2 shadow-elev-3 sm:hidden`}
+              >
                 {navLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`nav-link link-${link.slug}`}
+                    className="flex min-h-11 items-center rounded-tap px-4 text-[13.5px] font-semibold text-gray-600 hover:bg-brand/5 hover:text-brand"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     {link.label}
@@ -1155,7 +352,7 @@ export default function LoginPage() {
                 ))}
                 <Link
                   href="/signup"
-                  className="nav-link cta"
+                  className="mt-1 flex min-h-11 items-center justify-center rounded-tap bg-brand px-4 text-[13.5px] font-semibold text-white"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Get Started
@@ -1163,76 +360,108 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="card">
-              <div className="mobile-hero">
-                {heroSlides.map((s, i) => (
-                  <img
-                    key={s.image + i}
-                    src={s.image}
-                    alt=""
-                    className={`mobile-hero-image ${i === activeSlide ? 'is-active' : ''}`}
-                    loading={i === 0 ? 'eager' : 'lazy'}
-                  />
-                ))}
-                <div className="mobile-hero-overlay"></div>
-                <div className="mobile-hero-content">
-                  <div className="mobile-tagline">
-                    {slide.titleLine1}<br /><span>{slide.titleHighlight}</span>
-                  </div>
-                  <p className="mobile-sub">{slide.mobileSub}</p>
-                  <div className="mobile-features">
-                    {features.slice(0, 2).map(({ icon, label }) => (
-                      <div className="mobile-feat-pill" key={label}>
-                        {icon}<span>{label}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mobile-hero-dots">
-                    {heroSlides.map((_, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        className={`hero-dot ${i === activeSlide ? 'active' : ''}`}
-                        onClick={() => setActiveSlide(i)}
-                        aria-label={`Show slide ${i + 1} of ${heroSlides.length}`}
-                        aria-current={i === activeSlide}
-                      />
-                    ))}
+            <div className="w-full overflow-hidden rounded-card border border-gray-200/70 bg-white shadow-elev-3 lg:rounded-sheet">
+              <div className="relative overflow-hidden lg:hidden">
+                <div className="relative flex min-h-[190px] flex-col items-center justify-center text-center">
+                  {heroSlides.map((s, i) => (
+                    <img
+                      key={s.image + i}
+                      src={s.image}
+                      alt=""
+                      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+                        i === activeSlide ? 'opacity-100' : 'opacity-0'
+                      }`}
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                    />
+                  ))}
+                  <div className="absolute inset-0 bg-gradient-to-b from-brand-deep/50 via-brand/85 to-brand-deep/95" />
+                  <div className="relative z-10 w-full px-5 py-6">
+                    <div className="mb-1.5 font-display text-[clamp(21px,5.2vw,25px)] font-black leading-[1.18] text-white">
+                      {slide.titleLine1}
+                      <br />
+                      <span className="text-coral">{slide.titleHighlight}</span>
+                    </div>
+                    <p className="mx-auto mb-3 min-h-[34px] max-w-xs text-[12.5px] leading-relaxed text-white/75">{slide.mobileSub}</p>
+                    <div className="flex flex-wrap justify-center gap-1.5">
+                      {features.slice(0, 2).map(({ icon, label }) => (
+                        <div
+                          key={label}
+                          className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/85"
+                        >
+                          <span className="text-coral">{icon}</span>
+                          <span>{label}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3 flex justify-center gap-1.5">
+                      {heroSlides.map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          className="group flex h-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                          onClick={() => setActiveSlide(i)}
+                          aria-label={`Show slide ${i + 1} of ${heroSlides.length}`}
+                          aria-current={i === activeSlide}
+                        >
+                          <span
+                            className={`h-[3px] rounded-full transition-all duration-300 ${
+                              i === activeSlide ? 'w-6 bg-coral' : 'w-4 bg-white/30 group-hover:bg-white/50'
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="card-bar" />
+              <div className="h-1 bg-gradient-to-r from-brand to-coral sm:h-1.5 lg:h-1.5" />
 
-              <div className="form-body">
-                <div className="eyebrow">Welcome back</div>
-                <div className="form-title">Sign in to your account</div>
-                <p className="form-sub">Enter your credentials to access your dashboard.</p>
+              <div className="p-5 sm:p-7 lg:p-8">
+                <div className="text-[10.5px] font-bold uppercase tracking-[1.5px] text-brand">Welcome back</div>
+                <div className="mt-1 font-display text-xl font-black tracking-tight text-ink lg:text-2xl">Sign in to your account</div>
+                <p className="mb-4 mt-1 text-[12.5px] leading-relaxed text-muted lg:text-[13.5px]">Enter your credentials to access your dashboard.</p>
 
                 {error && (
-                  <div className="err-box" role="alert" aria-live="assertive">
-                    <AlertCircle size={16} className="flex-shrink-0" />
+                  <div
+                    className="mb-3.5 flex items-start gap-2 rounded-tap border border-danger-border bg-danger-soft px-3.5 py-2.5 text-[12.5px] font-semibold text-danger animate-fade-in"
+                    role="alert"
+                    aria-live="assertive"
+                    data-inactive={isInactiveUser || undefined}
+                  >
+                    <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
                     <span>{error}</span>
                   </div>
                 )}
 
                 {userNotFound && (
-                  <div style={{ marginBottom: 14 }}>
-                    <a href="/signup" className="btn" style={{ textDecoration: 'none' }}>
+                  <div className="mb-3.5">
+                    <a href="/signup" className={buttonClasses({ fullWidth: true, size: 'lg', className: 'no-underline' })}>
                       Sign Up <ArrowRight size={16} />
                     </a>
                   </div>
                 )}
 
                 <form onSubmit={handleSubmit} noValidate>
-                  <div className="field">
-                    <label className={`flabel ${emailFocused || email ? 'up' : ''}`} htmlFor="email">
+                  <div className="relative mb-3.5">
+                    <label
+                      className={`pointer-events-none absolute left-3.5 z-10 bg-white px-1 font-medium transition-all duration-200 ${
+                        emailFocused || email
+                          ? 'top-0 -translate-y-1/2 text-[10.5px] font-bold uppercase tracking-[0.3px] text-brand'
+                          : 'top-1/2 -translate-y-1/2 text-[14px] text-gray-400'
+                      }`}
+                      htmlFor="email"
+                    >
                       Email address
                     </label>
                     <input
                       id="email"
                       type="email"
-                      className={`finput${error ? ' err' : ''}`}
+                      className={`${fieldBase} ${
+                        error
+                          ? 'border-danger focus:border-danger focus:ring-danger/10'
+                          : 'border-gray-200 focus:border-brand focus:ring-brand/10'
+                      }`}
                       value={email}
                       onChange={e => setEmail(e.target.value)}
                       onFocus={() => setEmailFocused(true)}
@@ -1243,14 +472,25 @@ export default function LoginPage() {
                     />
                   </div>
 
-                  <div className="field">
-                    <label className={`flabel ${passwordFocused || password ? 'up' : ''}`} htmlFor="password">
+                  <div className="relative mb-1">
+                    <label
+                      className={`pointer-events-none absolute left-3.5 z-10 bg-white px-1 font-medium transition-all duration-200 ${
+                        passwordFocused || password
+                          ? 'top-0 -translate-y-1/2 text-[10.5px] font-bold uppercase tracking-[0.3px] text-brand'
+                          : 'top-1/2 -translate-y-1/2 text-[14px] text-gray-400'
+                      }`}
+                      htmlFor="password"
+                    >
                       Password
                     </label>
                     <input
                       id="password"
                       type={showPassword ? 'text' : 'password'}
-                      className={`finput${error ? ' err' : ''}`}
+                      className={`${fieldBase} pr-14 ${
+                        error
+                          ? 'border-danger focus:border-danger focus:ring-danger/10'
+                          : 'border-gray-200 focus:border-brand focus:ring-brand/10'
+                      }`}
                       value={password}
                       onChange={e => setPassword(e.target.value)}
                       onFocus={() => setPasswordFocused(true)}
@@ -1258,11 +498,10 @@ export default function LoginPage() {
                       autoComplete="current-password"
                       disabled={loading}
                       aria-invalid={!!error}
-                      style={{ paddingRight: 46 }}
                     />
                     <button
                       type="button"
-                      className="eye-btn"
+                      className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-tap text-gray-400 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                       onClick={() => setShowPassword(s => !s)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       tabIndex={-1}
@@ -1271,61 +510,91 @@ export default function LoginPage() {
                     </button>
                   </div>
 
-                  <Link href="/forgot-password" className="forgot">
-                    Forgot password?
-                  </Link>
+                  <div className="mb-4 flex justify-end">
+                    <Link
+                      href="/forgot-password"
+                      className="inline-flex min-h-9 items-center text-xs font-semibold text-brand transition-opacity hover:opacity-70"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
 
-                  <button type="submit" className="btn" disabled={loading}>
-                    {loading
-                      ? <><div className="spinner" /> Signing in…</>
-                      : <>Sign In <ArrowRight size={16} /></>
-                    }
-                  </button>
+                  <AppButton
+                    type="submit"
+                    size="lg"
+                    fullWidth
+                    loading={loading}
+                    loadingText="Signing in…"
+                    iconRight={<ArrowRight size={16} />}
+                  >
+                    Sign In
+                  </AppButton>
                 </form>
 
-                <div className="divider">or</div>
+                <div className="my-4 flex items-center gap-3 text-[11px] font-semibold text-gray-400">
+                  <span className="h-px flex-1 bg-gray-100" />
+                  or
+                  <span className="h-px flex-1 bg-gray-100" />
+                </div>
 
-                <button
+                <AppButton
                   onClick={handleGoogleSignIn}
-                  className="btn-google"
-                  type="button"
+                  variant="outline"
+                  size="lg"
+                  fullWidth
                   disabled={loading}
+                  className="text-[13.5px] font-semibold"
+                  icon={
+                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
+                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
+                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
+                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                    </svg>
+                  }
                 >
-                  <svg viewBox="0 0 24 24" style={{ width: 18, height: 18 }} aria-hidden="true">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                  </svg>
                   Continue with Google
-                </button>
+                </AppButton>
               </div>
 
-              <div className="card-footer">
-                Don&apos;t have an account? <a href="/signup">Create one</a>
+              <div className="border-t border-gray-100 bg-surface-2 px-5 py-4 text-center text-[12.5px] text-muted sm:px-7 lg:px-8">
+                Don&apos;t have an account?{' '}
+                <a href="/signup" className="font-bold text-brand hover:underline">
+                  Create one
+                </a>
               </div>
             </div>
 
-            <div className="page-footer">
-              <div className="footer-brand">
+            <div className="mt-5 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-gray-200/70 pt-4 text-center">
+              <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11.5px] font-medium text-gray-400">
                 <span>© 2026</span>
-                <strong>LittleWed</strong>
-                <span className="footer-heart">♥</span>
-                <span>by <strong>MAHIRI GLOBAL LTD</strong></span>
+                <strong className="font-bold text-brand">LittleWed</strong>
+                <span className="text-coral">♥</span>
+                <span>
+                  by <strong className="font-bold text-gray-500">MAHIRI GLOBAL LTD</strong>
+                </span>
               </div>
 
-              <div className="footer-links">
-                <Link href="/about" className="footer-link">About</Link>
-                <span className="footer-sep">|</span>
-                <Link href="/pricing" className="footer-link">Pricing</Link>
-                <span className="footer-sep">|</span>
-                <Link href="/privacy-policy" className="footer-link">Privacy</Link>
-                <span className="footer-sep">|</span>
-                <Link href="/data-deletion" className="footer-link">Data Deletion</Link>
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11.5px]">
+                <Link href="/about" className="inline-flex min-h-8 items-center font-medium text-gray-400 transition-colors hover:text-brand">
+                  About
+                </Link>
+                <span className="text-gray-300">|</span>
+                <Link href="/pricing" className="inline-flex min-h-8 items-center font-medium text-gray-400 transition-colors hover:text-brand">
+                  Pricing
+                </Link>
+                <span className="text-gray-300">|</span>
+                <Link href="/privacy-policy" className="inline-flex min-h-8 items-center font-medium text-gray-400 transition-colors hover:text-brand">
+                  Privacy
+                </Link>
+                <span className="text-gray-300">|</span>
+                <Link href="/data-deletion" className="inline-flex min-h-8 items-center font-medium text-gray-400 transition-colors hover:text-brand">
+                  Data Deletion
+                </Link>
               </div>
             </div>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

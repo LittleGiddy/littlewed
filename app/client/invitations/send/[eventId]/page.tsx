@@ -24,7 +24,7 @@ import {
   LoadingState,
   NeedCardsBanner,
 } from '../components/shared';
-import { AppButton, AppEmptyState } from '@/components/ui';
+import { AppButton, AppEmptyState, AppChip } from '@/components/ui';
 import { motionEase, motionDuration, useReducedMotion } from '@/lib/motion';
 
 type Channel = 'sms' | 'whatsapp';

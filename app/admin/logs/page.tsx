@@ -6,6 +6,18 @@ import {
   Phone, RefreshCw, Search, ShieldAlert, XCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import {
+  AppButton,
+  AppChip,
+  AppEmptyState,
+  AppPageHeader,
+  AppStat,
+  AppTableShell,
+  AppTableHead,
+  AppTableTh,
+  AppTableTd,
+} from '@/components/ui';
+import type { AppChipTone } from '@/components/ui';
 
 interface LogGuest {
   id: string;
@@ -24,17 +36,17 @@ interface LogEntry {
   guest: LogGuest | null;
 }
 
-const STATUS_STYLE: Record<string, { label: string; cls: string; dot: string }> = {
-  SENT: { label: 'Sent', cls: 'bg-blue-50 text-[#0D4B4B]', dot: 'bg-[#0D4B4B]' },
-  PENDING: { label: 'Pending', cls: 'bg-amber-50 text-amber-700', dot: 'bg-amber-500' },
-  DELIVERED: { label: 'Delivered', cls: 'bg-green-50 text-green-700', dot: 'bg-green-500' },
-  FAILED: { label: 'Failed', cls: 'bg-red-50 text-red-600', dot: 'bg-red-500' },
-  REJECTED: { label: 'Rejected', cls: 'bg-rose-50 text-rose-600', dot: 'bg-rose-500' },
+const STATUS_STYLE: Record<string, { label: string; tone: AppChipTone }> = {
+  SENT: { label: 'Sent', tone: 'brand' },
+  PENDING: { label: 'Pending', tone: 'warn' },
+  DELIVERED: { label: 'Delivered', tone: 'success' },
+  FAILED: { label: 'Failed', tone: 'danger' },
+  REJECTED: { label: 'Rejected', tone: 'danger' },
 };
 
-const TYPE_STYLE: Record<string, { label: string; cls: string; icon: 'wa' | 'sms' }> = {
-  WHATSAPP: { label: 'WhatsApp', cls: 'bg-[#0D4B4B]/5 text-[#0D4B4B]', icon: 'wa' },
-  SMS: { label: 'SMS', cls: 'bg-gray-100 text-gray-600', icon: 'sms' },
+const TYPE_STYLE: Record<string, { label: string; tone: AppChipTone; icon: 'wa' | 'sms' }> = {
+  WHATSAPP: { label: 'WhatsApp', tone: 'brand', icon: 'wa' },
+  SMS: { label: 'SMS', tone: 'neutral', icon: 'sms' },
 };
 
 export default function AdminLogsPage() {
@@ -63,7 +75,7 @@ export default function AdminLogsPage() {
   };
 
   const load = useCallback(async (reset = true) => {
-    reset ? setLoading(true) : setLoadingMore(true);
+    if (reset) setLoading(true); else setLoadingMore(true);
     try {
       const res = await fetch(buildUrl(reset ? '' : (nextCursor || '')), { credentials: 'include' });
       if (!res.ok) throw new Error();
@@ -114,8 +126,8 @@ export default function AdminLogsPage() {
     <button
       key={value || 'all'}
       onClick={() => setFilterStatus(value)}
-      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border ${
-        active ? 'bg-[#0D4B4B] text-white border-[#0D4B4B]' : 'bg-white text-gray-600 border-gray-200 hover:border-[#0D4B4B]/40'
+      className={`inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full text-xs font-semibold transition border ${
+        active ? 'bg-brand text-white border-brand' : 'bg-white text-gray-600 border-gray-200 hover:border-brand/40 hover:text-brand'
       }`}
     >
       {label}
@@ -124,60 +136,48 @@ export default function AdminLogsPage() {
   );
 
   const cards = [
-    { label: 'Failed (24h)', value: failure24h, icon: ShieldAlert, color: 'text-red-600', bg: 'bg-red-50', alert: failure24h > 0 },
-    { label: 'Total Failed', value: failed, icon: XCircle, color: 'text-rose-600', bg: 'bg-rose-50', alert: failed > 0 },
-    { label: 'Delivered', value: delivered, icon: CheckCircle2, color: 'text-green-600', bg: 'bg-green-50' },
-    { label: 'Pending', value: pending, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Sent', value: sent, icon: Activity, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Failed (24h)', value: failure24h, icon: <ShieldAlert size={18} />, tone: 'danger' as const },
+    { label: 'Total Failed', value: failed, icon: <XCircle size={18} />, tone: 'danger' as const },
+    { label: 'Delivered', value: delivered, icon: <CheckCircle2 size={18} />, tone: 'success' as const },
+    { label: 'Pending', value: pending, icon: <Clock size={18} />, tone: 'warn' as const },
+    { label: 'Sent', value: sent, icon: <Activity size={18} />, tone: 'brand' as const },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-start justify-between flex-wrap gap-3">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Activity size={16} className="text-[#0D4B4B]" />
-            <span className="text-xs font-bold tracking-wider text-[#0D4B4B] uppercase">Monitoring</span>
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900">Message Logs</h1>
-          <p className="text-sm text-gray-500 mt-1">Track delivery and message failures across tenants to spot and fix issues.</p>
-        </div>
-        <button
-          onClick={refresh}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:border-[#0D4B4B] hover:text-[#0D4B4B] transition"
-        >
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
-        </button>
-      </div>
+      <AppPageHeader
+        eyebrow="Monitoring"
+        title="Message Logs"
+        description="Track delivery and message failures across tenants to spot and fix issues."
+        actions={
+          <AppButton
+            variant="outline"
+            onClick={refresh}
+            icon={<RefreshCw size={14} className={loading ? 'animate-spin' : ''} />}
+          >
+            Refresh
+          </AppButton>
+        }
+      />
 
-      {/* Failure alert banner */}
       {failure24h > 0 && (
-        <div className="flex items-start gap-3 bg-red-50 border border-red-100 rounded-2xl px-4 py-3">
-          <AlertTriangle size={18} className="text-red-600 flex-shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 bg-danger-soft border border-danger-border rounded-card px-4 py-3">
+          <AlertTriangle size={18} className="text-danger flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-semibold text-red-700">
+            <p className="text-sm font-semibold text-danger">
               {failure24h} message{failure24h > 1 ? 's' : ''} failed in the last 24 hours
             </p>
-            <p className="text-xs text-red-600 mt-0.5">Review the failed logs below to identify problematic tenants, invalid numbers or API issues.</p>
+            <p className="text-xs text-danger/80 mt-0.5">Review the failed logs below to identify problematic tenants, invalid numbers or API issues.</p>
           </div>
         </div>
       )}
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
         {cards.map((c) => (
-          <div key={c.label} className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className={`w-9 h-9 rounded-lg ${c.bg} flex items-center justify-center mb-2 ${c.alert ? 'animate-pulse' : ''}`}>
-              <c.icon size={16} className={c.color} />
-            </div>
-            <p className="text-xl font-bold text-gray-900 leading-none">{c.value.toLocaleString()}</p>
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mt-1">{c.label}</p>
-          </div>
+          <AppStat key={c.label} label={c.label} value={c.value.toLocaleString()} icon={c.icon} tone={c.tone} />
         ))}
       </div>
 
-      {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider mr-1">Status:</span>
         {statusBtn('', 'All', undefined, filterStatus === '')}
@@ -196,8 +196,8 @@ export default function AdminLogsPage() {
           <button
             key={ch.v}
             onClick={() => setFilterChannel(ch.v)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
-              filterChannel === ch.v ? 'bg-[#0D4B4B] text-white border-[#0D4B4B]' : 'bg-white text-gray-600 border-gray-200 hover:border-[#0D4B4B]/40'
+            className={`inline-flex items-center min-h-11 px-3 rounded-full text-xs font-semibold transition border ${
+              filterChannel === ch.v ? 'bg-brand text-white border-brand' : 'bg-white text-gray-600 border-gray-200 hover:border-brand/40 hover:text-brand'
             }`}
           >
             {ch.l}
@@ -205,117 +205,116 @@ export default function AdminLogsPage() {
         ))}
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-gray-900">Log entries</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Newest first</p>
+      <AppTableShell
+        header={
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-[15px] font-semibold text-gray-900">Log entries</h2>
+              <p className="text-xs text-gray-400 mt-0.5">Newest first</p>
+            </div>
+            <AppChip tone="brand">{logs.length} shown</AppChip>
           </div>
-          <span className="text-[11px] font-bold text-[#0D4B4B] bg-[#0D4B4B]/5 px-3 py-1 rounded-full">{logs.length} shown</span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left">
-              <tr className="text-xs text-gray-400 uppercase tracking-wider">
-                <th className="px-5 py-3">Channel</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Tenant</th>
-                <th className="px-5 py-3">Guest</th>
-                <th className="px-5 py-3">Error</th>
-                <th className="px-5 py-3 text-right">Time</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {logs.map((log) => {
-                const st = STATUS_STYLE[log.status] || { label: log.status, cls: 'bg-gray-100 text-gray-600', dot: 'bg-gray-400' };
-                const ty = TYPE_STYLE[log.type] || { label: log.type, cls: 'bg-gray-100 text-gray-600', icon: 'sms' as const };
-                return (
-                  <tr key={log.id} className="hover:bg-gray-50/60 align-top">
-                    <td className="px-5 py-3">
-                      <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg ${ty.cls}`}>
-                        {ty.icon === 'wa' ? <MessageCircle size={12} /> : <Phone size={12} />}
-                        {ty.label}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3">
-                      <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg ${st.cls}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
-                        {st.label}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3">
-                      {log.guest?.event?.tenant ? (
-                        <div>
-                          <p className="text-sm font-semibold text-gray-800">{log.guest.event.tenant.name}</p>
-                          <p className="text-[11px] text-gray-400 font-mono">{log.guest.event.tenant.subdomain}</p>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-gray-400">-</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3">
-                      {log.guest ? (
-                        <div>
-                          <p className="text-sm font-medium text-gray-800">{log.guest.name}</p>
-                          <p className="text-[11px] text-gray-400 font-mono">{log.guest.phone}</p>
-                          <p className="text-[11px] text-gray-400">{log.guest.event?.name}</p>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-gray-400">-</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3">
-                      {log.error ? (
-                        <p className={`text-xs ${log.status === 'FAILED' || log.status === 'REJECTED' ? 'text-red-600' : 'text-gray-600'} break-words`}>{log.error}</p>
-                      ) : (
-                        <span className="text-xs text-gray-300">-</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3 text-right text-xs text-gray-500 whitespace-nowrap">
+        }
+      >
+        <table className="w-full min-w-[860px] text-sm">
+          <AppTableHead>
+            <AppTableTh>Channel</AppTableTh>
+            <AppTableTh>Status</AppTableTh>
+            <AppTableTh>Tenant</AppTableTh>
+            <AppTableTh>Guest</AppTableTh>
+            <AppTableTh>Error</AppTableTh>
+            <AppTableTh align="right">Time</AppTableTh>
+          </AppTableHead>
+          <tbody className="divide-y divide-gray-50">
+            {logs.map((log) => {
+              const st = STATUS_STYLE[log.status] || { label: log.status, tone: 'neutral' as AppChipTone };
+              const ty = TYPE_STYLE[log.type] || { label: log.type, tone: 'neutral' as AppChipTone, icon: 'sms' as const };
+              return (
+                <tr key={log.id} className="hover:bg-gray-50/60 align-top">
+                  <AppTableTd>
+                    <AppChip tone={ty.tone} icon={ty.icon === 'wa' ? <MessageCircle size={12} /> : <Phone size={12} />}>
+                      {ty.label}
+                    </AppChip>
+                  </AppTableTd>
+                  <AppTableTd>
+                    <AppChip tone={st.tone}>
+                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                      {st.label}
+                    </AppChip>
+                  </AppTableTd>
+                  <AppTableTd>
+                    {log.guest?.event?.tenant ? (
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">{log.guest.event.tenant.name}</p>
+                        <p className="text-[11px] text-gray-400 font-mono">{log.guest.event.tenant.subdomain}</p>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-gray-400">-</span>
+                    )}
+                  </AppTableTd>
+                  <AppTableTd>
+                    {log.guest ? (
+                      <div>
+                        <p className="text-sm font-medium text-gray-800">{log.guest.name}</p>
+                        <p className="text-[11px] text-gray-400 font-mono">{log.guest.phone}</p>
+                        <p className="text-[11px] text-gray-400">{log.guest.event?.name}</p>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-gray-400">-</span>
+                    )}
+                  </AppTableTd>
+                  <AppTableTd>
+                    {log.error ? (
+                      <p className={`text-xs ${log.status === 'FAILED' || log.status === 'REJECTED' ? 'text-danger' : 'text-gray-600'} break-words`}>{log.error}</p>
+                    ) : (
+                      <span className="text-xs text-gray-300">-</span>
+                    )}
+                  </AppTableTd>
+                  <AppTableTd align="right">
+                    <span className="text-xs text-gray-500 whitespace-nowrap">
                       {new Date(log.createdAt).toLocaleString()}
-                    </td>
-                  </tr>
-                );
-              })}
-              {!loading && logs.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-6 py-16 text-center">
-                    <div className="inline-flex items-center gap-2 text-gray-400">
-                      <Search size={18} />
-                      <span className="text-sm font-medium">No message logs match this filter</span>
-                    </div>
-                  </td>
+                    </span>
+                  </AppTableTd>
                 </tr>
-              )}
-              {loading && (
-                <tr>
-                  <td colSpan={6} className="px-6 py-16 text-center">
-                    <div className="inline-flex items-center gap-2 text-gray-400">
-                      <Loader2 size={18} className="animate-spin" />
-                      <span className="text-sm font-medium">Loading logs...</span>
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {nextCursor && !loading && (
-          <div className="px-5 py-3 border-t border-gray-100 flex justify-center">
-            <button
+              );
+            })}
+            {!loading && logs.length === 0 && (
+              <tr>
+                <td colSpan={6}>
+                  <AppEmptyState
+                    size="sm"
+                    icon={<Search size={22} />}
+                    title="No message logs match this filter"
+                  />
+                </td>
+              </tr>
+            )}
+            {loading && (
+              <tr>
+                <td colSpan={6} className="px-4 sm:px-5 py-16 text-center">
+                  <div className="inline-flex items-center gap-2 text-gray-400">
+                    <Loader2 size={18} className="animate-spin" />
+                    <span className="text-sm font-medium">Loading logs...</span>
+                  </div>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {nextCursor && !loading ? (
+          <div className="px-4 sm:px-5 py-3 border-t border-gray-100 flex justify-center">
+            <AppButton
+              variant="outline"
               onClick={() => load(false)}
               disabled={loadingMore}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-[#0D4B4B] hover:bg-[#0D4B4B]/5 transition"
+              loading={loadingMore}
+              icon={<RefreshCw size={14} />}
             >
-              {loadingMore ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
               Load more
-            </button>
+            </AppButton>
           </div>
-        )}
-      </div>
+        ) : null}
+      </AppTableShell>
     </div>
   );
 }

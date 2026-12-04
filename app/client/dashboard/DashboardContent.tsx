@@ -74,7 +74,7 @@ function EventCarousel() {
   };
 
   return (
-    <div className="relative w-full h-56 sm:h-64 rounded-[28px] overflow-hidden shadow-lg shadow-black/10">
+    <div className="relative w-full h-56 sm:h-64 rounded-blob overflow-hidden shadow-elev-2">
       <AnimatePresence mode="wait">
         <motion.div
           key={currentIndex}
@@ -103,16 +103,20 @@ function EventCarousel() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="absolute top-4 right-4 flex gap-1.5 z-10">
+      <div className="absolute top-2 right-2 flex gap-0.5 z-10">
         {carouselImages.map((_, index) => (
           <button
             key={index}
             onClick={() => goTo(index)}
             aria-label={`Go to slide ${index + 1}`}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              index === currentIndex ? 'w-6 bg-white' : 'w-1.5 bg-white/40'
-            }`}
-          />
+            className="grid h-11 w-7 place-items-center"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-300 ${
+                index === currentIndex ? 'w-6 bg-white' : 'w-1.5 bg-white/40'
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>
@@ -152,7 +156,7 @@ function CompactDeleteButton({ eventId }: { eventId: string }) {
     <button
       onClick={handleDelete}
       disabled={isDeleting}
-      className="w-9 h-9 rounded-full bg-danger-soft flex items-center justify-center text-red-400 hover:bg-red-100 hover:text-danger transition-colors active:scale-90"
+      className="w-9 h-9 rounded-full bg-danger-soft flex items-center justify-center text-danger hover:bg-danger/10 hover:text-danger transition-colors active:scale-90"
     >
       <Trash2 size={15} />
     </button>
@@ -320,7 +324,7 @@ export default function DashboardContent({
                 )}
               </div>
               <div>
-                <p className={`font-display text-2xl font-black ${statTones[stat.tone].value}`}>
+                <p className={`font-display text-2xl font-black tabular-nums ${statTones[stat.tone].value}`}>
                   {typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value}
                 </p>
                 <p className="text-[11px] font-semibold mt-0.5 text-gray-400">{stat.label}</p>
@@ -414,7 +418,7 @@ export default function DashboardContent({
                     <div className="flex items-stretch h-full">
                       <div className="w-[72px] flex flex-col items-center justify-center text-white shrink-0 bg-brand">
                         <span className="text-[10px] font-bold uppercase opacity-75">{event.weekday}</span>
-                        <span className="font-display text-2xl font-black leading-none mt-0.5">{event.day}</span>
+                        <span className="font-display text-2xl font-black leading-none mt-0.5 tabular-nums">{event.day}</span>
                         <span className="text-[10px] font-bold uppercase opacity-75 mt-0.5">{event.month}</span>
                       </div>
 

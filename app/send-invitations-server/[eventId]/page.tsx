@@ -3,8 +3,9 @@ import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/authGuard';
 import { authOptions } from '@/lib/auth';
 import { notFound } from 'next/navigation';
-import { CircleCheck, CircleAlert } from 'lucide-react';
+import { CircleCheck, CircleAlert, Users } from 'lucide-react';
 import SendButton from '@/components/SendButtonClient';
+import { AppChip, AppEmptyState, AppPageHeader } from '@/components/ui';
 
 export default async function SendInvitationsServerPage({
   params,
@@ -38,36 +39,43 @@ export default async function SendInvitationsServerPage({
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 py-12 px-4">
+    <div className="min-h-screen bg-canvas py-8 sm:py-12 px-3 sm:px-4">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl font-serif font-bold text-gray-900 text-center mb-8">
-          Send Invitations
-        </h1>
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-          <div className="px-6 py-4 border-b bg-gray-50">
-            <h2 className="text-lg font-semibold">Guests</h2>
+        <AppPageHeader
+          eyebrow="Invitations"
+          title="Send Invitations"
+          description="Send each guest their personal invitation card."
+          className="mb-6"
+        />
+        <div className="bg-white rounded-card border border-gray-200/80 shadow-elev-1 overflow-hidden">
+          <div className="px-4 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/60">
+            <h2 className="text-[15px] font-semibold text-gray-800">Guests</h2>
           </div>
           <div className="divide-y divide-gray-100">
             {guests.length === 0 && (
-              <div className="p-8 text-center text-gray-500">
-                No guests found. Add guests first, then generate QR codes.
-              </div>
+              <AppEmptyState
+                icon={<Users size={22} />}
+                title="No guests found"
+                description="Add guests first, then generate QR codes."
+              />
             )}
             {guests.map((guest) => (
               <div
                 key={guest.id}
-                className="px-6 py-4 flex items-center justify-between hover:bg-gray-50"
+                className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-gray-50/70"
               >
-                <div>
-                  <p className="font-medium text-gray-800">{guest.name}</p>
+                <div className="min-w-0">
+                  <p className="font-medium text-gray-800 break-words">{guest.name}</p>
                   <p className="text-sm text-gray-500">{guest.phone || 'No phone'}</p>
-                  {guest.invitationCard ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-green-600"><CircleCheck size={13} /> QR ready</span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-xs text-amber-600"><CircleAlert size={13} /> No QR</span>
-                  )}
+                  <div className="mt-1">
+                    {guest.invitationCard ? (
+                      <AppChip tone="success" icon={<CircleCheck size={11} />}>QR ready</AppChip>
+                    ) : (
+                      <AppChip tone="warn" icon={<CircleAlert size={11} />}>No QR</AppChip>
+                    )}
+                  </div>
                 </div>
-                <div>
+                <div className="shrink-0">
                   <SendButton guestId={guest.id} eventId={eventId} />
                 </div>
               </div>

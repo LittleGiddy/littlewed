@@ -9,16 +9,17 @@ export const metadata = {
 
 export default function DataDeletionPage() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-sans">
-      <div className="max-w-2xl w-full bg-white rounded-card shadow-lg border border-gray-200 p-8">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4 font-sans">
+      <div className="max-w-2xl w-full bg-white rounded-card shadow-elev-2 border border-gray-200 p-6 sm:p-8">
         <div className="text-center mb-8">
-          <h1 className="font-display text-3xl font-black text-brandtext">Data Deletion Request</h1>
+          <p className="text-[11px] font-bold tracking-[1.5px] text-brand uppercase mb-1.5">Legal</p>
+          <h1 className="font-display text-3xl font-black text-gray-900">Data Deletion Request</h1>
           <p className="text-gray-500 mt-2">LittleWed · Wedding Management Platform</p>
         </div>
 
         <div className="space-y-6 text-gray-700 leading-relaxed">
-          <div className="bg-[#F0F9F9] rounded-tap p-4 border border-brandborder">
-            <p className="text-sm font-medium text-brandtext flex items-center gap-2">
+          <div className="bg-brand-50 rounded-card p-4 border border-brand-200">
+            <p className="text-sm font-semibold text-brand flex items-center gap-2">
               <Info size={20} className="shrink-0" />
               Important Information
             </p>
@@ -30,7 +31,7 @@ export default function DataDeletionPage() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-gray-800 text-lg">What Data Does LittleWed Store?</h2>
+            <h2 className="font-semibold text-gray-900 text-lg">What Data Does LittleWed Store?</h2>
             <p className="text-sm mt-1">
               LittleWed stores only the data you provide directly to the platform:
             </p>
@@ -53,7 +54,7 @@ export default function DataDeletionPage() {
             <ol className="list-decimal pl-5 mt-2 text-sm space-y-2">
               <li>
                 <strong>Send an email</strong> to{' '}
-                <a href="mailto:privacy@littlewed.co.tz" className="text-brandtext font-semibold hover:underline">
+                <a href="mailto:privacy@littlewed.co.tz" className="text-brand font-semibold hover:underline">
                   privacy@littlewed.co.tz
                 </a>
               </li>
@@ -74,10 +75,10 @@ export default function DataDeletionPage() {
             </p>
           </div>
 
-          <div className="bg-gray-50 rounded-tap p-4 border border-gray-200">
+          <div className="bg-gray-50 rounded-card p-4 border border-gray-200">
             <p className="text-sm text-gray-600">
               <strong>Contact:</strong>{' '}
-              <a href="mailto:privacy@littlewed.co.tz" className="text-brandtext hover:underline">
+              <a href="mailto:privacy@littlewed.co.tz" className="text-brand hover:underline">
                 privacy@littlewed.co.tz
               </a>
             </p>
@@ -92,7 +93,7 @@ export default function DataDeletionPage() {
           <div className="text-center pt-4 border-t border-gray-200">
             <Link 
               href="/" 
-              className="inline-flex items-center gap-2 text-brandtext font-semibold hover:underline"
+              className="inline-flex items-center gap-2 text-brand font-semibold hover:underline"
             >
               ← Back to LittleWed
             </Link>
