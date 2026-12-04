@@ -1,7 +1,7 @@
-// app/client/events/[id]/contributions/shell.tsx
+﻿// app/client/events/[id]/contributions/shell.tsx
 // Shared visual shell for the contribution ledger. The tenant manager and the
-// public tracker render the same hero, summary and guest list so the two views
-// cannot drift apart. Only the sheets and the tenant-only settings differ.
+// public tracker render the same header, summary and guest list so the two views
+// cannot drift apart. All data and interaction wiring stays in the callers.
 'use client';
 
 import type { ReactNode } from 'react';
@@ -9,12 +9,10 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpDown,
-  CalendarClock,
+  CalendarDays,
   Check,
   ChevronRight,
   MapPin,
-  PartyPopper,
-  Phone,
   RefreshCw,
   Search,
   Users,
@@ -36,7 +34,7 @@ import {
 } from '@/lib/contributions';
 import { motionEase, useReducedMotion, useTransition } from '@/lib/motion';
 import { phoneMatches } from '@/lib/phone';
-import { ProgressRing, StatTiles, buildTiles } from './widgets';
+import { ProgressBar } from './widgets';
 
 export interface LedgerRow {
   /** Empty for a guest who has no Contribution row yet. */
@@ -79,7 +77,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 const SORTS: { value: SortKey; label: string }[] = [
-  { value: 'NAME', label: 'Name A–Z' },
+  { value: 'NAME', label: 'Name A-Z' },
   { value: 'OUTSTANDING', label: 'Most outstanding' },
   { value: 'RECENT', label: 'Recently updated' },
 ];
@@ -110,10 +108,10 @@ export function remainingOf(row: LedgerRow) {
 }
 
 function reducedInitial(transition: { duration: number }) {
-  return transition.duration === 0 ? { opacity: 0 } : { opacity: 0, y: 10 };
+  return transition.duration === 0 ? { opacity: 0 } : { opacity: 0, y: 8 };
 }
 
-/** Brand hero shared by the tenant manager and the public tracker. */
+/** Clean event identity block with structured date and venue details. */
 export function ContributionHero({
   name,
   eventType,
@@ -129,26 +127,14 @@ export function ContributionHero({
 }) {
   const transition = useTransition();
   const reduced = useReducedMotion();
-
   const details = [
-    { icon: CalendarClock, label: 'Event date', value: date },
+    { icon: CalendarDays, label: 'Event date', value: date },
     { icon: MapPin, label: 'Venue', value: venue || 'Not set' },
   ];
 
   return (
-    <header className="relative overflow-hidden bg-brand text-white">
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.16]"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.16 }}
-        transition={{ duration: reduced ? 0 : 0.8 }}
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 18% 12%, #ffffff 0, transparent 42%), radial-gradient(circle at 88% 82%, #7fb5b4 0, transparent 46%)',
-        }}
-      />
-      <div className="relative mx-auto w-full max-w-3xl px-4 pb-14 pt-9 sm:px-6 sm:pb-16 sm:pt-14">
+    <header className="border-b border-gray-200/80 bg-white">
+      <div className="relative mx-auto w-full max-w-3xl px-4 pt-5 sm:px-6 sm:pt-8">
         {actions ? (
           <div className="absolute right-4 top-4 z-10 flex items-center gap-2 sm:right-6 sm:top-6">
             {actions}
@@ -158,45 +144,52 @@ export function ContributionHero({
           initial={reducedInitial(transition)}
           animate={{ opacity: 1, y: 0 }}
           transition={transition}
+          className="min-w-0 pr-24 sm:pr-32"
         >
-          <p className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brand-200">
-            <PartyPopper className="size-3.5 shrink-0" aria-hidden="true" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
             Contributions
           </p>
-          <h1 className="mt-2.5 break-words font-display text-[27px] leading-[1.15] sm:text-4xl">
+          <h1 className="mt-1.5 break-words font-sans text-[clamp(1.35rem,5vw,2rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-gray-900">
             {name}
           </h1>
           {eventType ? (
-            <p className="mt-1.5 break-words text-sm text-brand-100">{eventType}</p>
+            <p className="mt-1 break-words text-[13px] font-medium text-gray-500">{eventType}</p>
           ) : null}
         </motion.div>
 
         <motion.dl
-          className="mt-5 grid gap-2 sm:grid-cols-2"
+          className="mt-5 grid gap-x-6 gap-y-3.5 pb-5 sm:grid-cols-2 sm:pb-7"
           initial="hidden"
           animate="shown"
           variants={{
             hidden: {},
-            shown: { transition: { staggerChildren: reduced ? 0 : 0.06 } },
+            shown: { transition: { staggerChildren: reduced ? 0 : 0.05 } },
           }}
         >
           {details.map((item) => (
             <motion.div
               key={item.label}
               variants={{
-                hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 10 },
+                hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 8 },
                 shown: { opacity: 1, y: 0 },
               }}
               transition={transition}
-              className="rounded-card bg-white/10 px-3.5 py-3 ring-1 ring-inset ring-white/15"
+              className="flex min-w-0 items-start gap-2.5"
             >
-              <dt className="flex items-center gap-1.5 text-[0.7rem] uppercase tracking-wide text-brand-200">
-                <item.icon className="size-3.5 shrink-0" aria-hidden="true" />
-                {item.label}
-              </dt>
-              <dd className="mt-1 break-words text-sm font-semibold leading-snug">
-                {item.value}
-              </dd>
+              <item.icon
+                size={17}
+                strokeWidth={1.8}
+                className="mt-0.5 shrink-0 text-brand"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">
+                  {item.label}
+                </dt>
+                <dd className="mt-0.5 break-words text-[13px] font-semibold leading-snug text-gray-800">
+                  {item.value}
+                </dd>
+              </div>
             </motion.div>
           ))}
         </motion.dl>
@@ -205,7 +198,7 @@ export function ContributionHero({
   );
 }
 
-/** Small icon button that sits legibly on the brand hero. */
+/** Compact icon button that works on the clean white header surface. */
 export function HeroIconButton({
   label,
   onClick,
@@ -223,14 +216,14 @@ export function HeroIconButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="grid size-9 place-items-center rounded-full bg-white/10 text-white ring-1 ring-inset ring-white/20 backdrop-blur transition hover:bg-white/20 active:bg-white/30 disabled:opacity-50"
+      className="grid size-10 place-items-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-brand/30 hover:text-brand active:bg-gray-50 disabled:opacity-50"
     >
       {children}
     </button>
   );
 }
 
-/** Headline progress card shared by both ledger views. */
+/** Headline balance card: the collected amount is the single focal point. */
 export function ContributionSummaryCard({
   summary,
   currency,
@@ -241,36 +234,58 @@ export function ContributionSummaryCard({
   progressPct: number | null;
 }) {
   return (
-    <AppCard>
-      <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
-        <ProgressRing
-          pct={progressPct ?? (summary.collected > 0 ? 100 : 0)}
-          collected={summary.collected}
-          target={summary.target}
-          currency={currency}
-        />
-        <div className="w-full min-w-0 flex-1">
-          <StatTiles
-            tiles={buildTiles({
-              collected: summary.collected,
-              currency,
-              total: summary.total,
-              pending: summary.pending,
-              partial: summary.partial,
-              paid: summary.paid,
-              outstanding: summary.outstanding,
-            })}
-          />
-          {progressPct !== null ? (
-            <p className="mt-3 text-center text-[12px] leading-relaxed text-muted sm:text-left">
-              <span className="font-semibold text-ink">{progressPct}%</span> of the target
-              collected
-              {summary.outstanding > 0
-                ? ` · ${formatTZS(summary.outstanding, currency)} still outstanding`
-                : ' · nothing outstanding'}
+    <AppCard className="border-gray-200/80 p-5 sm:p-6">
+      <div className="min-w-0">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500">
+              Total collected
             </p>
-          ) : null}
+            <p
+              className="mt-3 font-sans text-[clamp(1.9rem,9vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] tabular-nums text-gray-900 break-words"
+              aria-live="polite"
+            >
+              {formatTZS(summary.collected, currency)}
+            </p>
+          </div>
+          <span className="mt-0.5 shrink-0 rounded-lg bg-brand-soft px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-brand">
+            {currency}
+          </span>
         </div>
+
+        {progressPct !== null && summary.target ? (
+          <div className="mt-5 border-t border-gray-100 pt-4">
+            <div className="mb-2 flex items-baseline justify-between gap-3">
+              <p className="text-[12px] font-medium text-gray-500">Collection progress</p>
+              <p className="shrink-0 font-sans text-[13px] font-semibold tabular-nums text-brand">
+                {progressPct}%
+              </p>
+            </div>
+            <ProgressBar pct={progressPct} label="Collection progress toward target" />
+            <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[12px] text-gray-500">
+              <span className="tabular-nums">
+                Target <span className="font-semibold text-gray-700">{formatTZS(summary.target, currency)}</span>
+              </span>
+              <span className="tabular-nums">
+                {summary.outstanding > 0 ? (
+                  <>
+                    <span className="font-semibold text-warn">{formatTZS(summary.outstanding, currency)}</span> outstanding
+                  </>
+                ) : (
+                  <span className="font-semibold text-success">Nothing outstanding</span>
+                )}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-4 border-t border-gray-100 pt-3.5 text-[12px] text-gray-500">
+            Across <span className="font-semibold text-gray-700">{summary.total}</span> guest
+            {summary.total === 1 ? '' : 's'}
+            {summary.outstanding > 0 ? (
+              <> &middot; <span className="font-semibold text-warn">{formatTZS(summary.outstanding, currency)}</span> outstanding</>
+            ) : null}
+          </p>
+        )}
       </div>
     </AppCard>
   );
@@ -365,8 +380,8 @@ export function LedgerCard<T extends LedgerRow>({
   };
 
   return (
-    <AppCard padded={false}>
-      <div className="space-y-3 border-b border-line p-4">
+    <AppCard padded={false} className="overflow-hidden">
+      <div className="space-y-3.5 border-b border-gray-100 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <AppCardTitle title={title} subtitle={subtitle} />
           {onRefresh ? (
@@ -375,7 +390,7 @@ export function LedgerCard<T extends LedgerRow>({
               onClick={onRefresh}
               disabled={refreshing}
               aria-label="Refresh"
-              className="grid size-9 shrink-0 place-items-center rounded-tap text-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-50"
+              className="grid size-10 shrink-0 place-items-center rounded-xl border border-gray-200 bg-white text-gray-600 transition hover:border-brand/30 hover:text-brand disabled:opacity-50"
             >
               <RefreshCw
                 className={refreshing ? 'animate-spin' : undefined}
@@ -388,8 +403,9 @@ export function LedgerCard<T extends LedgerRow>({
 
         <div className="relative">
           <Search
-            size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            size={18}
+            strokeWidth={1.8}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
             aria-hidden="true"
           />
           <AppInput
@@ -399,16 +415,16 @@ export function LedgerCard<T extends LedgerRow>({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name or phone number"
             aria-label="Search guests by name or phone number"
-            className="pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 rounded-xl border-gray-200 bg-gray-50/60 py-0 pl-10 pr-10 focus:bg-white [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2"
+              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700"
             >
-              <X size={14} />
+              <X size={15} />
             </button>
           ) : null}
         </div>
@@ -426,10 +442,10 @@ export function LedgerCard<T extends LedgerRow>({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(option.value)}
-                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
+                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold transition-colors ${
                   active
-                    ? 'border-brand bg-brand text-white shadow-brand-sm'
-                    : 'border-line bg-surface text-muted hover:border-brand/40 hover:text-ink'
+                    ? 'border-brand bg-brand text-white'
+                    : 'border-gray-200 bg-white text-gray-500 hover:border-brand/40 hover:text-gray-900'
                 }`}
               >
                 {option.label}
@@ -448,15 +464,15 @@ export function LedgerCard<T extends LedgerRow>({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <ArrowUpDown
-              size={13}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+              size={14}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
               aria-hidden="true"
             />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
               aria-label="Sort guests"
-              className="h-9 appearance-none rounded-full border border-line bg-surface py-0 pl-8 pr-8 text-[13px] font-semibold text-ink transition-colors hover:border-brand/40"
+              className="h-9 appearance-none rounded-full border border-gray-200 bg-white py-0 pl-8 pr-8 text-[12px] font-semibold text-gray-700 transition-colors hover:border-brand/40"
               style={{
                 backgroundImage: CHEVRON,
                 backgroundRepeat: 'no-repeat',
@@ -484,8 +500,8 @@ export function LedgerCard<T extends LedgerRow>({
           />
         </div>
 
-        <p className="text-[12px] text-muted" aria-live="polite">
-          Showing <span className="font-semibold text-ink">{visibleRows.length}</span> of{' '}
+        <p className="text-[12px] text-gray-500" aria-live="polite">
+          Showing <span className="font-semibold tabular-nums text-gray-900">{visibleRows.length}</span> of{' '}
           {summary.total} guest{summary.total === 1 ? '' : 's'}
           {filtersActive ? (
             <button
@@ -522,7 +538,7 @@ export function LedgerCard<T extends LedgerRow>({
           }
         />
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-gray-100">
           <AnimatePresence initial={false} mode="popLayout">
             {visibleRows.map((row) => (
               <motion.li
@@ -567,6 +583,7 @@ function LedgerGuestRow({
 }) {
   const meta = CONTRIBUTION_STATUS_META[row.status];
   const remaining = remainingOf(row);
+  const amountLabel = formatTZS(row.amountPaid, currency);
 
   return (
     <button
@@ -574,73 +591,81 @@ function LedgerGuestRow({
       onClick={onOpen}
       disabled={busy}
       aria-label={`Open ${row.guestName}'s contribution`}
-      className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-2/70 active:bg-surface-2 disabled:opacity-60"
+      className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50/70 active:bg-gray-50 disabled:opacity-60 sm:px-5"
     >
-      <AppAvatar name={row.guestName} size="md" className="mt-0.5" />
+      <AppAvatar name={row.guestName} size="md" className="shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="flex items-start justify-between gap-2">
-          <span className="min-w-0">
-            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-              <span className="min-w-0 break-words text-[14px] font-semibold leading-snug text-ink">
+        <span className="flex items-start justify-between gap-3">
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="min-w-0 break-words text-[14px] font-semibold leading-snug text-gray-900">
                 {row.guestName}
               </span>
-              <AppChip tone={STATUS_TONE[row.status]}>{meta.label}</AppChip>
-              {row.pendingEdit ? <AppChip tone="warn">Awaiting approval</AppChip> : null}
+              <AppChip tone={STATUS_TONE[row.status]} className="!px-2 !py-[3px] !text-[10px]">
+                {meta.label}
+              </AppChip>
+              {row.pendingEdit ? (
+                <AppChip tone="warn" className="!px-2 !py-[3px] !text-[10px]">
+                  Awaiting approval
+                </AppChip>
+              ) : null}
             </span>
 
             {row.phone ? (
-              <span className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
-                <Phone size={12} className="shrink-0" aria-hidden="true" />
-                <span className="break-all tabular-nums">{row.phone}</span>
+              <span className="mt-1 flex items-center gap-1.5 text-[12px] text-gray-500">
+                <span className="tabular-nums break-all">{row.phone}</span>
               </span>
             ) : (
-              <span className="mt-1 block text-[13px] text-muted">No phone number</span>
+              <span className="mt-1 block text-[12px] text-gray-400">No phone number</span>
             )}
+
+            {row.note ? (
+              <span className="mt-1 block break-words text-[11px] leading-snug text-gray-400">
+                {row.note}
+              </span>
+            ) : null}
+
+            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-400">
+              {row.updatedAt ? <span>Updated {formatDate(row.updatedAt)}</span> : null}
+              {showReminded ? (
+                <span>
+                  {row.remindedCount ? `reminded ${row.remindedCount}x` : 'not reminded'}
+                </span>
+              ) : null}
+              {showTracked && row.hasContribution === false ? (
+                <AppChip tone="outline" className="!px-2 !py-[3px] !text-[10px]">
+                  Not tracked yet
+                </AppChip>
+              ) : null}
+            </span>
           </span>
 
           <span className="shrink-0 text-right">
-            {row.amountPaid > 0 || row.amountExpected ? (
-              <>
-                <span className="block text-[14px] font-bold tabular-nums text-ink">
-                  {formatTZS(row.amountPaid, currency)}
-                </span>
-                {row.amountExpected ? (
-                  <span className="block text-[11px] tabular-nums text-muted">
-                    of {formatTZS(row.amountExpected, currency)}
-                  </span>
-                ) : null}
-                {remaining > 0 ? (
-                  <span className="block text-[11px] font-semibold tabular-nums text-warn">
-                    {formatTZS(remaining, currency)} left
-                  </span>
-                ) : null}
-              </>
-            ) : (
-              <span className="text-[13px] font-semibold text-muted">—</span>
-            )}
-          </span>
-        </span>
-
-        {row.note ? (
-          <span className="mt-1 block break-words text-[12px] italic leading-snug text-muted">
-            “{row.note}”
-          </span>
-        ) : null}
-
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
-          {row.updatedAt ? <span>Updated {formatDate(row.updatedAt)}</span> : null}
-          {showReminded ? (
-            <span>
-              {row.remindedCount ? `reminded ${row.remindedCount}x` : 'not reminded'}
+            <span
+              className={`block font-sans font-semibold leading-tight tracking-[-0.01em] tabular-nums break-words ${amountLabel.length > 12 ? 'text-[13px]' : 'text-[15px]'} ${row.amountPaid > 0 ? 'text-gray-900' : 'text-gray-400'}`}
+            >
+              {row.amountPaid > 0 || row.amountExpected ? amountLabel : '—'}
             </span>
-          ) : null}
-          {showTracked && row.hasContribution === false ? (
-            <AppChip tone="outline">Not tracked yet</AppChip>
-          ) : null}
+            {row.amountExpected ? (
+              <span className="mt-1 block text-[11px] tabular-nums text-gray-400">
+                of {formatTZS(row.amountExpected, currency)}
+              </span>
+            ) : null}
+            {remaining > 0 ? (
+              <span className="mt-1 block text-[11px] font-semibold tabular-nums text-warn">
+                {formatTZS(remaining, currency)} left
+              </span>
+            ) : null}
+          </span>
         </span>
       </span>
 
-      <ChevronRight size={16} className="mt-1.5 shrink-0 text-gray-300" aria-hidden="true" />
+      <ChevronRight
+        size={16}
+        strokeWidth={1.8}
+        className="mt-0.5 shrink-0 text-gray-300"
+        aria-hidden="true"
+      />
     </button>
   );
 }
@@ -659,10 +684,10 @@ function ToggleChip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
+      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold transition-colors ${
         active
-          ? 'border-brand bg-brand text-white shadow-brand-sm'
-          : 'border-line bg-surface text-muted hover:border-brand/40 hover:text-ink'
+          ? 'border-brand bg-brand text-white'
+          : 'border-gray-200 bg-white text-gray-500 hover:border-brand/40 hover:text-gray-900'
       }`}
     >
       {active ? <Check size={13} aria-hidden="true" /> : null}
@@ -681,8 +706,8 @@ export function DetailTile({
   className?: string;
 }) {
   return (
-    <div className="rounded-tap bg-white px-3 py-2 ring-1 ring-inset ring-line">
-      <dt className="text-[10px] font-semibold uppercase tracking-wide text-muted">{label}</dt>
+    <div className="rounded-xl border border-gray-200 bg-white px-3 py-2.5">
+      <dt className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</dt>
       <dd className={`mt-0.5 break-words text-[13px] font-semibold tabular-nums ${className}`}>
         {value}
       </dd>
@@ -695,7 +720,7 @@ export function QuickAmountButton({ label, onClick }: { label: string; onClick: 
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-8 items-center rounded-full bg-surface-2 px-3 text-[12px] font-semibold text-ink transition hover:bg-line"
+      className="inline-flex h-9 items-center rounded-xl border border-gray-200 bg-white px-3.5 text-[12px] font-semibold text-gray-700 transition hover:border-brand/40 hover:text-brand active:bg-gray-50"
     >
       {label}
     </button>

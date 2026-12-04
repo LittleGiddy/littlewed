@@ -1,10 +1,9 @@
-// app/client/events/[id]/contributions/ContributionManager.tsx
+﻿// app/client/events/[id]/contributions/ContributionManager.tsx
 // Tenant-facing contribution tracking.
 //
-// The layout is deliberately the same as the shared tracker: brand hero,
-// headline progress card, then one searchable guest ledger. Settings and the
-// per-guest editor live in bottom sheets so the main view stays identical to
-// the link the tenant sends to their client.
+// Layout: clean event header, premium financial summary, stats, then one
+// searchable guest ledger. Settings and the per-guest editor live in bottom
+// sheets. Data flow and all actions are preserved.
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -52,6 +51,7 @@ import {
   formatDate,
   remainingOf,
 } from './shell';
+import { StatTiles, buildTiles } from './widgets';
 import type {
   ManagerPayload,
   ManagerRow,
@@ -107,7 +107,6 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
     return `${window.location.origin}/${eventId}/contributions`;
   }, [eventId]);
 
-  // ─── Data ───────────────────────────────────────────────────────────────
   // Pure fetch, no setState: callers apply the result, so the same routine
   // serves the mount effect and the manual retry/refresh buttons.
   const fetchPayload = useCallback(async () => {
@@ -160,17 +159,14 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
     }
   }, [fetchPayload, applyPayload]);
 
-  // The settings form is seeded from the first successful load, during render
-  // rather than in an effect: this avoids a cascading re-render and, more
-  // importantly, means a later refresh triggered by a row edit cannot discard
-  // whatever the tenant has typed into the settings form.
+  // Seed settings from first successful load during render (not an effect) so a
+  // later refresh from a row edit cannot discard in-progress form edits.
   const [seeded, setSeeded] = useState<ManagerPayload | null>(null);
   if (data && !form && seeded !== data) {
     setSeeded(data);
     setForm(settingsFromPayload(data));
   }
 
-  // ─── Mutations ──────────────────────────────────────────────────────────
   const patchRow = useCallback(
     async (row: ManagerRow, patch: Record<string, unknown>) => {
       setSavingId(row.guestId);
@@ -182,11 +178,7 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
           body: JSON.stringify({ guestId: row.guestId, ...patch }),
         });
         if (!res.ok) {
-          // Validation failures (bad number, duplicate number) come back with a
-          // message worth showing; falling back to the generic copy hides why.
-          const problem = (await res.json().catch(() => null)) as
-            | { error?: string }
-            | null;
+          const problem = (await res.json().catch(() => null)) as { error?: string } | null;
           throw new Error(problem?.error || 'Could not save');
         }
         const payload: ManagerPayload = await res.json();
@@ -235,24 +227,19 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
   }, [eventId, form]);
 
   const closeSettings = useCallback(() => {
-    // Cancel means discard: the sheet is a form, not a persistent draft.
     if (data) setForm(settingsFromPayload(data));
     setSettingsOpen(false);
   }, [data]);
 
-  // ─── Derived ────────────────────────────────────────────────────────────
   const progressPct =
     summary.target && summary.target > 0
       ? Math.min(100, Math.round((summary.collected / summary.target) * 100))
       : null;
 
-  // The server echo replaces `rows`, so the open sheet reads the fresh copy
-  // rather than the snapshot it was opened with.
   const editingLive = editing
     ? (data?.rows.find((r) => r.guestId === editing.guestId) ?? editing)
     : null;
 
-  // ─── States ─────────────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="grid min-h-[60vh] place-items-center">
@@ -301,29 +288,28 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
                 title={`${event.name} contributions`}
                 text="Track who has completed their contribution."
                 label="Share"
-                variant="ghost"
+                variant="secondary"
                 size="sm"
-                className="!bg-white/10 !text-white ring-1 ring-inset ring-white/20 hover:!bg-white/20"
               />
             ) : null}
             <HeroIconButton
               label="Contribution settings"
               onClick={() => setSettingsOpen(true)}
             >
-              <Settings2 size={16} aria-hidden="true" />
+              <Settings2 size={18} strokeWidth={1.8} aria-hidden="true" />
             </HeroIconButton>
           </>
         }
       />
 
-      <main className="relative mx-auto -mt-8 w-full max-w-3xl space-y-4 px-4 pb-8 sm:px-6">
+      <main className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-8 pt-5 sm:px-6 sm:pt-6">
         {!event.contributionsEnabled ? (
           <AppCard tone="tinted" className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2.5">
               <Bell size={16} className="mt-0.5 shrink-0 text-brand" />
               <div>
-                <p className="text-[13px] font-semibold text-ink">Tracking is switched off</p>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                <p className="text-[13px] font-semibold text-gray-900">Tracking is switched off</p>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-gray-500">
                   The shared page stays hidden and reminders will keep going to guests who have
                   already paid.
                 </p>
@@ -347,6 +333,18 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
           progressPct={progressPct}
         />
 
+        <StatTiles
+          tiles={buildTiles({
+            collected: summary.collected,
+            currency,
+            total: summary.total,
+            pending: summary.pending,
+            partial: summary.partial,
+            paid: summary.paid,
+            outstanding: summary.outstanding,
+          })}
+        />
+
         <LedgerCard
           rows={data.rows}
           summary={summary}
@@ -360,18 +358,16 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
           subtitle="Tap a guest to edit their details, amounts, or status."
         />
 
-        <AppCard tone="tinted">
-          <div className="space-y-1.5 text-center">
-            <p className="flex items-center justify-center gap-2 text-[13px] font-medium text-ink">
-              <Check size={14} className="shrink-0 text-brand" aria-hidden="true" />
-              Guests marked completed stop receiving reminders.
-            </p>
-            <p className="text-[11px] leading-relaxed text-muted">
-              Tap any guest to record what arrived, set an expected amount, or correct their
-              name and number.
-            </p>
-          </div>
-        </AppCard>
+        <div className="rounded-2xl border border-gray-200/80 bg-white px-4 py-3.5">
+          <p className="flex items-start gap-2 text-[13px] font-medium text-gray-700">
+            <Check size={15} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+            Guests marked completed stop receiving reminders.
+          </p>
+          <p className="mt-1.5 pl-[23px] text-[12px] leading-relaxed text-gray-500">
+            Tap any guest to record what arrived, set an expected amount, or correct their
+            name and number.
+          </p>
+        </div>
       </main>
 
       <GuestEditorSheet
@@ -383,7 +379,6 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
           if (!editingLive) return;
           const payload = await patchRow(editingLive, patch);
           if (payload) {
-            // Prefer the rebuilt row so a rename confirms under the new name.
             const updated = payload.rows.find((r) => r.guestId === editingLive.guestId);
             setEditing(null);
             toast.success(`${updated?.guestName ?? editingLive.guestName} updated`);
@@ -404,7 +399,7 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
   );
 }
 
-// ─── Guest editor sheet ────────────────────────────────────────────────────
+// �"?�"?�"? Guest editor sheet �"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?
 
 function GuestEditorSheet({
   row,
@@ -426,9 +421,6 @@ function GuestEditorSheet({
   const [phone, setPhone] = useState('');
   const [status, setStatus] = useState<ContributionStatus>('PENDING');
 
-  // Re-seed during render rather than in an effect: the sheet is keyed by
-  // guestId, and deriving here means opening a row never flashes the previous
-  // guest's numbers before the effect catches up.
   const [seededId, setSeededId] = useState<string | null>(null);
   if (row && seededId !== row.guestId) {
     setSeededId(row.guestId);
@@ -469,8 +461,6 @@ function GuestEditorSheet({
       toast.error('Name is required.');
       return;
     }
-    // Send only what changed. A status-only change must not rewrite the amounts,
-    // and an amounts-only change lets the server reconcile the status.
     const patch: Record<string, unknown> = {};
     if (amountsDirty) {
       patch.amountPaid = paid;
@@ -478,8 +468,6 @@ function GuestEditorSheet({
       patch.note = note.trim() || null;
     }
     if (statusDirty) patch.status = status;
-    // Guest details are only sent when they actually changed, so an
-    // amounts-only save never re-validates a number the tenant never touched.
     if (guestDirty) patch.guest = { name: name.trim(), phone: phone.trim() };
     void onSave(patch);
   };
@@ -516,18 +504,17 @@ function GuestEditorSheet({
     >
       {row ? (
         <div className="space-y-5">
-          {/* ── Full details ── */}
-          <section className="rounded-card border border-line bg-surface-2 p-3.5">
+          <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4">
             <div className="flex items-center gap-3">
               <AppAvatar name={row.guestName} size="lg" />
               <div className="min-w-0 flex-1">
-                <p className="break-words text-[15px] font-semibold leading-snug text-ink">
+                <p className="break-words text-[15px] font-semibold leading-snug text-gray-900">
                   {row.guestName}
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <AppChip tone={STATUS_TONE[row.status]}>{meta?.label}</AppChip>
                   {row.updatedAt ? (
-                    <span className="text-[11px] text-muted">
+                    <span className="text-[11px] text-gray-400">
                       Updated {formatDate(row.updatedAt)}
                     </span>
                   ) : null}
@@ -536,47 +523,32 @@ function GuestEditorSheet({
             </div>
 
             <dl className="mt-3 grid grid-cols-2 gap-2">
-              <DetailTile
-                label="Received"
-                value={formatTZS(row.amountPaid, currency)}
-                className="text-brand"
-              />
-              <DetailTile
-                label="Expected"
-                value={row.amountExpected ? formatTZS(row.amountExpected, currency) : 'Not set'}
-              />
+              <DetailTile label="Received" value={formatTZS(row.amountPaid, currency)} className="text-brand" />
+              <DetailTile label="Expected" value={row.amountExpected ? formatTZS(row.amountExpected, currency) : 'Not set'} />
               <DetailTile
                 label="Remaining"
                 value={remaining > 0 ? formatTZS(remaining, currency) : 'Nothing left'}
-                className={remaining > 0 ? 'text-warn' : 'text-success'}
+                className={remaining > 0 ? 'text-amber-700' : 'text-emerald-700'}
               />
-              <DetailTile
-                label="Last updated"
-                value={row.updatedAt ? formatDate(row.updatedAt) : 'Not yet'}
-              />
+              <DetailTile label="Last updated" value={row.updatedAt ? formatDate(row.updatedAt) : 'Not yet'} />
             </dl>
 
             {row.note ? (
-              <p className="mt-2.5 break-words text-[12px] italic leading-snug text-muted">
-                “{row.note}”
-              </p>
+              <p className="mt-2.5 break-words text-[12px] italic leading-snug text-gray-500">&ldquo;{row.note}&rdquo;</p>
             ) : null}
           </section>
 
-          {/* ── Phone: complete, tappable, copyable ── */}
-          <section className="rounded-card border border-line bg-white p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-              Phone number
-            </p>
+          <section className="rounded-2xl border border-gray-200 bg-white p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">Phone number</p>
             {row.phone ? (
               <>
-                <p className="mt-1 break-all text-[17px] font-bold leading-tight tabular-nums text-ink">
+                <p className="mt-1 break-all text-[17px] font-semibold leading-tight tabular-nums text-gray-900">
                   {row.phone}
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <a
                     href={`tel:${row.phone}`}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-tap bg-brand text-[13px] font-semibold text-white shadow-brand-sm transition active:bg-brand-800"
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand text-[13px] font-semibold text-white shadow-brand-sm transition active:bg-brand-dark"
                   >
                     <Phone size={14} aria-hidden="true" />
                     Call
@@ -584,7 +556,7 @@ function GuestEditorSheet({
                   <button
                     type="button"
                     onClick={() => void copyPhone()}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-tap border border-line bg-surface text-[13px] font-semibold text-ink transition hover:border-brand/40"
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white text-[13px] font-semibold text-gray-700 transition hover:border-brand/40"
                   >
                     <Copy size={14} aria-hidden="true" />
                     Copy
@@ -592,25 +564,18 @@ function GuestEditorSheet({
                 </div>
               </>
             ) : (
-              <p className="mt-1 text-[14px] text-muted">
+              <p className="mt-1 text-[14px] text-gray-500">
                 No number on file. Add one below so reminders and calls can reach this guest.
               </p>
             )}
           </section>
 
-          {/* ── Guest details ── */}
-          <section className="rounded-card border border-line bg-white p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-              Guest details
-            </p>
+          <section className="rounded-2xl border border-gray-200 bg-white p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">Guest details</p>
             <div className="mt-3 space-y-3.5">
               <AppInput
                 label="Full name"
-                hint={
-                  row.title
-                    ? `Saved without the "${row.title}" title, which stays as it is.`
-                    : 'Also updates this guest on your event guest list.'
-                }
+                hint={row.title ? `Saved without the "${row.title}" title, which stays as it is.` : 'Also updates this guest on your event guest list.'}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. John Doe"
@@ -628,11 +593,8 @@ function GuestEditorSheet({
             </div>
           </section>
 
-          {/* ── Amounts ── */}
-          <section className="rounded-card border border-line bg-white p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-              Contribution
-            </p>
+          <section className="rounded-2xl border border-gray-200 bg-white p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">Contribution</p>
             <div className="mt-3 space-y-3.5">
               <AppInput
                 label={`Amount received (${currency})`}
@@ -642,7 +604,6 @@ function GuestEditorSheet({
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0"
               />
-
               <AppInput
                 label={`Amount expected (${currency})`}
                 hint="Optional. Reaching this marks the guest completed automatically."
@@ -651,60 +612,38 @@ function GuestEditorSheet({
                 onChange={(e) => setExpected(e.target.value)}
                 placeholder="e.g. 500000"
               />
-
               <div className="flex flex-wrap gap-2">
                 <QuickAmountButton
                   label={`+${formatTZS(QUICK_ADD, currency)}`}
                   onClick={() => setAmount(String(paid + QUICK_ADD))}
                 />
                 {want ? (
-                  <QuickAmountButton
-                    label={`Full ${formatTZS(want, currency)}`}
-                    onClick={() => setAmount(String(want))}
-                  />
+                  <QuickAmountButton label={`Full ${formatTZS(want, currency)}`} onClick={() => setAmount(String(want))} />
                 ) : null}
-                {paid > 0 ? (
-                  <QuickAmountButton label="Clear" onClick={() => setAmount('')} />
-                ) : null}
+                {paid > 0 ? <QuickAmountButton label="Clear" onClick={() => setAmount('')} /> : null}
               </div>
-
               <div>
-                <p className="mb-2 text-[13px] font-semibold text-ink">Status</p>
+                <p className="mb-2 text-[13px] font-semibold text-gray-800">Status</p>
                 <AppSegmentedControl
                   label="Contribution status"
                   value={status}
                   onChange={(value) => setStatus(value as ContributionStatus)}
                   options={[
-                    {
-                      value: 'PENDING',
-                      label: 'Not started',
-                      activeClassName: 'bg-muted',
-                    },
-                    {
-                      value: 'PARTIAL',
-                      label: 'Part paid',
-                      activeClassName: 'bg-warn',
-                    },
-                    {
-                      value: 'PAID',
-                      label: 'Completed',
-                      activeClassName: 'bg-success',
-                    },
+                    { value: 'PENDING', label: 'Not started', activeClassName: 'bg-gray-600' },
+                    { value: 'PARTIAL', label: 'Part paid', activeClassName: 'bg-amber-600' },
+                    { value: 'PAID', label: 'Completed', activeClassName: 'bg-emerald-600' },
                   ]}
                 />
-                <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-                  Any amount above zero records part payment. Reaching the expected target marks
-                  the guest completed.
+                <p className="mt-1.5 text-[12px] leading-relaxed text-gray-500">
+                  Any amount above zero records part payment. Reaching the expected target marks the guest completed.
                 </p>
               </div>
-
               {want && paid >= want ? (
-                <p className="flex items-center gap-2 rounded-tap bg-success-soft px-3 py-2.5 text-[13px] text-success">
+                <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-[13px] text-emerald-700">
                   <Check size={14} />
                   This will be marked completed automatically.
                 </p>
               ) : null}
-
               <AppInput
                 label="Note"
                 hint="Optional. Visible to the tenant only."
@@ -721,7 +660,7 @@ function GuestEditorSheet({
   );
 }
 
-// ─── Settings sheet ────────────────────────────────────────────────────────
+// �"?�"?�"? Settings sheet �"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?
 
 function SettingsSheet({
   open,
@@ -741,7 +680,6 @@ function SettingsSheet({
   onClose: () => void;
 }) {
   if (!form) return null;
-
   const set = <K extends keyof SettingsForm>(key: K, value: SettingsForm[K]) =>
     onChange({ ...form, [key]: value });
 
@@ -763,11 +701,8 @@ function SettingsSheet({
       }
     >
       <div className="space-y-4">
-        <section className="rounded-card border border-line bg-surface-2 p-3.5">
-          <AppCardTitle
-            title="Tracking"
-            subtitle="Publish the shared page and keep reminders accurate."
-          />
+        <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4">
+          <AppCardTitle title="Tracking" subtitle="Publish the shared page and keep reminders accurate." />
           <div className="mt-3">
             <Toggle
               label="Enable tracking"
@@ -778,18 +713,10 @@ function SettingsSheet({
           </div>
         </section>
 
-        <section className="rounded-card border border-line bg-white p-3.5">
-          <AppCardTitle
-            title="Template details"
-            subtitle="These fill the approved Mchango WhatsApp template."
-          />
+        <section className="rounded-2xl border border-gray-200 bg-white p-4">
+          <AppCardTitle title="Template details" subtitle="These fill the approved Mchango WhatsApp template." />
           <div className="mt-3 space-y-3.5">
-            <AppSelect
-              label="Occasion"
-              hint="Template var1"
-              value={form.eventType}
-              onChange={(e) => set('eventType', e.target.value)}
-            >
+            <AppSelect label="Occasion" hint="Template var1" value={form.eventType} onChange={(e) => set('eventType', e.target.value)}>
               <option value="">Not set</option>
               {MCHANGO_OCCASIONS.map((o) => (
                 <option key={o} value={o}>
@@ -797,7 +724,6 @@ function SettingsSheet({
                 </option>
               ))}
             </AppSelect>
-
             <AppInput
               inputMode="numeric"
               label="Target amount"
@@ -806,40 +732,18 @@ function SettingsSheet({
               onChange={(e) => set('contributionTarget', e.target.value)}
               placeholder="e.g. 5000000"
             />
-
             <div className="grid gap-3.5 sm:grid-cols-2">
-              <AppInput
-                label="M-Pesa"
-                hint="Template var10"
-                value={form.mpesaInstructions}
-                onChange={(e) => set('mpesaInstructions', e.target.value)}
-                placeholder="Name, number, what to write"
-              />
-              <AppInput
-                label="Airtel Money"
-                hint="Template var11"
-                value={form.airtelInstructions}
-                onChange={(e) => set('airtelInstructions', e.target.value)}
-                placeholder="Name, number, what to write"
-              />
+              <AppInput label="M-Pesa" hint="Template var10" value={form.mpesaInstructions} onChange={(e) => set('mpesaInstructions', e.target.value)} placeholder="Name, number, what to write" />
+              <AppInput label="Airtel Money" hint="Template var11" value={form.airtelInstructions} onChange={(e) => set('airtelInstructions', e.target.value)} placeholder="Name, number, what to write" />
             </div>
-
-            <AppInput
-              label="Bank"
-              hint="Template var12"
-              value={form.bankInstructions}
-              onChange={(e) => set('bankInstructions', e.target.value)}
-              placeholder="Bank, account name, number"
-            />
+            <AppInput label="Bank" hint="Template var12" value={form.bankInstructions} onChange={(e) => set('bankInstructions', e.target.value)} placeholder="Bank, account name, number" />
           </div>
         </section>
 
         {trackerUrl ? (
-          <section className="rounded-card border border-line bg-white p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-              Shared tracker
-            </p>
-            <code className="mt-1 block break-all rounded-tap bg-surface-2 px-3 py-2.5 text-[12px] leading-relaxed text-muted">
+          <section className="rounded-2xl border border-gray-200 bg-white p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">Shared tracker</p>
+            <code className="mt-1 block break-all rounded-xl bg-gray-50 px-3 py-2.5 text-[12px] leading-relaxed text-gray-600">
               {trackerUrl}
             </code>
             <a
@@ -853,7 +757,7 @@ function SettingsSheet({
           </section>
         ) : null}
 
-        <p className="flex items-start gap-2 rounded-tap bg-brand-soft px-3 py-2.5 text-[12px] leading-relaxed text-brand">
+        <p className="flex items-start gap-2 rounded-xl bg-brand-soft px-3 py-2.5 text-[12px] leading-relaxed text-brand">
           <SlidersHorizontal size={14} className="mt-0.5 shrink-0" />
           <span>
             Greetings, names, venue, address, the payment deadline and the contact number come
@@ -884,23 +788,19 @@ function Toggle({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`flex w-full items-center gap-3 rounded-card border p-3 text-left transition-colors ${
-        checked ? 'border-brand/30 bg-brand-soft' : 'border-line bg-surface-2'
+      className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition-colors ${
+        checked ? 'border-brand/30 bg-brand-soft' : 'border-gray-200 bg-white'
       }`}
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-semibold text-ink">{label}</span>
-        <span className="mt-0.5 block text-[12px] leading-relaxed text-muted">{description}</span>
+        <span className="block text-[13px] font-semibold text-gray-900">{label}</span>
+        <span className="mt-0.5 block text-[12px] leading-relaxed text-gray-500">{description}</span>
       </span>
-      <span
-        className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${
-          checked ? 'bg-brand' : 'bg-line'
-        }`}
-      >
+      <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${checked ? 'bg-brand' : 'bg-gray-200'}`}>
         <motion.span
           layout
           transition={transition}
-          className="absolute top-0.5 size-5 rounded-full bg-white shadow-elev-1"
+          className="absolute top-0.5 size-5 rounded-full bg-white shadow-sm"
           style={{ left: checked ? 18 : 2 }}
         />
       </span>

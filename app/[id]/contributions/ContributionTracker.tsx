@@ -1,13 +1,7 @@
-// app/[id]/contributions/ContributionTracker.tsx
+﻿// app/[id]/contributions/ContributionTracker.tsx
 //
-// The event owner's contribution ledger. This link belongs to the wedding
-// owner, not to the guests: they open it to record what they have actually
-// received from each guest and watch the totals move.
-//
-// The hero, headline card and guest list come from the shared contribution
-// shell (app/client/events/[id]/contributions/shell.tsx), which is also used by
-// the signed-in tenant manager. Only the recording sheet and the name/number
-// approval flow are specific to this shared link.
+// Public contribution ledger (event owner's share link). Visuals come from the
+// shared shell; only the record/edit sheet and its save flow are specific here.
 'use client';
 
 import { useCallback, useState } from 'react';
@@ -24,7 +18,6 @@ import {
   AppAvatar,
   AppBottomSheet,
   AppButton,
-  AppCard,
   AppChip,
 } from '@/components/ui';
 import {
@@ -46,6 +39,7 @@ import {
   type LedgerRow,
   type LedgerSummary,
 } from '@/app/client/events/[id]/contributions/shell';
+import { StatTiles, buildTiles } from '@/app/client/events/[id]/contributions/widgets';
 
 interface TrackerEvent {
   id: string;
@@ -62,11 +56,6 @@ interface TrackerEvent {
 }
 
 interface TrackerRow extends LedgerRow {
-  /**
-   * A name/phone proposal filed from this tracker that the event planner has
-   * not answered yet. Null for everyone else - the guest list itself never
-   * changes from here, only through an accepted request.
-   */
   pendingEdit: { name: string; phone: string | null } | null;
 }
 
@@ -84,8 +73,6 @@ export default function ContributionTracker({
   initialData: TrackerPayload;
 }) {
   const [data, setData] = useState<TrackerPayload>(initialData);
-  // Adopt fresh server data without an effect: the parent is a server
-  // component, so a new payload means navigation to a different event.
   const [lastInitial, setLastInitial] = useState(initialData);
   if (initialData !== lastInitial) {
     setLastInitial(initialData);
@@ -98,13 +85,6 @@ export default function ContributionTracker({
 
   const currency = data.event.currency || data.summary.currency || 'TZS';
 
-  /**
-   * One write path for the whole screen.
-   *
-   * The server echoes back a full payload, so a successful write replaces the
-   * summary and rows wholesale rather than patching them locally. That is what
-   * keeps a tap from leaving the headline totals stale.
-   */
   const patch = useCallback(
     async (
       row: TrackerRow,
@@ -113,7 +93,6 @@ export default function ContributionTracker({
     ) => {
       setSavingId(row.guestId);
       const previous = data;
-      // Optimistic: the totals should not sit still while a write is in flight.
       if ('status' in body) {
         setData((cur) => ({
           ...cur,
@@ -144,15 +123,6 @@ export default function ContributionTracker({
     [data, eventId]
   );
 
-  /**
-   * One action, not two.
-   *
-   * Previously the row had three status buttons *and* a separate amount editor,
-   * so the two could disagree: marking someone completed recorded no figure and
-   * the collected total never moved. The owner states how much has come in and
-   * whether that settles the guest, in a single pass, and the server reconciles
-   * the status from the two (see reconcileContribution).
-   */
   const recordContribution = useCallback(
     async (row: TrackerRow, amountPaid: number, finished: boolean, note: string) => {
       return patch(
@@ -166,11 +136,6 @@ export default function ContributionTracker({
     [patch, currency]
   );
 
-  /**
-   * Propose a name/phone correction. The server files it as a
-   * GuestEditRequest and tells the planner; nothing here touches the guest
-   * list until they accept, so the optimistic step is only the pending chip.
-   */
   const sendEditRequest = useCallback(
     async (row: TrackerRow, details: { name: string; phone: string }) => {
       try {
@@ -219,14 +184,8 @@ export default function ContributionTracker({
       ? Math.min(100, Math.round((data.summary.collected / data.summary.target) * 100))
       : null;
 
-  // Event Details is the single source of the event's name, so the heading is
-  // that name verbatim. The occasion sits under it as context rather than
-  // replacing it, which is what a ledger is titled with.
   const eventName = data.event.name || 'Contributions';
   const venue = data.event.venue || data.event.address;
-
-  // The server echo replaces `rows`, so the open sheet reads the fresh copy
-  // rather than the snapshot it was opened with.
   const editingLive = editing
     ? (data.rows.find((r) => r.guestId === editing.guestId) ?? editing)
     : null;
@@ -240,11 +199,23 @@ export default function ContributionTracker({
         venue={venue}
       />
 
-      <main className="relative mx-auto -mt-8 w-full max-w-3xl space-y-4 px-4 sm:px-6">
+      <main className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-5 sm:px-6 sm:pt-6">
         <ContributionSummaryCard
           summary={data.summary}
           currency={currency}
           progressPct={progressPct}
+        />
+
+        <StatTiles
+          tiles={buildTiles({
+            collected: data.summary.collected,
+            currency,
+            total: data.summary.total,
+            pending: data.summary.pending,
+            partial: data.summary.partial,
+            paid: data.summary.paid,
+            outstanding: data.summary.outstanding,
+          })}
         />
 
         <LedgerCard
@@ -257,18 +228,16 @@ export default function ContributionTracker({
           busyGuestId={savingId}
         />
 
-        <AppCard tone="tinted">
-          <div className="space-y-1.5 text-center">
-            <p className="flex items-center justify-center gap-2 text-[13px] font-medium text-ink">
-              <CheckCircle2 size={14} className="shrink-0 text-brand" aria-hidden="true" />
-              Guests marked completed stop receiving reminders.
-            </p>
-            <p className="text-[11px] leading-relaxed text-muted">
-              Contributions are saved to this event straight away. Name and number
-              corrections go to the event planner to approve first.
-            </p>
-          </div>
-        </AppCard>
+        <div className="rounded-2xl border border-gray-200/80 bg-white px-4 py-3.5">
+          <p className="flex items-start gap-2 text-[13px] font-medium text-gray-700">
+            <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+            Guests marked completed stop receiving reminders.
+          </p>
+          <p className="mt-1.5 pl-[23px] text-[12px] leading-relaxed text-gray-500">
+            Contributions are saved to this event straight away. Name and number
+            corrections go to the event planner to approve first.
+          </p>
+        </div>
       </main>
 
       <GuestSheet
@@ -278,8 +247,6 @@ export default function ContributionTracker({
         onClose={() => setEditing(null)}
         onSave={async ({ record, details }) => {
           if (!editingLive) return false;
-          // Details first: if the planner-bound proposal fails to send, the
-          // sheet stays open and the visitor never believes it went through.
           if (details && !(await sendEditRequest(editingLive, details))) return false;
           if (
             record &&
@@ -295,20 +262,6 @@ export default function ContributionTracker({
   );
 }
 
-/**
- * Full guest details first, then the recording form.
- *
- * "How much has come in from them, and does that settle it?" is answered in
- * one sheet: the details block shows who this is (full phone number included,
- * with call and copy), what has arrived and what is left, and the form below
- * turns that into a record. Splitting the figure and the status across two
- * controls is what let a guest be ticked off without one, leaving the
- * collected total unchanged.
- *
- * The figure a guest is expected to pay is not editable here — that is the
- * target the owner set for the event, and a record of what arrived should not
- * be able to move it.
- */
 function GuestSheet({
   row,
   currency,
@@ -327,19 +280,11 @@ function GuestSheet({
 }) {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
-  // null until the owner answers, so the sheet never presumes "settled" on
-  // their behalf — that decision is the whole point of the question.
   const [finished, setFinished] = useState<boolean | null>(null);
-  // The name/phone fields bind to whatever is already proposed when a request
-  // is waiting, so a visitor resubmitting a typo sees what they sent last time
-  // rather than the stale original.
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [detailSeed, setDetailSeed] = useState({ name: '', phone: '' });
 
-  // Re-seed during render rather than in an effect so opening a guest never
-  // shows the previous guest's figures for a frame. Keyed by guestId so the
-  // server echo arriving mid-edit does not wipe what has been typed.
   const [seededId, setSeededId] = useState<string | null>(null);
   if (row && seededId !== row.guestId) {
     setSeededId(row.guestId);
@@ -372,11 +317,6 @@ function GuestSheet({
     }
   };
 
-  /**
-   * One Save button for the sheet. Money records itself straight away;
-   * changed details are never applied from here — the visitor is asked first,
-   * and the proposal goes to the event planner to accept or decline.
-   */
   const submit = () => {
     if (!row) return;
     if (detailsDirty && !name.trim()) {
@@ -437,18 +377,17 @@ function GuestSheet({
     >
       {row ? (
         <div className="space-y-5">
-          {/* ── Full details ── */}
-          <section className="rounded-card border border-line bg-surface-2 p-3.5">
+          <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4">
             <div className="flex items-center gap-3">
               <AppAvatar name={row.guestName} size="lg" />
               <div className="min-w-0 flex-1">
-                <p className="break-words text-[15px] font-semibold leading-snug text-ink">
+                <p className="break-words text-[15px] font-semibold leading-snug text-gray-900">
                   {row.guestName}
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <AppChip tone={STATUS_TONE[row.status]}>{meta?.label}</AppChip>
                   {row.updatedAt ? (
-                    <span className="text-[11px] text-muted">
+                    <span className="text-[11px] text-gray-400">
                       Updated {formatDate(row.updatedAt)}
                     </span>
                   ) : null}
@@ -457,242 +396,103 @@ function GuestSheet({
             </div>
 
             <dl className="mt-3 grid grid-cols-2 gap-2">
-              <DetailTile
-                label="Received"
-                value={formatTZS(row.amountPaid, currency)}
-                className="text-brand"
-              />
-              <DetailTile
-                label="Expected"
-                value={expected ? formatTZS(expected, currency) : 'Not set'}
-              />
+              <DetailTile label="Received" value={formatTZS(row.amountPaid, currency)} className="text-brand" />
+              <DetailTile label="Expected" value={expected ? formatTZS(expected, currency) : 'Not set'} />
               <DetailTile
                 label="Remaining"
                 value={remaining > 0 ? formatTZS(remaining, currency) : 'Nothing left'}
-                className={remaining > 0 ? 'text-warn' : 'text-success'}
+                className={remaining > 0 ? 'text-amber-700' : 'text-emerald-700'}
               />
-              <DetailTile
-                label="Last updated"
-                value={row.updatedAt ? formatDate(row.updatedAt) : 'Not yet'}
-              />
+              <DetailTile label="Last updated" value={row.updatedAt ? formatDate(row.updatedAt) : 'Not yet'} />
             </dl>
 
-            {row.note ? (
-              <p className="mt-2.5 break-words text-[12px] italic leading-snug text-muted">
-                “{row.note}”
-              </p>
-            ) : null}
+              {row.note ? (
+                <p className="mt-2.5 break-words text-[12px] italic leading-snug text-gray-500">&ldquo;{row.note}&rdquo;</p>
+              ) : null}
           </section>
 
-          {/* ── Phone: complete, tappable, copyable ── */}
-          <section className="rounded-card border border-line bg-white p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-              Phone number
-            </p>
+          <section className="rounded-2xl border border-gray-200 bg-white p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">Phone number</p>
             {row.phone ? (
               <>
-                {/* break-all rather than truncate: the whole number is the point. */}
-                <p className="mt-1 break-all text-[17px] font-bold leading-tight tabular-nums text-ink">
-                  {row.phone}
-                </p>
+                <p className="mt-1 break-all text-[17px] font-semibold leading-tight tabular-nums text-gray-900">{row.phone}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <a
-                    href={`tel:${row.phone}`}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-tap bg-brand text-[13px] font-semibold text-white shadow-brand-sm transition active:bg-brand-800"
-                  >
+                  <a href={`tel:${row.phone}`} className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand text-[13px] font-semibold text-white shadow-brand-sm transition active:bg-brand-dark">
                     <Phone size={14} aria-hidden="true" />
                     Call
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => void copyPhone()}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-tap border border-line bg-surface text-[13px] font-semibold text-ink transition hover:border-brand/40"
-                  >
+                  <button type="button" onClick={() => void copyPhone()} className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white text-[13px] font-semibold text-gray-700 transition hover:border-brand/40">
                     <Copy size={14} aria-hidden="true" />
                     Copy
                   </button>
                 </div>
               </>
             ) : (
-              <p className="mt-1 text-[14px] text-muted">
-                No number on file. Propose one below and the event planner can add it.
-              </p>
+              <p className="mt-1 text-[14px] text-gray-500">No number on file. Propose one below and the event planner can add it.</p>
             )}
           </section>
 
-          {/* ── Details the visitor can propose a correction to ── */}
-          <section className="rounded-card border border-line bg-white p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-              Guest details
-            </p>
-
+          <section className="rounded-2xl border border-gray-200 bg-white p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">Guest details</p>
             {row.pendingEdit ? (
-              <p className="mt-2 flex items-start gap-2 rounded-tap bg-warn-soft px-3 py-2.5 text-[12px] leading-relaxed text-warn">
+              <p className="mt-2 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-[12px] leading-relaxed text-amber-800">
                 <Hourglass size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 break-words">
-                  With the event planner — awaiting approval before the list changes.
-                </span>
+                <span className="min-w-0 break-words">With the event planner — awaiting approval before the list changes.</span>
               </p>
             ) : null}
-
             <div className="mt-3 space-y-3">
               <div>
-                <label
-                  htmlFor="tracker-name"
-                  className="mb-1.5 block text-[13px] font-semibold text-ink"
-                >
-                  Full name
-                </label>
-                <input
-                  id="tracker-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  maxLength={120}
-                  placeholder="e.g. John Doe"
-                  className="w-full rounded-tap border border-line bg-white px-3.5 py-2.5 text-sm text-ink transition-all duration-150 ease-soft placeholder:text-gray-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
-                />
+                <label htmlFor="tracker-name" className="mb-1.5 block text-[13px] font-semibold text-gray-800">Full name</label>
+                <input id="tracker-name" type="text" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="e.g. John Doe" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 transition-all duration-150 placeholder:text-gray-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10" />
               </div>
               <div>
-                <label
-                  htmlFor="tracker-phone"
-                  className="mb-1.5 block text-[13px] font-semibold text-ink"
-                >
-                  Phone number
-                </label>
-                <input
-                  id="tracker-phone"
-                  type="tel"
-                  inputMode="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+255712345678"
-                  className="w-full rounded-tap border border-line bg-white px-3.5 py-2.5 text-sm tabular-nums text-ink transition-all duration-150 ease-soft placeholder:text-gray-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
-                />
-                <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-                  Include the country code, e.g. +255712345678. Leave empty for no number.
-                </p>
+                <label htmlFor="tracker-phone" className="mb-1.5 block text-[13px] font-semibold text-gray-800">Phone number</label>
+                <input id="tracker-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+255712345678" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm tabular-nums text-gray-900 transition-all duration-150 placeholder:text-gray-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10" />
+                <p className="mt-1.5 text-[12px] leading-relaxed text-gray-500">Include the country code, e.g. +255712345678. Leave empty for no number.</p>
               </div>
             </div>
-
-            <p className="mt-3 rounded-tap bg-surface-2 px-3 py-2.5 text-[12px] leading-relaxed text-muted">
-              Corrections are sent to the event planner and applied to the guest list only
-              once they accept them.
+            <p className="mt-3 rounded-xl bg-gray-50 px-3 py-2.5 text-[12px] leading-relaxed text-gray-500">
+              Corrections are sent to the event planner and applied to the guest list only once they accept them.
             </p>
           </section>
 
-          {/* ── Record what arrived ── */}
           <div>
-            <label
-              htmlFor="tracker-amount"
-              className="mb-1.5 block text-[13px] font-semibold text-ink"
-            >
-              How much have you received?
-            </label>
+            <label htmlFor="tracker-amount" className="mb-1.5 block text-[13px] font-semibold text-gray-800">How much have you received?</label>
             <div className="relative">
-              <input
-                id="tracker-amount"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0"
-                aria-describedby="tracker-amount-hint"
-                className="w-full rounded-tap border border-line bg-white px-3.5 py-3 pr-16 text-lg font-semibold tabular-nums text-ink transition-all duration-150 ease-soft placeholder:text-gray-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
-              />
-              <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-muted">
-                {currency}
-              </span>
+              <input id="tracker-amount" type="text" inputMode="numeric" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" aria-describedby="tracker-amount-hint" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-3 pr-16 text-lg font-semibold tabular-nums text-gray-900 transition-all duration-150 placeholder:text-gray-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10" />
+              <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-gray-400">{currency}</span>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
-              <QuickAmountButton
-                label={`+${formatTZS(QUICK_ADD, currency)}`}
-                onClick={() => setAmount(String(paid + QUICK_ADD))}
-              />
-              {expected ? (
-                <QuickAmountButton
-                  label={`Full ${formatTZS(expected, currency)}`}
-                  onClick={() => setAmount(String(expected))}
-                />
-              ) : null}
-              {paid > 0 ? (
-                <QuickAmountButton label="Clear" onClick={() => setAmount('')} />
-              ) : null}
+              <QuickAmountButton label={`+${formatTZS(QUICK_ADD, currency)}`} onClick={() => setAmount(String(paid + QUICK_ADD))} />
+              {expected ? <QuickAmountButton label={`Full ${formatTZS(expected, currency)}`} onClick={() => setAmount(String(expected))} /> : null}
+              {paid > 0 ? <QuickAmountButton label="Clear" onClick={() => setAmount('')} /> : null}
             </div>
-            <p id="tracker-amount-hint" className="mt-2 text-[12px] leading-relaxed text-muted">
-              The total received from this guest so far, including anything already recorded.
-            </p>
+            <p id="tracker-amount-hint" className="mt-2 text-[12px] leading-relaxed text-gray-500">The total received from this guest so far, including anything already recorded.</p>
           </div>
 
           {expected !== null ? (
-            <p
-              className={`flex items-center gap-2 rounded-tap px-3 py-2.5 text-[13px] ${
-                coversExpected ? 'bg-success-soft text-success' : 'bg-surface-2 text-muted'
-              }`}
-            >
+            <p className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] ${coversExpected ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-50 text-gray-600'}`}>
               {coversExpected ? <Check size={14} className="shrink-0" /> : <Wallet size={14} className="shrink-0" />}
               <span className="min-w-0 break-words">
-                {coversExpected
-                  ? `That covers the full ${formatTZS(expected, currency)}.`
-                  : `${formatTZS(expected - paid > 0 ? expected - paid : 0, currency)} still expected.`}
+                {coversExpected ? `That covers the full ${formatTZS(expected, currency)}.` : `${formatTZS(expected - paid > 0 ? expected - paid : 0, currency)} still expected.`}
               </span>
             </p>
           ) : null}
 
           <fieldset>
-            <legend className="mb-2 text-[13px] font-semibold text-ink">
-              Is the contribution complete?
-            </legend>
+            <legend className="mb-2 text-[13px] font-semibold text-gray-800">Is the contribution complete?</legend>
             <div className="grid gap-2">
-              {(
-                [
-                  {
-                    value: true,
-                    label: 'Yes, fully received',
-                    hint: 'They have paid everything expected.',
-                    Icon: CheckCircle2,
-                    on: 'border-success bg-success-soft',
-                    dot: 'bg-success',
-                  },
-                  {
-                    value: false,
-                    label: 'Not yet, more expected',
-                    hint: 'Only part of it has come in so far.',
-                    Icon: Hourglass,
-                    on: 'border-warn bg-warn-soft',
-                    dot: 'bg-warn',
-                  },
-                ] as const
-              ).map((option) => (
-                <button
-                  key={String(option.value)}
-                  type="button"
-                  onClick={() => setFinished(option.value)}
-                  aria-pressed={finished === option.value}
-                  className={`flex items-start gap-3 rounded-tap border p-3 text-left transition ${
-                    finished === option.value
-                      ? option.on
-                      : 'border-line bg-surface hover:border-brand/40'
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 ${
-                      finished === option.value ? 'border-transparent' : 'border-line'
-                    } ${finished === option.value ? option.dot : ''}`}
-                  >
-                    {finished === option.value ? (
-                      <span className="size-1.5 rounded-full bg-white" />
-                    ) : null}
+              {([
+                { value: true, label: 'Yes, fully received', hint: 'They have paid everything expected.', Icon: CheckCircle2, on: 'border-emerald-200 bg-emerald-50', dot: 'bg-emerald-600' },
+                { value: false, label: 'Not yet, more expected', hint: 'Only part of it has come in so far.', Icon: Hourglass, on: 'border-amber-200 bg-amber-50', dot: 'bg-amber-600' },
+              ] as const).map((option) => (
+                <button key={String(option.value)} type="button" onClick={() => setFinished(option.value)} aria-pressed={finished === option.value} className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${finished === option.value ? option.on : 'border-gray-200 bg-white hover:border-brand/40'}`}>
+                  <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 ${finished === option.value ? 'border-transparent' : 'border-gray-200'} ${finished === option.value ? option.dot : ''}`}>
+                    {finished === option.value ? <span className="size-1.5 rounded-full bg-white" /> : null}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-                      <option.Icon size={14} className="shrink-0" aria-hidden="true" />
-                      {option.label}
-                    </span>
-                    <span className="mt-0.5 block text-[12px] leading-snug text-muted">
-                      {option.hint}
-                    </span>
+                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-gray-900"><option.Icon size={14} className="shrink-0" aria-hidden="true" />{option.label}</span>
+                    <span className="mt-0.5 block text-[12px] leading-snug text-gray-500">{option.hint}</span>
                   </span>
                 </button>
               ))}
@@ -700,21 +500,9 @@ function GuestSheet({
           </fieldset>
 
           <div>
-            <label htmlFor="tracker-note" className="mb-1.5 block text-[13px] font-semibold text-ink">
-              Note <span className="font-normal text-muted">(optional)</span>
-            </label>
-            <input
-              id="tracker-note"
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={200}
-              placeholder="e.g. bank transfer, 20 Nov"
-              className="w-full rounded-tap border border-line bg-white px-3.5 py-2.5 text-sm text-ink transition-all duration-150 ease-soft placeholder:text-gray-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
-            />
-            <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-              A short reminder for yourself, such as how it arrived or when.
-            </p>
+            <label htmlFor="tracker-note" className="mb-1.5 block text-[13px] font-semibold text-gray-800">Note <span className="font-normal text-gray-400">(optional)</span></label>
+            <input id="tracker-note" type="text" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="e.g. bank transfer, 20 Nov" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 transition-all duration-150 placeholder:text-gray-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10" />
+            <p className="mt-1.5 text-[12px] leading-relaxed text-gray-500">A short reminder for yourself, such as how it arrived or when.</p>
           </div>
         </div>
       ) : null}

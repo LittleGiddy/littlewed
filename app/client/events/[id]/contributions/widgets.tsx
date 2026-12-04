@@ -1,11 +1,10 @@
-// app/client/events/[id]/contributions/widgets.tsx
-// The animated summary tiles and progress ring used by the contributions
-// overview. Split out of the manager so both the tenant screens and the public
-// tracker can share the same visual language.
+﻿// app/client/events/[id]/contributions/widgets.tsx
+// Summary widgets for the contributions overview. Shared by the tenant manager
+// and the public tracker so the visual language stays consistent.
 'use client';
 
 import { motion } from 'framer-motion';
-import { Coins, TrendingUp, Users, CheckCircle2, Hourglass, CircleDashed } from 'lucide-react';
+import { TrendingUp, CheckCircle2, Hourglass, CircleDashed } from 'lucide-react';
 import { formatTZS } from '@/lib/contributions';
 import { useReducedMotion, useTransition, motionEase } from '@/lib/motion';
 
@@ -14,44 +13,58 @@ export interface StatTile {
   label: string;
   value: number;
   currency: string;
-  icon: typeof Coins;
+  icon: typeof TrendingUp;
   tone: 'brand' | 'success' | 'warn' | 'muted';
+  /** When true, the value is a monetary amount and should be formatted. */
+  money?: boolean;
 }
 
-const TONE_RING: Record<StatTile['tone'], string> = {
-  brand: 'bg-brand/10 text-brand',
-  success: 'bg-success-soft text-success',
-  warn: 'bg-warn-soft text-warn',
-  muted: 'bg-surface-2 text-muted',
+const TONE: Record<
+  StatTile['tone'],
+  { icon: string; value: string; rail: string }
+> = {
+  brand: { icon: 'bg-brand/8 text-brand', value: 'text-gray-900', rail: 'bg-brand/60' },
+  success: { icon: 'bg-emerald-50 text-emerald-700', value: 'text-gray-900', rail: 'bg-emerald-500/70' },
+  warn: { icon: 'bg-amber-50 text-amber-700', value: 'text-gray-900', rail: 'bg-amber-500/70' },
+  muted: { icon: 'bg-gray-100 text-gray-500', value: 'text-gray-900', rail: 'bg-gray-300' },
 };
 
 export function StatTiles({ tiles }: { tiles: StatTile[] }) {
   const transition = useTransition();
 
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-      {tiles.map((tile, i) => (
-        <motion.div
-          key={tile.key}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...transition, delay: i * 0.04 }}
-          className="rounded-card border border-line bg-surface p-3.5"
-        >
-          <span className={`mb-2 grid size-8 place-items-center rounded-blob ${TONE_RING[tile.tone]}`}>
-            <tile.icon size={15} aria-hidden="true" />
-          </span>
-          {/* Counts are the number here, so they get tabular figures and an
-              animated count rather than a formatted currency string. */}
-          <p className="font-display text-xl leading-none text-ink tabular-nums">{tile.value}</p>
-          <p className="mt-1 text-[11px] font-medium leading-tight text-muted">{tile.label}</p>
-          <span className="sr-only">
-            {tile.key === 'outstanding'
-              ? `${tile.value} ${tile.currency} outstanding`
-              : `${tile.value} ${tile.label.toLowerCase()}`}
-          </span>
-        </motion.div>
-      ))}
+    <div className="grid grid-cols-2 gap-3">
+      {tiles.map((tile, i) => {
+        const tone = TONE[tile.tone];
+        const display = tile.money ? formatTZS(tile.value, tile.currency) : String(tile.value);
+        return (
+          <motion.div
+            key={tile.key}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...transition, delay: i * 0.04 }}
+            className="relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+          >
+            <div className={`absolute inset-x-0 top-0 h-[2px] ${tone.rail}`} aria-hidden="true" />
+            <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone.icon}`}>
+              <tile.icon size={17} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+            <p
+              className={`mt-4 font-sans text-[clamp(1.15rem,4.5vw,1.6rem)] font-semibold leading-none tracking-[-0.02em] tabular-nums ${tone.value} break-words`}
+            >
+              {display}
+            </p>
+            <p className="mt-1.5 text-[12px] font-medium leading-snug text-gray-500">
+              {tile.label}
+            </p>
+            <span className="sr-only">
+              {tile.money
+                ? `${formatTZS(tile.value, tile.currency)} ${tile.label.toLowerCase()}`
+                : `${tile.value} ${tile.label.toLowerCase()}`}
+            </span>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }
@@ -73,6 +86,7 @@ export function buildTiles(args: {
       currency: args.currency,
       icon: TrendingUp,
       tone: args.outstanding > 0 ? 'warn' : 'success',
+      money: true,
     },
     {
       key: 'notStarted',
@@ -101,79 +115,7 @@ export function buildTiles(args: {
   ];
 }
 
-interface ProgressRingProps {
-  /** 0-100. Clamped. */
-  pct: number;
-  collected: number;
-  target: number | null;
-  currency: string;
-  size?: number;
-}
-
-/**
- * Circular progress for the headline figure. Animates from the previous value
- * rather than from zero so a status change reads as movement, not a reset.
- */
-export function ProgressRing({
-  pct,
-  collected,
-  target,
-  currency,
-  size = 148,
-}: ProgressRingProps) {
-  const reduced = useReducedMotion();
-  const stroke = 11;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(100, pct));
-
-  return (
-    <div className="relative grid place-items-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
-        <defs>
-          <linearGradient id="contribution-ring" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="var(--color-brand)" />
-            <stop offset="100%" stopColor="var(--color-brand-soft)" />
-          </linearGradient>
-        </defs>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="var(--color-surface-2)"
-          strokeWidth={stroke}
-        />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="url(#contribution-ring)"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          initial={false}
-          animate={{ strokeDashoffset: c * (1 - clamped / 100) }}
-          transition={reduced ? { duration: 0 } : { duration: 0.75, ease: motionEase }}
-        />
-      </svg>
-      <div className="absolute inset-0 grid place-items-center text-center">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Collected</p>
-          <p className="mt-0.5 font-display text-[22px] leading-none text-ink">
-            {formatTZS(collected, currency)}
-          </p>
-          {target !== null ? (
-            <p className="mt-1 text-[11px] text-muted">of {formatTZS(target, currency)}</p>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Horizontal progress bar with a sliding fill, for the compact variant. */
+/** Horizontal progress bar with a sliding fill. */
 export function ProgressBar({
   pct,
   label,
@@ -193,7 +135,7 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
-      className={`h-2 overflow-hidden rounded-full bg-surface-2 ${className}`}
+      className={`h-2 overflow-hidden rounded-full bg-gray-100 ${className}`}
     >
       <motion.div
         className="h-full rounded-full bg-brand"
@@ -210,5 +152,3 @@ export const STATUS_ICONS = {
   PARTIAL: Hourglass,
   PAID: CheckCircle2,
 } as const;
-
-export { Coins, Users };
