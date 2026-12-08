@@ -50,7 +50,7 @@ function SidebarContent({
         <img
           src="/Little Wed Logo_.svg"
           alt="Little Wed"
-          className="h-14 w-auto object-contain"
+          className="h-16 sm:h-[68px] w-auto object-contain"
         />
       </div>
 
@@ -283,7 +283,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
             <img
               src="/Little Wed Logo_.svg"
               alt="Little Wed"
-              className="h-[26px] sm:h-[30px] w-auto object-contain lg:hidden"
+              className="h-9 sm:h-10 w-auto object-contain lg:hidden"
             />
           </div>
 

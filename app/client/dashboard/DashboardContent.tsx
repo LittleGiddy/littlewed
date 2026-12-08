@@ -4,8 +4,8 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Calendar, Plus, Coins, Upload, Palette, Send,
-  ChevronRight, Grid3x3, Eye, CalendarDays,
-  CheckCircle, MapPin, Download, Trash2, ArrowUpRight, Clock, QrCode,
+  ChevronRight, ChevronDown, ChevronUp, Grid3x3, Eye, EyeOff, CalendarDays,
+  CheckCircle, MapPin, Download, Trash2, ArrowUpRight, Clock, QrCode, Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -74,7 +74,7 @@ function EventCarousel() {
   };
 
   return (
-    <div className="relative w-full h-56 sm:h-64 rounded-blob overflow-hidden shadow-elev-2">
+    <div className="relative w-full h-44 sm:h-56 lg:h-60 rounded-blob overflow-hidden shadow-elev-2">
       <AnimatePresence mode="wait">
         <motion.div
           key={currentIndex}
@@ -92,7 +92,10 @@ function EventCarousel() {
             priority
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6">
+          <div className="absolute top-3 left-3 z-10 hidden sm:inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white backdrop-blur">
+            <Sparkles size={11} aria-hidden="true" /> LittleWed
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
             <h3 className="font-display text-xl sm:text-2xl font-bold text-white leading-tight">
               {carouselImages[currentIndex].title}
             </h3>
@@ -171,6 +174,8 @@ export default function DashboardContent({
 }: DashboardContentProps) {
   const [activeCategory, setActiveCategory] = useState('all');
   const [hasPending, setHasPending] = useState(false);
+  const [showStats, setShowStats] = useState(true);
+  const [showAllActions, setShowAllActions] = useState(false);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -179,6 +184,32 @@ export default function DashboardContent({
       .then((data) => setHasPending(!!data.pending))
       .catch(() => {});
   }, []);
+
+  // Remember whether the user prefers the compact (cards hidden) dashboard so
+  // the showcase layout survives reloads and navigation.
+  useEffect(() => {
+    try {
+      const hidden = localStorage.getItem('lw.dashboard.hideSummary') === '1';
+      // One-time hydration of the saved preference; there is no external store
+      // to subscribe to, so reading it after mount is intentional.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (hidden) setShowStats(false);
+    } catch {
+      /* storage may be unavailable (private mode) - keep default */
+    }
+  }, []);
+
+  const toggleStats = () => {
+    setShowStats((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('lw.dashboard.hideSummary', next ? '0' : '1');
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
 
   // Restrained palette: teal carries the brand, green only means "good",
   // amber only means "needs attention". No decorative rainbow.
@@ -207,6 +238,14 @@ export default function DashboardContent({
     { label: 'Backup Guests', sub: 'Export data', icon: Download, href: '/client/guests/backup' },
     { label: 'Check-in', sub: 'Scan guests in', icon: QrCode, href: '/client/check-in/select-event' },
   ];
+
+  // Only the four core actions are shown up front so the hero image and the
+  // quick-action grid fit on a phone screen without scrolling. The rest stay
+  // one tap away under "More".
+  const PRIMARY_ACTION_COUNT = 4;
+  const visibleActions = showAllActions
+    ? quickActions
+    : quickActions.slice(0, PRIMARY_ACTION_COUNT);
 
   const now = new Date();
   const liveEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000); // next 24h window
@@ -277,16 +316,22 @@ export default function DashboardContent({
     >
       <div className="max-w-2xl lg:max-w-5xl mx-auto">
         {/* ─── Header ─── */}
-        <motion.div variants={itemVariants} className="mb-5">
-          <AppPageHeader
-            eyebrow="Welcome back"
-            title={firstName}
-            description="Here is how your weddings are looking today."
+        <motion.div variants={itemVariants} className="relative mb-4 sm:mb-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-6 -left-6 h-28 w-44 rounded-full bg-brand-100/70 blur-2xl"
           />
+          <div className="relative">
+            <AppPageHeader
+              eyebrow="Welcome back"
+              title={`Hi, ${firstName}`}
+              description="Here is how your weddings are looking today."
+            />
+          </div>
         </motion.div>
 
         {/* ─── Carousel ─── */}
-        <motion.div variants={itemVariants} className="mb-6">
+        <motion.div variants={itemVariants} className="mb-4 sm:mb-6">
           <EventCarousel />
         </motion.div>
 
@@ -303,48 +348,95 @@ export default function DashboardContent({
           </motion.div>
         )}
 
-        {/* ─── Stats ─── */}
-        <motion.div
-          variants={containerVariants}
-          className="grid grid-cols-2 lg:grid-cols-6 gap-3 mb-6"
-        >
-          {stats.map((stat) => (
-            <motion.div
-              key={stat.label}
-              variants={itemVariants}
-              whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-              className="lg:col-span-3 bg-white rounded-card border border-gray-200/80 shadow-elev-1 p-4 flex flex-col justify-between"
+        {/* ─── Stats (collapsible) ─── */}
+        <motion.div variants={itemVariants} className="mb-4 sm:mb-6">
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <h2 className="text-[11px] font-bold tracking-[1.5px] text-gray-400 uppercase">
+              Overview
+            </h2>
+            <button
+              type="button"
+              onClick={toggleStats}
+              aria-pressed={!showStats}
+              className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-gray-500 transition-colors duration-150 hover:border-brand/30 hover:text-brand"
             >
-              <div className="flex items-start justify-between gap-2 mb-3">
-                <span className={`w-10 h-10 rounded-tap grid place-items-center shrink-0 ${statTones[stat.tone].tile}`}>
-                  <stat.icon size={18} />
-                </span>
-                {stat.isCredits && (
-                  <RequestCreditsButton compact hasPending={hasPending} onRequestSent={() => window.location.reload()} />
-                )}
-              </div>
-              <div>
-                <p className={`font-display text-2xl font-black tabular-nums ${statTones[stat.tone].value}`}>
-                  {typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value}
-                </p>
-                <p className="text-[11px] font-semibold mt-0.5 text-gray-400">{stat.label}</p>
-              </div>
-            </motion.div>
-          ))}
+              {showStats ? (
+                <EyeOff size={13} aria-hidden="true" />
+              ) : (
+                <Eye size={13} aria-hidden="true" />
+              )}
+              {showStats ? 'Hide cards' : 'Show cards'}
+            </button>
+          </div>
+
+          <AnimatePresence initial={false}>
+            {showStats && (
+              <motion.div
+                key="stats"
+                initial={reducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                transition={{ duration: reducedMotion ? 0 : 0.22, ease: 'easeOut' }}
+                className="overflow-hidden"
+              >
+                <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
+                  {stats.map((stat) => (
+                    <motion.div
+                      key={stat.label}
+                      whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                      className="lg:col-span-3 bg-white rounded-card border border-gray-200/80 shadow-elev-1 p-4 flex flex-col justify-between"
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-3">
+                        <span className={`w-10 h-10 rounded-tap grid place-items-center shrink-0 ${statTones[stat.tone].tile}`}>
+                          <stat.icon size={18} />
+                        </span>
+                        {stat.isCredits && (
+                          <RequestCreditsButton compact hasPending={hasPending} onRequestSent={() => window.location.reload()} />
+                        )}
+                      </div>
+                      <div>
+                        <p className={`font-display text-2xl font-black tabular-nums ${statTones[stat.tone].value}`}>
+                          {typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value}
+                        </p>
+                        <p className="text-[11px] font-semibold mt-0.5 text-gray-400">{stat.label}</p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         {/* ─── Quick Actions ─── */}
-        <motion.div variants={itemVariants} className="mb-6">
-          <h2 className="font-display text-lg font-bold mb-3 text-gray-900">Quick Actions</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {quickActions.map((action) => (
+        <motion.div variants={itemVariants} className="mb-4 sm:mb-6">
+          <div className="flex items-center justify-between gap-3 mb-2.5">
+            <h2 className="font-display text-lg font-bold text-gray-900">Quick Actions</h2>
+            <button
+              type="button"
+              onClick={() => setShowAllActions((value) => !value)}
+              aria-expanded={showAllActions}
+              className="inline-flex items-center gap-0.5 text-xs font-bold text-brand transition-colors duration-150 hover:text-brand-600"
+            >
+              {showAllActions ? 'Show less' : `More (${quickActions.length - PRIMARY_ACTION_COUNT})`}
+              {showAllActions ? (
+                <ChevronUp size={14} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={14} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+          <div
+            className={`grid grid-cols-2 ${showAllActions ? 'sm:grid-cols-3 lg:grid-cols-6' : 'sm:grid-cols-4'} gap-3`}
+          >
+            {visibleActions.map((action) => (
               <Link key={action.label} href={action.href} className="no-underline">
                 <motion.div
                   whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-                  className="bg-white rounded-card border border-gray-200/80 shadow-elev-1 p-4 h-full flex flex-col justify-between transition-colors duration-150 hover:border-brand/30 active:bg-gray-50"
+                  className="group bg-white rounded-card border border-gray-200/80 shadow-elev-1 p-3.5 sm:p-4 h-full flex flex-col justify-between transition-all duration-150 ease-soft hover:border-brand/30 hover:shadow-elev-2 active:bg-gray-50"
                 >
-                  <span className="w-11 h-11 rounded-tap grid place-items-center mb-4 bg-brand-soft text-brand">
-                    <action.icon size={20} />
+                  <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-tap grid place-items-center mb-2.5 sm:mb-3 bg-gradient-to-br from-brand-soft to-brand-100 text-brand transition-colors duration-150 group-hover:from-brand group-hover:to-brand-600 group-hover:text-white">
+                    <action.icon size={19} />
                   </span>
                   <span className="block">
                     <span className="block text-sm font-bold text-gray-900">{action.label}</span>
