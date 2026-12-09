@@ -92,23 +92,27 @@ export default function LoginPage() {
         return;
       }
 
+      if (data.role === 'SUPER_ADMIN') {
+        window.location.href = '/admin/dashboard';
+        return;
+      }
+
+      // No organization yet means onboarding was never finished (Google signup),
+      // so send them to finish it instead of showing "pending activation".
+      if (!data.hasTenant) {
+        window.location.href = '/auth/google-callback?intent=login';
+        return;
+      }
+
       // ✅ Check if user is inactive (pending activation) - never blocks SUPER_ADMIN
-      if (data.isActive === false && data.role !== 'SUPER_ADMIN') {
+      if (data.isActive === false) {
         setError('Your account is pending activation. Please contact support or wait for a super admin to activate your account.');
         setIsInactiveUser(true);
         setLoading(false);
         return;
       }
 
-      if (!data.hasTenant) {
-        // Redirect to Google callback to handle tenant creation
-        window.location.href = '/auth/google-callback?intent=login';
-        return;
-      }
-
-      if (data.role === 'SUPER_ADMIN') {
-        window.location.href = '/admin/dashboard';
-      } else if (data.role === 'STAFF') {
+      if (data.role === 'STAFF') {
         window.location.href = '/client/staff/dashboard';
       } else {
         window.location.href = '/client/dashboard';
@@ -166,19 +170,52 @@ export default function LoginPage() {
     setIsInactiveUser(false);
     setUserNotFound(false);
     try {
-      const result = await signIn('credentials', { email, password, redirect: false });
+      // Talk to the credentials endpoint directly instead of next-auth/react's
+      // signIn(). The helper can silently navigate to an error/signin URL on
+      // certain failures, which then poisons the next attempt until a reload.
+      // Handling the request ourselves keeps the user on /login and leaves no
+      // stale `?error=` params behind.
+      const csrfRes = await fetch('/api/auth/csrf', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      const { csrfToken } = await csrfRes.json();
 
-      if (result?.ok && !result?.error) {
+      const res = await fetch('/api/auth/callback/credentials', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          csrfToken,
+          email,
+          password,
+          callbackUrl: `${window.location.origin}/login`,
+          json: 'true',
+        }).toString(),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      const authError = data?.url
+        ? new URL(data.url, window.location.origin).searchParams.get('error')
+        : null;
+
+      if (res.ok && !authError) {
+        // Strip any leftover error/query state before continuing.
+        if (window.location.search) {
+          window.history.replaceState(null, '', '/login');
+        }
         if (email === 'super@littlewed.com') {
           window.location.href = '/admin/dashboard';
           return;
         }
         await routeAfterAuth();
       } else {
+        window.history.replaceState(null, '', '/login');
         setError('Invalid email or password. Please try again.');
         setLoading(false);
       }
     } catch {
+      window.history.replaceState(null, '', '/login');
       setError('A network error occurred. Please try again.');
       setLoading(false);
     }
@@ -190,6 +227,8 @@ export default function LoginPage() {
     setError('');
     setIsInactiveUser(false);
     setUserNotFound(false);
+    // Tell the signIn callback this is a LOGIN attempt, not a signup.
+    document.cookie = 'lw_auth_intent=login; path=/; max-age=600; samesite=lax';
     try {
       await signIn('google', {
         callbackUrl: '/login?from=google',

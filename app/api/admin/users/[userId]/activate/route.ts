@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/authGuard';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { sendAccountApprovedEmail } from '@/lib/email';
 
 export async function PATCH(
   req: NextRequest,
@@ -30,6 +31,12 @@ export async function PATCH(
       type: 'success',
     },
   });
+
+  // Email the client that their account was approved (from noreply@littlewed.co.tz).
+  // A mail failure must not roll back the activation.
+  sendAccountApprovedEmail(user.email, user.name || '').catch((err) =>
+    console.error('[Admin] Failed to send account approval email:', err)
+  );
 
   return NextResponse.json(user);
 }

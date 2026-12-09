@@ -9,6 +9,55 @@ const APP_URL = 'https://littlewed.co.tz';
 // All admin alerts (new signups, approvals, credit requests) go to this inbox.
 export const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || 'gideonfelixy@gmail.com';
 
+// WhatsApp alerts for the super admin. The number is intentionally a plain
+// international number (no "+") - NexSMS expects digits only.
+const ADMIN_WHATSAPP_NUMBER = process.env.ADMIN_WHATSAPP_NUMBER || '255769999902';
+// NexSMS only sends approved templates. Set ADMIN_WHATSAPP_TEMPLATE to a
+// template whose {{1}} variable carries the alert text. When it is not set we
+// fall back to the standard "hello_world" template so the ping still arrives.
+const ADMIN_WHATSAPP_TEMPLATE = process.env.ADMIN_WHATSAPP_TEMPLATE || 'hello_world';
+
+async function sendAdminWhatsApp(
+  message: string,
+  fields: {
+    name: string;
+    email: string;
+    phone?: string | null;
+    tenantName?: string;
+    subdomain?: string;
+    method: string;
+  }
+) {
+  const to = ADMIN_WHATSAPP_NUMBER.replace(/\D/g, '');
+  if (!to) return;
+
+  try {
+    const { sendWhatsAppTemplate } = await import('@/lib/whatsapp/index');
+    const customTemplate = Boolean(process.env.ADMIN_WHATSAPP_TEMPLATE);
+    const result = await sendWhatsAppTemplate({
+      to,
+      template: ADMIN_WHATSAPP_TEMPLATE,
+      account: process.env.NEXTSMS_ACCOUNT,
+      personalisation: customTemplate
+        ? [
+            {
+              '1': fields.name || '-',
+              '2': fields.email || '-',
+              '3': fields.phone || '-',
+              '4': fields.tenantName || '-',
+              '5': fields.subdomain ? `${fields.subdomain}.littlewed.co.tz` : '-',
+            },
+          ]
+        : [{ '1': message }],
+    });
+    if (!result.success) {
+      console.error('[Email] Admin WhatsApp notification failed:', result.error);
+    }
+  } catch (error) {
+    console.error('[Email] Admin WhatsApp notification error:', error);
+  }
+}
+
 async function sendAdminAlert(
   subject: string,
   title: string,
@@ -70,13 +119,62 @@ export async function sendNewSignupToAdmin(params: {
   if (params.tenantName) rows.push({ label: 'Organization', value: params.tenantName });
   if (params.subdomain) rows.push({ label: 'Subdomain', value: `${params.subdomain}.littlewed.co.tz` });
 
-  await sendAdminAlert(
-    `New user signed up - ${params.name || params.email}`,
-    'New User Signup',
-    rows,
-    'View Pending Users',
-    `${APP_URL}/admin/users`
-  );
+  const whatsappMessage =
+    `New LittleWed signup awaiting approval:\n` +
+    `Name: ${params.name || '-'}\n` +
+    `Email: ${params.email}` +
+    (params.phone ? `\nPhone: ${params.phone}` : '') +
+    (params.tenantName ? `\nOrganization: ${params.tenantName}` : '') +
+    (params.subdomain ? `\nSubdomain: ${params.subdomain}.littlewed.co.tz` : '') +
+    `\nMethod: ${params.method}`;
+
+  // Fire email and WhatsApp independently: one failing must not stop the other.
+  await Promise.allSettled([
+    sendAdminAlert(
+      `New user signed up - ${params.name || params.email}`,
+      'New User Signup',
+      rows,
+      'View Pending Users',
+      `${APP_URL}/admin/users`
+    ),
+    sendAdminWhatsApp(whatsappMessage, {
+      name: params.name,
+      email: params.email,
+      phone: params.phone,
+      tenantName: params.tenantName,
+      subdomain: params.subdomain,
+      method: params.method,
+    }),
+  ]);
+}
+
+// Notify a client that a super admin approved/activated their account.
+export async function sendAccountApprovedEmail(to: string, userName: string) {
+  await resend.emails.send({
+    from: 'LittleWed <noreply@littlewed.co.tz>',
+    to,
+    subject: 'Your LittleWed account has been approved',
+    html: `
+      <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 560px; margin: 0 auto;">
+        <div style="background: #0D4B4B; padding: 32px; text-align: center; border-radius: 16px 16px 0 0;">
+          <h1 style="color: white; font-size: 24px; margin: 0;">LittleWed</h1>
+        </div>
+        <div style="background: #f8fafb; padding: 32px; border: 1px solid #e8ecef; border-top: none;">
+          <h2 style="color: #1a2b3c; font-size: 20px; margin: 0 0 12px;">Welcome aboard, ${userName || 'there'}!</h2>
+          <p style="color: #4a5568; font-size: 15px; line-height: 1.6; margin: 0 0 20px;">
+            Great news - your LittleWed account has been <strong style="color: #0D4B4B;">approved and activated</strong>.
+            You can now sign in to create events, manage guests, and send invitations.
+          </p>
+          <div style="text-align: center; margin-top: 24px;">
+            <a href="${APP_URL}/login" style="display: inline-block; background: #0D4B4B; color: white; padding: 12px 28px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px;">Sign In to Your Account →</a>
+          </div>
+        </div>
+        <div style="padding: 16px 32px; text-align: center;">
+          <p style="color: #a0aec0; font-size: 12px; margin: 0;">LittleWed - Wedding Management Platform</p>
+        </div>
+      </div>
+    `,
+  });
 }
 
 // Notify super admin that an existing pending account is requesting approval/activation.

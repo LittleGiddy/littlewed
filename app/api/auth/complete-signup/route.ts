@@ -98,15 +98,15 @@ export async function POST(req: NextRequest) {
 
     console.log('[CompleteSignup] User updated:', user.id);
 
-    // Notify super admin of the new signup awaiting approval
+    // Notify super admin of the new signup awaiting approval (email + WhatsApp)
     sendNewSignupToAdmin({
       name: user.name || '',
       email: user.email,
-      phone: undefined,
+      phone: user.phone ?? phone.trim(),
       tenantName: tenant.name,
       subdomain: tenant.subdomain,
       method: 'google',
-    }).catch((err) => console.error('Failed to send new signup email:', err));
+    }).catch((err) => console.error('Failed to send new signup notification:', err));
 
     // Push to super admins' mobile devices
     sendPushToRole('SUPER_ADMIN', {

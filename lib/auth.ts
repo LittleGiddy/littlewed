@@ -5,6 +5,35 @@ import GoogleProvider from 'next-auth/providers/google';
 import bcrypt from 'bcryptjs';
 import { prisma } from './prisma';
 
+// A Google OAuth round-trip is shared by both the login and signup pages.
+// The pages leave a short-lived cookie describing their intent so the signIn
+// callback knows whether a brand-new Google user should be created (signup)
+// or rejected with "No account related, create one?" (login).
+async function readAuthIntent(): Promise<'login' | 'signup'> {
+  try {
+    const { cookies } = await import('next/headers');
+    const cookieStore = await cookies();
+
+    const explicit = cookieStore.get('lw_auth_intent')?.value;
+    if (explicit === 'signup' || explicit === 'login') return explicit;
+
+    // Fall back to the callback URL NextAuth remembered when the OAuth flow
+    // started. The signup page targets /auth/google-callback?intent=signup.
+    const callbackUrl =
+      cookieStore.get('next-auth.callback-url')?.value ??
+      cookieStore.get('__Secure-next-auth.callback-url')?.value;
+    if (callbackUrl) {
+      const decoded = decodeURIComponent(callbackUrl);
+      if (decoded.includes('intent=signup') || decoded.includes('/auth/google-callback')) {
+        return 'signup';
+      }
+    }
+  } catch (error) {
+    console.error('[NextAuth] Could not determine OAuth intent:', error);
+  }
+  return 'login';
+}
+
 export const authOptions: NextAuthOptions = {
   session: {
     strategy: 'jwt',
@@ -68,18 +97,60 @@ export const authOptions: NextAuthOptions = {
           },
         });
 
-        // ✅ If user doesn't exist, do NOT create them.
-        //    Instead send them back to sign in with UserNotFound so they
-        //    can be told "No account associated, Create one?" and sign up.
+        // ✅ Brand-new Google user.
         if (!existingUser) {
-          console.log('[NextAuth] User not found for Google sign-in (no auto-create):', user.email);
-          return '/login?error=UserNotFound';
+          const intent = await readAuthIntent();
+
+          // On the LOGIN screen we must not silently create an account - send
+          // them back so they can be told "No account related, create one?".
+          if (intent !== 'signup') {
+            console.log('[NextAuth] User not found for Google login (no auto-create):', user.email);
+            return '/login?error=UserNotFound';
+          }
+
+          // On the SIGNUP screen we create the account shell right away so the
+          // OAuth sign-in can complete. The user then finishes onboarding
+          // (organization + phone) on /auth/google-callback and awaits approval.
+          const createdUser = await prisma.user.create({
+            data: {
+              email: user.email!,
+              name: user.name || user.email!.split('@')[0],
+              image: user.image ?? null,
+              role: 'CLIENT',
+              isActive: false,
+              emailVerified: new Date(),
+            },
+          });
+
+          try {
+            await prisma.account.create({
+              data: {
+                userId: createdUser.id,
+                type: account.type,
+                provider: account.provider,
+                providerAccountId: account.providerAccountId,
+                access_token: account.access_token,
+                expires_at: account.expires_at,
+                token_type: account.token_type,
+                scope: account.scope,
+                id_token: account.id_token,
+              },
+            });
+          } catch (linkError) {
+            // A concurrently-linked provider account is not fatal - the user
+            // row already exists and sign-in can continue.
+            console.error('[NextAuth] Failed to link new Google account:', linkError);
+          }
+
+          console.log('[NextAuth] ✅ Created Google signup user:', createdUser.id);
+          return true;
         }
 
-        // User exists - check if they're active
+        // User exists - allow even when inactive so the login page can show the
+        // pending-activation state (or finish setup when there is no tenant yet).
         if (!existingUser.isActive) {
           console.log('[NextAuth] User exists but is inactive.');
-          return true; // Allow sign-in, login page will handle pending activation
+          return true;
         }
 
         // Link Google account if not already linked

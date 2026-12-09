@@ -113,6 +113,9 @@ export default function SignupPage() {
   const handleGoogleSignup = () => {
     setLoading(true);
     setError('');
+    // Tell the signIn callback this is a SIGNUP attempt so a brand-new Google
+    // account is created instead of being bounced to "No account related".
+    document.cookie = 'lw_auth_intent=signup; path=/; max-age=600; samesite=lax';
     signIn('google', { callbackUrl: '/auth/google-callback?intent=signup' });
   };
 
