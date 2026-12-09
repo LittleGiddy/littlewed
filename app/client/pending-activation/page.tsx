@@ -105,7 +105,7 @@ export default function PendingActivationPage() {
               <div>
                 <p className="text-sm font-semibold text-warn">What happens next?</p>
                 <p className="text-sm text-warn/90 mt-0.5 tabular-nums">
-                  A super administrator will review and activate your account. This usually takes 24-48 hours.
+                  Our team will review and activate your account. This usually takes not more than 24 hours.
                 </p>
               </div>
             </div>
