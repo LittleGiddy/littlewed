@@ -7,7 +7,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done
 ## Foundation
 - [x] Design tokens (`app/globals.css`): brand, surfaces, radii, shadows, motion
 - [x] Shared primitives (`components/ui/*`): Button, Card, Chip, Field, PageHeader, EmptyState, Skeleton, BottomSheet, BottomNav
-- [ ] Cross-route shared: `EventSelector`, `NotificationsPage`, `ToasterWithClose`
+- [~] Cross-route shared: `EventSelector` done; `NotificationsPage`, `ToasterWithClose` pending
 
 ## Public / marketing / legal
 - [x] `/` (redirect stub)
@@ -49,7 +49,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done
 - [ ] `/client/guests/*`
 - [ ] `/client/invitations/*`
 - [ ] `/client/staff`, `/client/staff/dashboard`
-- [ ] `/client/check-in/*`
+- [x] `/client/check-in/*` (`select-event` + station views use shared UI; EventSelector modernized)
 
 ## Public guest / invite
 - [x] `/invite/[token]`, `/invite/[token]/invitation`

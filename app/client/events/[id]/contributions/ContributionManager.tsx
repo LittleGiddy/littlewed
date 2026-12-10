@@ -12,6 +12,7 @@ import {
   Bell,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Loader2,
   Phone,
@@ -231,6 +232,27 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
     setSettingsOpen(false);
   }, [data]);
 
+  const exportGuests = useCallback(async () => {
+    if (!data) return;
+    try {
+      const XLSX = await import('xlsx');
+      const rows = data.rows.map((r) => ({
+        Name: r.guestName,
+        'Phone Number': r.phone ?? '',
+        Status: r.status === 'PAID' ? 'Completed' : r.status === 'PARTIAL' ? 'Part paid' : 'Not started',
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = [{ wch: 30 }, { wch: 18 }, { wch: 14 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Contributions');
+      const safeName = (data.event.name || 'contributions').replace(/[^\w\s-]/g, '').trim().slice(0, 40) || 'contributions';
+      XLSX.writeFile(wb, `${safeName}-contributions.xlsx`);
+      toast.success('Contributions exported');
+    } catch {
+      toast.error('Failed to export contributions');
+    }
+  }, [data]);
+
   const progressPct =
     summary.target && summary.target > 0
       ? Math.min(100, Math.round((summary.collected / summary.target) * 100))
@@ -282,6 +304,12 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
         venue={venue}
         actions={
           <>
+            <HeroIconButton
+              label="Export guest contributions"
+              onClick={() => void exportGuests()}
+            >
+              <Download size={18} strokeWidth={1.8} aria-hidden="true" />
+            </HeroIconButton>
             {trackerUrl ? (
               <ShareLinkButton
                 url={trackerUrl}

@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Loader2, Calendar } from 'lucide-react';
+import { ArrowLeft, Calendar, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { AppCard, AppEmptyState, AppPageHeader, AppSkeleton, buttonClasses } from '@/components/ui';
 
 interface Event {
   id: string;
@@ -31,9 +32,9 @@ export default function EventSelector({
 
   useEffect(() => {
     fetch('/api/events', { credentials: 'include' })
-      .then(res => res.json())
-      .then(data => {
-        setEvents(data);
+      .then((res) => res.json())
+      .then((data) => {
+        setEvents(Array.isArray(data) ? data : []);
         setLoading(false);
       })
       .catch(() => {
@@ -44,67 +45,83 @@ export default function EventSelector({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-brandtext" />
+      <div className="mx-auto max-w-3xl space-y-4">
+        <AppSkeleton className="h-9 w-28" />
+        <div className="space-y-2">
+          <AppSkeleton className="h-3 w-20" />
+          <AppSkeleton className="h-8 w-64" />
+          <AppSkeleton className="h-4 w-80 max-w-full" />
+        </div>
+        <div className="space-y-3">
+          {[0, 1, 2].map((i) => (
+            <AppSkeleton key={i} className="h-20 w-full rounded-card" />
+          ))}
+        </div>
       </div>
     );
   }
 
   if (events.length === 0) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-12 text-center">
-        <div className="flex justify-center text-brandtext mb-4"><Calendar size={52} /></div>
-        <h2 className="font-display text-2xl font-bold text-gray-800 mb-2">No events yet</h2>
-        <p className="text-gray-500">Create an event first before {actionLabel.toLowerCase()}.</p>
-        <Link
-          href="/client/events/new"
-          className="inline-block mt-4 bg-brandbg text-white px-6 py-2 rounded-tap font-semibold hover:bg-brand-deepbg transition"
-        >
-          Create Event
+      <div className="mx-auto max-w-3xl space-y-4">
+        <Link href={backUrl} className={buttonClasses({ variant: 'ghost', size: 'sm', className: '-ml-2' })}>
+          <ArrowLeft size={15} aria-hidden="true" />
+          Back
         </Link>
+        <AppCard>
+          <AppEmptyState
+            icon={<Calendar size={24} />}
+            title="No events yet"
+            description={`Create an event first before ${actionLabel.toLowerCase()}.`}
+            action={
+              <Link href="/client/events/new" className={buttonClasses()}>
+                Create event
+              </Link>
+            }
+          />
+        </AppCard>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
-      <Link
-        href={backUrl}
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-brandtext bg-brand/10 border border-brand/20 rounded-tap px-3.5 py-1.5 transition hover:bg-[rgba(13,75,75,0.14)] mb-6"
-      >
-        ← Back
+    <div className="mx-auto max-w-3xl space-y-5">
+      <Link href={backUrl} className={buttonClasses({ variant: 'ghost', size: 'sm', className: '-ml-2' })}>
+        <ArrowLeft size={15} aria-hidden="true" />
+        Back
       </Link>
 
-      <h1 className="font-display text-3xl font-black text-gray-900 mb-2">{title}</h1>
-      <p className="text-gray-500 mb-6">{description}</p>
+      <AppPageHeader eyebrow="Events" title={title} description={description} />
 
       <div className="space-y-3">
         {events.map((event) => {
           const d = new Date(event.date);
-          const day = d.getDate();
-          const mon = d.toLocaleString('default', { month: 'short' });
+          const day = Number.isNaN(d.getTime()) ? '-' : d.getDate();
+          const mon = Number.isNaN(d.getTime()) ? '' : d.toLocaleString('default', { month: 'short' });
+          const dateLabel = Number.isNaN(d.getTime())
+            ? 'Date not set'
+            : d.toLocaleDateString(undefined, { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+
           return (
             <Link
               key={event.id}
               href={`${actionBase}/${event.id}`}
-              className="block bg-white border border-gray-200 rounded-tap p-4 hover:border-brandborder hover:shadow-md transition group"
+              className="group flex items-center gap-4 rounded-card border border-gray-200/80 bg-white p-4 shadow-elev-1 transition hover:border-brand/30 hover:shadow-elev-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-tap bg-brandbg text-white flex flex-col items-center justify-center flex-shrink-0">
-                    <span className="text-lg font-bold leading-none">{day}</span>
-                    <span className="text-[10px] font-semibold uppercase opacity-80">{mon}</span>
-                  </div>
-                  <div>
-                    <div className="font-semibold text-gray-800">{event.name}</div>
-                    <div className="text-sm text-gray-500">{event._count.guests} guests</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 text-brandtext font-medium">
-                  {actionLabel}
-                  <ChevronRight size={16} className="transition-transform group-hover:translate-x-1" />
-                </div>
+              <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-brand text-white">
+                <span className="text-lg font-bold leading-none">{day}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide opacity-85">{mon}</span>
               </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-gray-900">{event.name}</p>
+                <p className="mt-0.5 text-[13px] text-gray-500">
+                  {dateLabel} · {event._count?.guests ?? 0} guests
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-brand">
+                {actionLabel}
+                <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
             </Link>
           );
         })}
