@@ -236,13 +236,16 @@ export default function ContributionManager({ eventId }: { eventId: string }) {
     if (!data) return;
     try {
       const XLSX = await import('xlsx');
+      const currency = data.summary.currency || 'TZS';
       const rows = data.rows.map((r) => ({
         Name: r.guestName,
         'Phone Number': r.phone ?? '',
         Status: r.status === 'PAID' ? 'Completed' : r.status === 'PARTIAL' ? 'Part paid' : 'Not started',
+        [`Amount Paid (${currency})`]: r.amountPaid,
+        [`Amount Expected (${currency})`]: r.amountExpected ?? '',
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
-      ws['!cols'] = [{ wch: 30 }, { wch: 18 }, { wch: 14 }];
+      ws['!cols'] = [{ wch: 30 }, { wch: 18 }, { wch: 14 }, { wch: 18 }, { wch: 20 }];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Contributions');
       const safeName = (data.event.name || 'contributions').replace(/[^\w\s-]/g, '').trim().slice(0, 40) || 'contributions';
