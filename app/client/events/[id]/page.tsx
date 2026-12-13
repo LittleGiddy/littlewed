@@ -12,15 +12,17 @@ import {
   AlarmClock, AlarmClockOff, RotateCw, Pencil, Edit2, Save,
   Check, Coins, CreditCard, Hash, Loader2, MoreVertical, Compass,
   PenTool, Wand, Grid3x3, List, Eye, Share2, Printer, Link2, AlertTriangle, Lock,
-  ChevronDown, PartyPopper, ShieldCheck,
+  ChevronDown, PartyPopper, ShieldCheck, ChevronLeft, ChevronRight, Circle,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useReducedMotion } from '@/lib/motion';
 import { format, formatDistanceToNow, differenceInHours } from 'date-fns';
 import toast from 'react-hot-toast';
 import { confirmToast, isMassDelete } from '@/lib/confirmToast';
 import { isContributionSettled } from '@/lib/contributions';
 import { phoneMatches } from '@/lib/phone';
-import { guestTitleOptions } from '@/lib/guestTypes';
+import { GUEST_TYPES, guestTitleOptions, guestTypeLabel, parseGuestType } from '@/lib/guestTypes';
 import ThanksCardModal from '@/components/ThanksCardModal';
 import GuestPageThemeEditor from '@/app/components/GuestPageThemeEditor';
 import EventQrCodeModal from '@/app/components/EventQrCodeModal';
@@ -67,6 +69,12 @@ interface EventData {
   expiredNotified: boolean;
   resumedBy: string | null;
   contributionsEnabled?: boolean;
+  // Design fields returned by GET /api/events/[eventId]. They let the journey
+  // read design progress from the same payload the page already fetches.
+  templateCardUrl?: string | null;
+  designLayers?: unknown;
+  customMessage?: string | null;
+  imageUrl?: string | null;
 }
 
 /** Who received the most recent reminder, and how many of them have since paid. */
@@ -113,6 +121,76 @@ const STEPS: { id: FlowStep; label: string; short: string; icon: React.ReactNode
   { id: 'generate', label: 'Cards', short: '3', icon: <CreditCard size={16} /> },
   { id: 'send', label: 'Send', short: '4', icon: <Send size={16} /> },
 ];
+
+type StepStatus = 'complete' | 'progress' | 'todo';
+
+/**
+ * Per-step visual identity for the journey carousel. Class strings are
+ * intentionally static so Tailwind can see and emit every variant.
+ */
+const JOURNEY_META: Record<
+  FlowStep,
+  {
+    number: string;
+    title: string;
+    description: string;
+    Icon: LucideIcon;
+    iconTile: string;
+    glow: string;
+    bar: string;
+  }
+> = {
+  guests: {
+    number: '01',
+    title: 'Guests',
+    description:
+      'Build your guest list and organize everyone attending your special day.',
+    Icon: Users,
+    iconTile: 'bg-gradient-to-br from-brand to-brand-deep',
+    glow: 'bg-brand/20',
+    bar: 'from-brand to-brand-500',
+  },
+  design: {
+    number: '02',
+    title: 'Design',
+    description:
+      'Create a beautiful invitation that reflects your wedding style.',
+    Icon: Palette,
+    iconTile: 'bg-gradient-to-br from-coral to-coralto',
+    glow: 'bg-coral/20',
+    bar: 'from-coral to-coralto',
+  },
+  generate: {
+    number: '03',
+    title: 'Cards',
+    description:
+      'Prepare your digital invitation cards and assign them to your guests.',
+    Icon: CreditCard,
+    iconTile: 'bg-gradient-to-br from-brand-500 to-brand-700',
+    glow: 'bg-brand-500/20',
+    bar: 'from-brand-500 to-brand-700',
+  },
+  send: {
+    number: '04',
+    title: 'Send',
+    description:
+      'Send your invitations and follow guest responses in real time.',
+    Icon: Send,
+    iconTile: 'bg-gradient-to-br from-brand-deep to-coralvia',
+    glow: 'bg-coral/20',
+    bar: 'from-brand to-coral',
+  },
+};
+
+const STEP_STATUS_LABEL: Record<StepStatus, string> = {
+  complete: 'Complete',
+  progress: 'In progress',
+  todo: 'Not started',
+};
+
+/** Shared pill styling for the contextual action inside each journey card. */
+const JOURNEY_ACTION_CLASS =
+  'relative z-20 inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-bold no-underline transition active:scale-[0.97]';
 
 // ─── Countdown Timer ──────────────────────────────────────────────────
 const EventCountdown = React.memo(({ targetDate }: { targetDate: string }) => {
@@ -181,6 +259,111 @@ const EventCountdown = React.memo(({ targetDate }: { targetDate: string }) => {
 
 EventCountdown.displayName = 'EventCountdown';
 
+/**
+ * One card in the invitation-journey carousel. The whole card is a single
+ * selectable surface (the transparent button overlay) while the contextual
+ * action sits above it so it can run without changing the current step.
+ */
+function JourneyStepCard({
+  meta,
+  active,
+  status,
+  stats,
+  action,
+  onSelect,
+}: {
+  meta: (typeof JOURNEY_META)[FlowStep];
+  active: boolean;
+  status: StepStatus;
+  stats: React.ReactNode;
+  action: React.ReactNode;
+  onSelect: () => void;
+}) {
+  const { Icon } = meta;
+  const StatusIcon =
+    status === 'complete' ? Check : status === 'progress' ? Clock : Circle;
+  const statusClass =
+    status === 'complete'
+      ? 'text-success'
+      : status === 'progress'
+        ? 'text-warn'
+        : 'text-gray-400';
+
+  return (
+    <div
+      className={`relative flex w-[83%] min-w-[260px] max-w-[460px] shrink-0 snap-start snap-always transition-[transform,opacity] duration-300 ease-soft sm:w-[70%] md:w-[59%] lg:w-[53%] ${
+        active ? 'scale-100 opacity-100' : 'scale-[0.95] opacity-75'
+      }`}
+    >
+      <div
+        className={`group relative flex w-full flex-col overflow-hidden rounded-[28px] border bg-white px-5 pb-4 pt-5 transition-shadow duration-300 focus-within:ring-2 focus-within:ring-brand/50 focus-within:ring-offset-2 focus-within:ring-offset-canvas ${
+          active
+            ? 'border-brand/15 shadow-[0_20px_50px_-24px_rgba(13,75,75,0.55)]'
+            : 'border-gray-200/80 shadow-[0_10px_28px_-20px_rgba(13,20,26,0.4)]'
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full ${meta.glow} blur-2xl`}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-16 -left-12 h-28 w-28 rounded-full bg-brand/[0.04] blur-2xl"
+        />
+
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-current={active ? 'step' : undefined}
+          aria-label={`Step ${meta.number}: ${meta.title}`}
+          className="absolute inset-0 z-10 rounded-[28px] outline-none"
+        />
+
+        <div className="relative flex h-full flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-100 bg-gray-50/90 px-2.5 py-1">
+              <span className="text-[9px] font-black tracking-[0.18em] text-gray-400">
+                STEP {meta.number}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 text-[10px] font-bold ${statusClass}`}
+              >
+                <StatusIcon size={10} strokeWidth={2.4} />
+                {STEP_STATUS_LABEL[status]}
+              </span>
+            </span>
+            <span
+              className={`grid size-12 shrink-0 place-items-center rounded-2xl text-white transition-transform duration-300 ease-soft ${meta.iconTile} ${
+                active ? 'scale-105 shadow-brand-sm' : 'scale-100 opacity-90'
+              }`}
+            >
+              <Icon size={23} strokeWidth={1.9} />
+            </span>
+          </div>
+
+          <h3 className="mt-4 font-display text-[24px] font-black leading-tight tracking-[-0.01em] text-gray-900">
+            {meta.title}
+          </h3>
+          <p className="mt-1.5 text-[13px] leading-5 text-gray-500">
+            {meta.description}
+          </p>
+
+          <div className="mt-4 rounded-2xl border border-gray-100 bg-gray-50/70 p-3.5">
+            {stats}
+          </div>
+
+          <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+            <span className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-gray-300">
+              {active ? 'Current step' : 'Tap to view'}
+            </span>
+            {action}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const { data: session, status: sessionStatus } = useSession();
@@ -201,6 +384,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const [countdownKey, setCountdownKey] = useState(0);
   const [activeStep, setActiveStep] = useState<FlowStep>('guests');
   const [showJourneyIntro, setShowJourneyIntro] = useState(true);
+  const [showGuestTypes, setShowGuestTypes] = useState(false);
   const [generatingCards, setGeneratingCards] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(20);
@@ -229,6 +413,11 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const [showGuestPageEditor, setShowGuestPageEditor] = useState(false);
   const manageMenuRef = useRef<HTMLDivElement | null>(null);
   const manageMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  // Journey carousel: scroll container plus a debounce timer so we only commit
+  // the active step once a swipe has settled, never mid-momentum.
+  const journeyTrackRef = useRef<HTMLDivElement | null>(null);
+  const journeyScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefersReducedMotion = useReducedMotion();
   const [generationProgress, setGenerationProgress] = useState<{
     total: number;
     completed: number;
@@ -425,6 +614,13 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
     });
     return () => { cancelled = true; };
   }, [params, fetchData, fetchEditRequests]);
+
+  useEffect(
+    () => () => {
+      if (journeyScrollTimer.current) clearTimeout(journeyScrollTimer.current);
+    },
+    []
+  );
 
   // ─── Guest Selection ──────────────────────────────────────────────────
   const toggleSelectAll = () => {
@@ -679,6 +875,18 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const checkedInAll = guests.filter(g => g.checkedIn).length;
   const sentCount = guests.filter(g => g.invitationSentAt).length;
 
+  // Guest totals by type, e.g. Single / Double / Familia / Wakwe / Group.
+  // parseGuestType treats a blank type as SINGLE and tolerates legacy values
+  // like "WAKWE 30", matching how the rest of the app classifies guests.
+  const guestTypeCounts = useMemo(() => {
+    const counts = Object.fromEntries(GUEST_TYPES.map((type) => [type, 0])) as Record<string, number>;
+    for (const guest of guests) {
+      const { type } = parseGuestType(guest.guestType);
+      counts[type] = (counts[type] ?? 0) + 1;
+    }
+    return counts;
+  }, [guests]);
+
   const isExpired = event?.status === 'EXPIRED';
   const isArchived = event?.status === 'ARCHIVED';
   const isLive = event?.status === 'LIVE';
@@ -714,19 +922,112 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const guestsWithoutCards = guests.filter(g => !g.invitationCard);
 
   // ─── Step completion ──────────────────────────────────────────────────
+  const designLayersCount = Array.isArray(event?.designLayers)
+    ? event.designLayers.length
+    : 0;
+  // A design counts as complete when a template has been saved or cards have
+  // already been generated from it. Drafted layers / a custom message mean the
+  // user has started but not finished.
+  const designComplete =
+    Boolean(event?.templateCardUrl) || guestsWithCards.length > 0;
+  const designStarted =
+    designComplete ||
+    designLayersCount > 0 ||
+    Boolean(event?.customMessage);
+
   const stepComplete: Record<FlowStep, boolean> = {
     guests: guests.length > 0,
-    design: true, // Always accessible
+    design: designComplete,
     generate: guests.length > 0 && guestsWithoutCards.length === 0,
     send: guests.length > 0 && sentCount === guests.length,
   };
 
+  // Status is derived from real event/guest records only — opening a step
+  // never marks it complete.
+  const journeyStatus: Record<FlowStep, StepStatus> = {
+    guests: guests.length > 0 ? 'complete' : 'todo',
+    design: designComplete ? 'complete' : designStarted ? 'progress' : 'todo',
+    generate: stepComplete.generate
+      ? 'complete'
+      : guestsWithCards.length > 0
+        ? 'progress'
+        : 'todo',
+    send: stepComplete.send ? 'complete' : sentCount > 0 ? 'progress' : 'todo',
+  };
+
+  const journeyProgress: Record<FlowStep, number> = {
+    guests: guests.length > 0 ? 100 : 0,
+    design: designComplete ? 100 : designStarted ? 55 : 0,
+    generate:
+      guests.length > 0
+        ? Math.round((guestsWithCards.length / guests.length) * 100)
+        : 0,
+    send:
+      guests.length > 0
+        ? Math.round((sentCount / guests.length) * 100)
+        : 0,
+  };
+
+  const whatsappShare =
+    guests.length > 0
+      ? Math.round((whatsappCount / guests.length) * 100)
+      : 0;
+
   const stepIndex = STEPS.findIndex(s => s.id === activeStep);
+
+  const scrollJourneyTo = useCallback(
+    (index: number, behavior: ScrollBehavior = 'smooth') => {
+      const track = journeyTrackRef.current;
+      if (!track) return;
+      const card = track.children[index] as HTMLElement | undefined;
+      if (!card) return;
+      const trackRect = track.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const padding = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      const left = track.scrollLeft + (cardRect.left - trackRect.left) - padding;
+      track.scrollTo({
+        left,
+        behavior: prefersReducedMotion ? 'auto' : behavior,
+      });
+    },
+    [prefersReducedMotion]
+  );
+
   const goToStep = (step: FlowStep) => {
+    const index = STEPS.findIndex(s => s.id === step);
     setActiveStep(step);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollJourneyTo(index);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    }
   };
   const goNextStep = () => { if (stepIndex < STEPS.length - 1) goToStep(STEPS[stepIndex + 1].id); };
+
+  // Commit the nearest card as the active step only after the swipe settles,
+  // so step content does not flip while the user is mid-gesture.
+  const handleJourneyScroll = () => {
+    if (journeyScrollTimer.current) clearTimeout(journeyScrollTimer.current);
+    journeyScrollTimer.current = setTimeout(() => {
+      const track = journeyTrackRef.current;
+      if (!track) return;
+      const trackRect = track.getBoundingClientRect();
+      const viewportCenter = trackRect.left + trackRect.width / 2;
+      let closest = 0;
+      let min = Number.POSITIVE_INFINITY;
+      Array.from(track.children).forEach((child, index) => {
+        const rect = (child as HTMLElement).getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - viewportCenter);
+        if (distance < min) {
+          min = distance;
+          closest = index;
+        }
+      });
+      setActiveStep(STEPS[closest].id);
+    }, 90);
+  };
 
   // Friendly guidance shown under each step describing what comes next
   const nextUp = (() => {
@@ -1227,6 +1528,276 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
     );
   }
 
+  // ─── Journey carousel card content ───────────────────────────────────
+  const renderJourneyStats = (step: FlowStep) => {
+    const meta = JOURNEY_META[step];
+    const progress = journeyProgress[step];
+
+    if (step === 'guests') {
+      return (
+        <>
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[32px] font-black leading-none tracking-tight text-gray-900 tabular-nums">
+                {guests.length}
+              </p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-400">
+                guests on the list
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-end gap-1.5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-1 text-[10px] font-bold text-brand">
+                {whatsappCount} WA
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-[10px] font-bold text-gray-500">
+                {smsCount} SMS
+              </span>
+            </div>
+          </div>
+          <div className="mt-3 flex h-1.5 w-full overflow-hidden rounded-full bg-gray-200/80">
+            <div
+              className="h-full bg-brand transition-[width] duration-500 ease-soft"
+              style={{ width: `${whatsappShare}%` }}
+            />
+            <div
+              className="h-full bg-coral/80 transition-[width] duration-500 ease-soft"
+              style={{ width: `${guests.length > 0 ? 100 - whatsappShare : 0}%` }}
+            />
+          </div>
+          <p className="mt-2 text-[11px] font-medium text-gray-400">
+            {guests.length > 0
+              ? 'Guest list ready for the next step'
+              : 'Start by adding your first guest'}
+          </p>
+        </>
+      );
+    }
+
+    if (step === 'design') {
+      const value = designComplete ? 'Ready' : designStarted ? 'Draft' : 'Not set';
+      const chip = designComplete
+        ? 'bg-success-soft text-success'
+        : designStarted
+          ? 'bg-warn-soft text-warn'
+          : 'bg-gray-100 text-gray-400';
+      const hint = designComplete
+        ? 'Your template is ready for card generation'
+        : designStarted
+          ? 'Finish the design to unlock card generation'
+          : 'Choose a template or customise your own';
+      return (
+        <>
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[24px] font-black leading-none tracking-tight text-gray-900">
+                {value}
+              </p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-400">
+                invitation design
+              </p>
+            </div>
+            <span
+              className={`inline-flex shrink-0 items-center rounded-full px-2 py-1 text-[10px] font-bold ${chip}`}
+            >
+              {designComplete
+                ? 'Template saved'
+                : designStarted
+                  ? 'In progress'
+                  : 'Not started'}
+            </span>
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-200/80">
+            <div
+              className={`h-full rounded-full bg-gradient-to-r ${meta.bar} transition-[width] duration-500 ease-soft`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <p className="mt-2 text-[11px] font-medium text-gray-400">{hint}</p>
+        </>
+      );
+    }
+
+    if (step === 'generate') {
+      const remaining = guestsWithoutCards.length;
+      return (
+        <>
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[32px] font-black leading-none tracking-tight text-gray-900 tabular-nums">
+                {guestsWithCards.length}
+                <span className="text-[16px] font-bold text-gray-300">
+                  {' '}/ {guests.length}
+                </span>
+              </p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-400">
+                cards generated
+              </p>
+            </div>
+            <span
+              className={`inline-flex shrink-0 items-center rounded-full px-2 py-1 text-[10px] font-bold ${
+                remaining === 0 && guests.length > 0
+                  ? 'bg-success-soft text-success'
+                  : remaining > 0
+                    ? 'bg-warn-soft text-warn'
+                    : 'bg-gray-100 text-gray-400'
+              }`}
+            >
+              {remaining === 0 && guests.length > 0 ? 'All set' : `${remaining} left`}
+            </span>
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-200/80">
+            <div
+              className={`h-full rounded-full bg-gradient-to-r ${meta.bar} transition-[width] duration-500 ease-soft`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <p className="mt-2 text-[11px] font-medium text-gray-400">
+            {guestsWithCards.length > 0
+              ? `${guestsWithCards.length} card${guestsWithCards.length !== 1 ? 's' : ''} ready to send`
+              : guests.length > 0
+                ? 'Generate a personalised card per guest'
+                : 'Add guests to prepare cards'}
+          </p>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[32px] font-black leading-none tracking-tight text-gray-900 tabular-nums">
+              {sentCount}
+              <span className="text-[16px] font-bold text-gray-300">
+                {' '}/ {guests.length}
+              </span>
+            </p>
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-400">
+              invitations sent
+            </p>
+          </div>
+          <span
+            className={`inline-flex shrink-0 items-center rounded-full px-2 py-1 text-[10px] font-bold ${
+              stepComplete.send
+                ? 'bg-success-soft text-success'
+                : sentCount > 0
+                  ? 'bg-warn-soft text-warn'
+                  : 'bg-gray-100 text-gray-400'
+            }`}
+          >
+            {stepComplete.send ? 'All sent' : `${progress}%`}
+          </span>
+        </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-200/80">
+          <div
+            className={`h-full rounded-full bg-gradient-to-r ${meta.bar} transition-[width] duration-500 ease-soft`}
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-1 text-[10px] font-bold text-brand">
+            {whatsappCount} WhatsApp
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-[10px] font-bold text-gray-500">
+            {smsCount} SMS
+          </span>
+        </div>
+      </>
+    );
+  };
+
+  const renderJourneyAction = (step: FlowStep) => {
+    const primary = `${JOURNEY_ACTION_CLASS} bg-brand text-white shadow-brand-sm hover:bg-brand-800 disabled:opacity-50`;
+    const secondary = `${JOURNEY_ACTION_CLASS} border border-gray-200 bg-white text-gray-700 hover:border-brand/40 hover:text-brand`;
+
+    if (step === 'guests') {
+      return (
+        <Link
+          href={`/client/guests/add/${event.id}`}
+          className={primary}
+        >
+          {guests.length > 0 ? 'Add guests' : 'Add first guest'}
+          <ArrowRight size={14} />
+        </Link>
+      );
+    }
+
+    if (step === 'design') {
+      return (
+        <Link
+          href={`/client/invitations/design/${event.id}`}
+          className={primary}
+        >
+          {designStarted ? 'Continue design' : 'Open designer'}
+          <ArrowRight size={14} />
+        </Link>
+      );
+    }
+
+    if (step === 'generate') {
+      if (guests.length === 0) {
+        return (
+          <button
+            type="button"
+            onClick={() => goToStep('guests')}
+            className={secondary}
+          >
+            Add guests first
+          </button>
+        );
+      }
+      if (guestsWithoutCards.length > 0) {
+        return (
+          <button
+            type="button"
+            onClick={handleGenerateCards}
+            disabled={generatingCards}
+            className={primary}
+          >
+            {generatingCards ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              <Wand size={14} />
+            )}
+            {generatingCards ? 'Generating...' : 'Generate cards'}
+          </button>
+        );
+      }
+      return (
+        <button
+          type="button"
+          onClick={() => goToStep('generate')}
+          className={primary}
+        >
+          View cards
+          <ArrowRight size={14} />
+        </button>
+      );
+    }
+
+    if (guests.length === 0) {
+      return (
+        <button
+          type="button"
+          onClick={() => goToStep('guests')}
+          className={secondary}
+        >
+          Add guests first
+        </button>
+      );
+    }
+
+    return (
+      <Link
+        href={`/client/invitations/send/${event.id}`}
+        className={primary}
+      >
+        {sentCount > 0 ? 'Continue sending' : 'Send invitations'}
+        <Send size={14} />
+      </Link>
+    );
+  };
+
   // ─── Main JSX ──────────────────────────────────────────────────────────
   return (
     <>
@@ -1339,6 +1910,15 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
           width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
           flex-shrink: 0;
         }
+        /* Horizontal journey carousel: hide the scrollbar but keep native
+           momentum + snap on iOS and Android. */
+        .journey-scroll {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior-x: contain;
+        }
+        .journey-scroll::-webkit-scrollbar { display: none; }
       `}</style>
 
       <div>
@@ -1603,6 +2183,41 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                 <dd className="font-display text-lg font-black text-success">{checkedInAll}</dd>
               </div>
             </dl>
+
+            {/* Guest type totals - a compact, collapsible breakdown of SINGLE,
+                DOUBLE and the other guest types on this event. */}
+            <button
+              type="button"
+              onClick={() => setShowGuestTypes((v) => !v)}
+              aria-expanded={showGuestTypes}
+              className="mt-3 flex w-full items-center justify-between gap-2 rounded-tap border border-gray-100 bg-gray-50/70 px-3 py-2 text-left transition hover:bg-gray-50"
+            >
+              <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-gray-500">
+                <Users size={13} className="text-brand" />
+                Guest types
+              </span>
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-gray-400">
+                {guests.length} total
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform ${showGuestTypes ? 'rotate-180' : ''}`}
+                />
+              </span>
+            </button>
+            {showGuestTypes && (
+              <dl className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+                {GUEST_TYPES.map((type) => (
+                  <div key={type} className="flex flex-col-reverse items-center rounded-tap bg-gray-50 px-2 py-1.5">
+                    <dt className="text-[9px] font-semibold text-gray-400 uppercase tracking-wide">
+                      {guestTypeLabel(type)}
+                    </dt>
+                    <dd className="font-display text-base font-black text-gray-900">
+                      {guestTypeCounts[type] ?? 0}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
 
           {isEventDisabled ? (
@@ -1615,58 +2230,160 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
             </div>
           ) : (
             <>
-                  {/* ─── Journey Intro (appears on page entry, animated one-by-one) ─── */}
-                  <AnimatePresence>
-                    {showJourneyIntro && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -12 }}
+                  {/* ─── Your invitation journey · horizontal card carousel ─── */}
+                  <AnimatePresence initial={false}>
+                    {showJourneyIntro ? (
+                      <motion.section
+                        key="journey-carousel"
+                        aria-label="Your invitation journey"
+                        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.98 }}
-                        transition={{ duration: 0.35, ease: 'easeOut' }}
-                        className="bg-gradient-to-br from-brand to-brand-deep rounded-card shadow-sm border border-brand/15 overflow-hidden mb-4"
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { duration: 0.3, ease: 'easeOut' }
+                        }
+                        className="mb-4"
                       >
-                        <div className="px-5 py-4 text-white">
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <Compass size={16} className="text-coral" />
-                            <p className="text-[11px] font-bold tracking-[1.5px] uppercase text-coral/70">Your invitation journey</p>
-                            <button
-                              onClick={() => setShowJourneyIntro(false)}
-                              className="ml-auto p-1 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition"
-                              title="Dismiss"
-                            >
-                              <X size={14} />
-                            </button>
+                        <div className="mb-2.5 flex items-end justify-between gap-3 px-1">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <Compass size={14} className="text-coral" />
+                              <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-coral">
+                                Your invitation journey
+                              </p>
+                            </div>
+                            <p className="mt-0.5 text-[12.5px] text-gray-500">
+                              Swipe through the four steps to set up your invitations.
+                            </p>
                           </div>
-                          <p className="text-sm text-white/85 leading-relaxed mb-3">
-                            Set up your wedding invitations in <strong>{STEPS.length} simple steps</strong>.
-                            You&apos;re on step {stepIndex + 1} of {STEPS.length} right now:
-                          </p>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setShowJourneyIntro(false)}
+                            aria-label="Collapse invitation journey"
+                            className="grid size-8 shrink-0 place-items-center rounded-full border border-gray-200 bg-white text-gray-400 transition hover:border-brand/30 hover:text-brand active:scale-95"
+                          >
+                            <ChevronDown size={15} className="rotate-180" />
+                          </button>
+                        </div>
+
+                        <div
+                          ref={journeyTrackRef}
+                          onScroll={handleJourneyScroll}
+                          className="journey-scroll relative -mx-3 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto scroll-px-3 px-3 pb-2 sm:-mx-6 sm:gap-4 sm:scroll-px-6 sm:px-6"
+                        >
+                          {STEPS.map((s) => (
+                            <JourneyStepCard
+                              key={s.id}
+                              meta={JOURNEY_META[s.id]}
+                              active={s.id === activeStep}
+                              status={journeyStatus[s.id]}
+                              stats={renderJourneyStats(s.id)}
+                              action={renderJourneyAction(s.id)}
+                              onSelect={() => goToStep(s.id)}
+                            />
+                          ))}
+                        </div>
+
+                        <div className="mt-1 flex items-center justify-between gap-3 px-1">
+                          <div
+                            role="group"
+                            aria-label="Invitation journey steps"
+                            className="flex items-center gap-0.5"
+                          >
                             {STEPS.map((s, i) => (
-                              <motion.div
+                              <button
                                 key={s.id}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.15 + i * 0.12, duration: 0.35, ease: 'easeOut' }}
-                                className={`rounded-tap px-3 py-2.5 flex items-center gap-2 min-w-0 ${
-                                  activeStep === s.id ? 'bg-white/15 ring-1 ring-white/25' : 'bg-white/5'
-                                }`}
+                                type="button"
+                                aria-label={`Step ${i + 1}: ${s.label}`}
+                                aria-current={i === stepIndex ? 'step' : undefined}
+                                onClick={() => goToStep(s.id)}
+                                className="grid h-8 place-items-center px-0.5"
                               >
-                                <span className={`shrink-0 ${activeStep === s.id ? 'text-coral' : 'text-white/50'}`}>
-                                  {s.icon}
-                                </span>
-                                <span className={`min-w-0 ${activeStep === s.id ? 'text-white' : 'text-white/55'}`}>
-                                  <span className="block text-[9px] font-bold uppercase tracking-wide opacity-70">Step {s.short}</span>
-                                  <span className="block text-xs font-semibold truncate">{s.label}</span>
-                                </span>
-                              </motion.div>
+                                <span
+                                  className={`block h-1.5 rounded-full transition-all duration-300 ease-soft ${
+                                    i === stepIndex
+                                      ? 'w-7 bg-brand'
+                                      : 'w-1.5 bg-brand/20 hover:bg-brand/40'
+                                  }`}
+                                />
+                              </button>
                             ))}
                           </div>
+
+                          <div className="flex items-center gap-2">
+                            <span className="flex items-baseline gap-1 tabular-nums">
+                              <span className="text-[15px] font-black leading-none text-gray-900">
+                                {String(stepIndex + 1).padStart(2, '0')}
+                              </span>
+                              <span className="text-[11px] font-bold leading-none text-gray-300">/</span>
+                              <span className="text-[11px] font-bold leading-none text-gray-400">04</span>
+                            </span>
+                            <div className="hidden items-center gap-1 sm:flex">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  stepIndex > 0 && goToStep(STEPS[stepIndex - 1].id)
+                                }
+                                disabled={stepIndex === 0}
+                                aria-label="Previous step"
+                                className="grid size-8 place-items-center rounded-full border border-gray-200 bg-white text-gray-500 transition hover:border-brand/40 hover:text-brand active:scale-95 disabled:opacity-30"
+                              >
+                                <ChevronLeft size={15} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  stepIndex < STEPS.length - 1 &&
+                                  goToStep(STEPS[stepIndex + 1].id)
+                                }
+                                disabled={stepIndex === STEPS.length - 1}
+                                aria-label="Next step"
+                                className="grid size-8 place-items-center rounded-full border border-gray-200 bg-white text-gray-500 transition hover:border-brand/40 hover:text-brand active:scale-95 disabled:opacity-30"
+                              >
+                                <ChevronRight size={15} />
+                              </button>
+                            </div>
+                          </div>
                         </div>
-                      </motion.div>
+                      </motion.section>
+                    ) : (
+                      <motion.button
+                        key="journey-collapsed"
+                        type="button"
+                        onClick={() => setShowJourneyIntro(true)}
+                        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { duration: 0.22, ease: 'easeOut' }
+                        }
+                        aria-label="Open invitation journey"
+                        className="mb-4 flex w-full items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-brand/30 active:scale-[0.995]"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                            <Compass size={16} />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-[10px] font-bold uppercase tracking-[1.4px] text-coral">
+                              Your invitation journey
+                            </span>
+                            <span className="block truncate text-[13px] font-semibold text-gray-800">
+                              Step {String(stepIndex + 1).padStart(2, '0')} of 04 ·{' '}
+                              {STEPS[stepIndex].label}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-brand">
+                          Open <ChevronDown size={14} />
+                        </span>
+                      </motion.button>
                     )}
                   </AnimatePresence>
-
 
               {/* ─── Generation Progress ─── */}
               {generationProgress && (
@@ -1696,6 +2413,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                 </div>
               )}
 
+              <div key={activeStep} className="animate-fade-rise pb-6">
               {/* ─── Step 1: Guests ─── */}
               {activeStep === 'guests' && (
                 <div className="space-y-4">
@@ -2147,10 +2865,27 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                   )}
                 </div>
               )}
+              </div>
 
               {/* ─── Bottom Sticky Step Navigation (animated) ─── */}
-              {/* Sits above the mobile tab bar via --app-nav-h. */}
-              <div className="fixed bottom-[var(--app-nav-h)] left-0 right-0 bg-white/95 backdrop-blur border-t border-gray-200 px-3 sm:px-6 py-3 z-30">
+              {/* Sits above the mobile tab bar via --app-nav-h. The top line
+                  mirrors the active journey card's position. */}
+              <div className="fixed bottom-[var(--app-nav-h)] left-0 right-0 z-30 overflow-hidden border-t border-gray-200 bg-white/95 px-3 py-3 backdrop-blur sm:px-6">
+                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-gray-100">
+                  <motion.div
+                    key={activeStep}
+                    initial={prefersReducedMotion ? false : { width: 0 }}
+                    animate={{
+                      width: `${((stepIndex + 1) / STEPS.length) * 100}%`,
+                    }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { duration: 0.35, ease: 'easeOut' }
+                    }
+                    className="h-full bg-gradient-to-r from-brand to-coral"
+                  />
+                </div>
                 <div className="max-w-3xl mx-auto flex items-center gap-3">
                   <button
                     onClick={() => stepIndex > 0 && goToStep(STEPS[stepIndex - 1].id)}
@@ -2193,13 +2928,23 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                       </span>
                       <ArrowRight size={16} className="shrink-0" />
                     </button>
-                  ) : (
+                  ) : stepComplete.send ? (
                     <button
                       onClick={() => router.push('/client/dashboard')}
                       className="btn-primary flex-shrink-0"
                     >
                       Done <Check size={16} />
                     </button>
+                  ) : (
+                    <Link
+                      href={`/client/invitations/send/${event.id}`}
+                      className="btn-primary flex-shrink-0 max-w-[52%]"
+                    >
+                      <span className="truncate">
+                        {sentCount > 0 ? 'Continue sending' : 'Send invitations'}
+                      </span>
+                      <Send size={16} className="shrink-0" />
+                    </Link>
                   )}
                 </div>
               </div>
