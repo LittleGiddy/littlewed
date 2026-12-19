@@ -113,18 +113,18 @@ export default function ImportGuestsPage() {
   // ─── Title Extraction Helper ──────────────────────────────────────────
   const extractTitle = (name: string): { cleanName: string; title?: string } => {
     const titlePatterns = [
-      { pattern: /^(MR\.?\s+)/i, title: 'Mr' },
+      { pattern: /^(MR\.?\s*&\s*MRS\.?\s+)/i, title: 'Mr & Mrs' },
+      { pattern: /^(MR\.?\s+AND\s+MRS\.?\s+)/i, title: 'Mr & Mrs' },
+      { pattern: /^(MR\s*&\s*MRS\.?\s+)/i, title: 'Mr & Mrs' },
+      { pattern: /^(MR\/MRS\.?\s+)/i, title: 'Mr/Mrs' },
+      { pattern: /^(R\/MRS\.?\s+)/i, title: 'Mr/Mrs' },
       { pattern: /^(MRS\.?\s+)/i, title: 'Mrs' },
+      { pattern: /^(MR\.?\s+)/i, title: 'Mr' },
       { pattern: /^(MS\.?\s+)/i, title: 'Ms' },
       { pattern: /^(MISS\.?\s+)/i, title: 'Miss' },
       { pattern: /^(DR\.?\s+)/i, title: 'Dr' },
       { pattern: /^(PROF\.?\s+)/i, title: 'Prof' },
       { pattern: /^(SIR\.?\s+)/i, title: 'Sir' },
-      { pattern: /^(MR\/MRS\.?\s+)/i, title: 'Mr/Mrs' },
-      { pattern: /^(MR\s+&\s+MRS\.?\s+)/i, title: 'Mr & Mrs' },
-      { pattern: /^(MR\.?\s+&\s+MRS\.?\s+)/i, title: 'Mr & Mrs' },
-      { pattern: /^(MR\.?\s+AND\s+MRS\.?\s+)/i, title: 'Mr & Mrs' },
-      { pattern: /^(R\/MRS\.?\s+)/i, title: 'Mr/Mrs' },
       { pattern: /^([A-Z]+\/[A-Z]+\.?\s+)/i, title: 'Mr/Mrs' },
       { pattern: /^([A-Z]+\s+&\s+[A-Z]+\.?\s+)/i, title: 'Mr & Mrs' },
     ];
@@ -651,7 +651,7 @@ export default function ImportGuestsPage() {
       const title = titleCol ? row[titleCol]?.toString().trim() : undefined;
       const cardGroupId = cardGroupIdCol ? String(row[cardGroupIdCol] ?? '').trim() : undefined;
       const norm = normalizePhone(phone);
-      const { cleanName } = extractTitle(name);
+      const { cleanName, title: extractedTitle } = extractTitle(name);
       return {
         name: cleanName,
         phone,
@@ -660,7 +660,7 @@ export default function ImportGuestsPage() {
         statusMessage: norm.message,
         email,
         guestType,
-        title: title || '', // ✅ Empty string if no title
+        title: title || extractedTitle || '',
         cardGroupId: cardGroupId || undefined,
       };
     }).filter(g => g.name && g.phone);
