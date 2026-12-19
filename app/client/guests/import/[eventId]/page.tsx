@@ -801,7 +801,7 @@ export default function ImportGuestsPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
       <Link
         href={`/client/events/${eventId}`}
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-brandtext bg-brand/10 border border-brand/20 rounded-tap px-3.5 py-1.5 transition hover:bg-[rgba(13,75,75,0.14)] mb-6"
+        className="inline-flex items-center gap-1.5 text-sm font-bold text-brand bg-brand/10 border border-brand/20 rounded-tap px-3.5 py-1.5 transition hover:bg-[rgba(13,75,75,0.14)] mb-6"
       >
         <ArrowLeft size={14} /> Back to Event
       </Link>
@@ -811,13 +811,13 @@ export default function ImportGuestsPage() {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={downloadSampleCSV}
-            className="inline-flex items-center justify-center gap-1 text-sm text-brandtext bg-brand/10 border border-brand/20 px-4 py-2 rounded-lg hover:bg-[rgba(13,75,75,0.14)] transition"
+            className="inline-flex items-center justify-center gap-1 text-sm text-brand bg-brand/10 border border-brand/20 px-4 py-2 rounded-lg hover:bg-[rgba(13,75,75,0.14)] transition"
           >
             <Download size={14} /> Sample CSV
           </button>
           <button
             onClick={downloadSamplePDF}
-            className="inline-flex items-center justify-center gap-1 text-sm text-brandtext bg-brand/10 border border-brand/20 px-4 py-2 rounded-lg hover:bg-[rgba(13,75,75,0.14)] transition"
+            className="inline-flex items-center justify-center gap-1 text-sm text-brand bg-brand/10 border border-brand/20 px-4 py-2 rounded-lg hover:bg-[rgba(13,75,75,0.14)] transition"
           >
             <FileText size={14} /> PDF Format
           </button>
@@ -839,14 +839,14 @@ export default function ImportGuestsPage() {
             <button
               onClick={importFromPhone}
               disabled={uploading}
-              className="w-full mb-4 py-3 bg-brand/10 text-brandtext border border-[rgba(13,75,75,0.2)] rounded-tap font-semibold flex items-center justify-center gap-2 hover:bg-[rgba(13,75,75,0.14)] transition disabled:opacity-50"
+              className="w-full mb-4 py-3 bg-brand/10 text-brand border border-[rgba(13,75,75,0.2)] rounded-tap font-semibold flex items-center justify-center gap-2 hover:bg-[rgba(13,75,75,0.14)] transition disabled:opacity-50"
             >
               <Phone size={18} /> Import from Phone Contacts
             </button>
           )}
 
           <div
-            className={`border-2 border-dashed rounded-card p-8 text-center cursor-pointer transition ${dragActive ? 'border-brandborder bg-[rgba(13,75,75,0.04)]' : 'border-gray-300 bg-white hover:bg-gray-50'
+            className={`border-2 border-dashed rounded-card p-8 text-center cursor-pointer transition ${dragActive ? 'border-brand/15 bg-[rgba(13,75,75,0.04)]' : 'border-gray-300 bg-white hover:bg-gray-50'
               }`}
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
@@ -868,7 +868,7 @@ export default function ImportGuestsPage() {
                 type="checkbox"
                 checked={detectWhatsApp}
                 onChange={(e) => setDetectWhatsApp(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-brandtext focus:ring-brandring"
+                className="w-4 h-4 rounded border-gray-300 text-brand focus:ring-brand/20"
               />
               <span className="text-sm font-medium text-gray-700">
                 Auto-detect WhatsApp numbers
@@ -883,7 +883,7 @@ export default function ImportGuestsPage() {
           {/* PDF Format Guide */}
           <div className="mt-6 bg-gray-50 rounded-tap p-4 border border-gray-200">
             <h3 className="font-semibold text-sm flex items-center gap-2 mb-2">
-              <FileText size={16} className="text-brandtext" />
+              <FileText size={16} className="text-brand" />
               PDF Format Guide
             </h3>
             <p className="text-xs text-gray-600 mb-2">
@@ -948,7 +948,7 @@ export default function ImportGuestsPage() {
               {error && <p className="text-danger text-sm mt-3">{error}</p>}
               <button
                 onClick={applyMapping}
-                className="mt-4 w-full sm:w-auto bg-brandbg text-white px-6 py-2 rounded-lg font-semibold hover:bg-brand-deepbg transition"
+                className="mt-4 w-full sm:w-auto bg-brand-soft text-white px-6 py-2 rounded-lg font-semibold hover:bg-brand-800 transition"
               >
                 Apply Mapping & Preview
               </button>
@@ -985,7 +985,7 @@ export default function ImportGuestsPage() {
                 <span className="text-sm font-medium text-[#C07A20]">{invalidCount} invalid</span>
                 <button
                   onClick={downloadInvalid}
-                  className="text-xs text-brandtext underline hover:no-underline"
+                  className="text-xs text-brand underline hover:no-underline"
                 >
                   Export invalid
                 </button>
@@ -1021,13 +1021,13 @@ export default function ImportGuestsPage() {
               <div className="mt-3 flex gap-2">
                 <button
                   onClick={() => setShowCreditRequest(true)}
-                  className="inline-flex items-center gap-1.5 bg-brandbg text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-brand-deepbg transition"
+                  className="inline-flex items-center gap-1.5 bg-brand-soft text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-brand-800 transition"
                 >
                   <Plus size={15} /> Request {creditDeficit > 0 ? `${creditDeficit} ` : ''}Credits
                 </button>
                 <a
                   href="/client/billing"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-brandtext bg-white border border-brandborder hover:bg-brand/10 transition"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-brand bg-white border border-brand/15 hover:bg-brand/10 transition"
                 >
                   Billing
                 </a>
@@ -1068,7 +1068,7 @@ export default function ImportGuestsPage() {
                                   type="text"
                                   value={editValue}
                                   onChange={(e) => setEditValue(e.target.value)}
-                                  className="border rounded px-2 py-0.5 w-20 text-xs focus:outline-none focus:ring-2 focus:ring-brandring"
+                                  className="border rounded px-2 py-0.5 w-20 text-xs focus:outline-none focus:ring-2 focus:ring-brand/20"
                                   placeholder="Title"
                                   autoFocus
                                   onKeyDown={(e) => {
@@ -1078,7 +1078,7 @@ export default function ImportGuestsPage() {
                                 />
                                 <button
                                   onClick={() => saveEdit(originalIndex)}
-                                  className="text-[#1A7A4A] hover:text-brandtext transition"
+                                  className="text-[#1A7A4A] hover:text-brand transition"
                                   title="Save"
                                 >
                                   <Save size={14} />
@@ -1098,7 +1098,7 @@ export default function ImportGuestsPage() {
                                 </span>
                                 <button
                                   onClick={() => startEditing(originalIndex, 'title', guest.title || '')}
-                                  className="text-gray-400 hover:text-brandtext transition"
+                                  className="text-gray-400 hover:text-brand transition"
                                   title="Edit title"
                                 >
                                   <Pencil size={12} />
@@ -1114,7 +1114,7 @@ export default function ImportGuestsPage() {
                                   type="text"
                                   value={editValue}
                                   onChange={(e) => setEditValue(e.target.value)}
-                                  className="border rounded px-2 py-1 w-full text-sm focus:outline-none focus:ring-2 focus:ring-brandring"
+                                  className="border rounded px-2 py-1 w-full text-sm focus:outline-none focus:ring-2 focus:ring-brand/20"
                                   placeholder="Name"
                                   autoFocus
                                   onKeyDown={(e) => {
@@ -1124,7 +1124,7 @@ export default function ImportGuestsPage() {
                                 />
                                 <button
                                   onClick={() => saveEdit(originalIndex)}
-                                  className="text-[#1A7A4A] hover:text-brandtext transition"
+                                  className="text-[#1A7A4A] hover:text-brand transition"
                                   title="Save"
                                 >
                                   <Save size={14} />
@@ -1142,7 +1142,7 @@ export default function ImportGuestsPage() {
                                 <p className="font-medium text-gray-800 break-words">{guest.name}</p>
                                 <button
                                   onClick={() => startEditing(originalIndex, 'name', guest.name)}
-                                  className="text-gray-400 hover:text-brandtext transition flex-shrink-0"
+                                  className="text-gray-400 hover:text-brand transition flex-shrink-0"
                                   title="Edit name"
                                 >
                                   <Pencil size={14} />
@@ -1165,7 +1165,7 @@ export default function ImportGuestsPage() {
                                   type="text"
                                   value={editValue}
                                   onChange={(e) => setEditValue(e.target.value)}
-                                  className="border rounded px-2 py-0.5 w-28 text-xs focus:outline-none focus:ring-2 focus:ring-brandring"
+                                  className="border rounded px-2 py-0.5 w-28 text-xs focus:outline-none focus:ring-2 focus:ring-brand/20"
                                   placeholder="Group id"
                                   autoFocus
                                   onKeyDown={(e) => {
@@ -1175,7 +1175,7 @@ export default function ImportGuestsPage() {
                                 />
                                 <button
                                   onClick={() => saveEdit(originalIndex)}
-                                  className="text-[#1A7A4A] hover:text-brandtext transition"
+                                  className="text-[#1A7A4A] hover:text-brand transition"
                                   title="Save"
                                 >
                                   <Save size={14} />
@@ -1195,7 +1195,7 @@ export default function ImportGuestsPage() {
                                 </p>
                                 <button
                                   onClick={() => startEditing(originalIndex, 'cardGroupId', guest.cardGroupId || '')}
-                                  className="text-gray-400 hover:text-brandtext transition"
+                                  className="text-gray-400 hover:text-brand transition"
                                   title="Set shared card group"
                                 >
                                   <Pencil size={12} />
@@ -1251,7 +1251,7 @@ export default function ImportGuestsPage() {
                                   type="text"
                                   value={editValue}
                                   onChange={(e) => setEditValue(e.target.value)}
-                                  className="border rounded px-2 py-0.5 w-20 text-xs focus:outline-none focus:ring-2 focus:ring-brandring"
+                                  className="border rounded px-2 py-0.5 w-20 text-xs focus:outline-none focus:ring-2 focus:ring-brand/20"
                                   placeholder="Title"
                                   autoFocus
                                   onKeyDown={(e) => {
@@ -1261,7 +1261,7 @@ export default function ImportGuestsPage() {
                                 />
                                 <button
                                   onClick={() => saveEdit(originalIndex)}
-                                  className="text-[#1A7A4A] hover:text-brandtext transition"
+                                  className="text-[#1A7A4A] hover:text-brand transition"
                                   title="Save"
                                 >
                                   <Save size={14} />
@@ -1281,7 +1281,7 @@ export default function ImportGuestsPage() {
                                 </span>
                                 <button
                                   onClick={() => startEditing(originalIndex, 'title', guest.title || '')}
-                                  className="text-gray-400 hover:text-brandtext transition"
+                                  className="text-gray-400 hover:text-brand transition"
                                   title="Edit title"
                                 >
                                   <Pencil size={12} />
@@ -1296,7 +1296,7 @@ export default function ImportGuestsPage() {
                                   type="text"
                                   value={editValue}
                                   onChange={(e) => setEditValue(e.target.value)}
-                                  className="border rounded px-2 py-1 w-full text-sm focus:outline-none focus:ring-2 focus:ring-brandring"
+                                  className="border rounded px-2 py-1 w-full text-sm focus:outline-none focus:ring-2 focus:ring-brand/20"
                                   placeholder="Name"
                                   autoFocus
                                   onKeyDown={(e) => {
@@ -1306,7 +1306,7 @@ export default function ImportGuestsPage() {
                                 />
                                 <button
                                   onClick={() => saveEdit(originalIndex)}
-                                  className="text-[#1A7A4A] hover:text-brandtext transition"
+                                  className="text-[#1A7A4A] hover:text-brand transition"
                                   title="Save"
                                 >
                                   <Save size={14} />
@@ -1324,7 +1324,7 @@ export default function ImportGuestsPage() {
                                 <span className="break-words">{guest.name}</span>
                                 <button
                                   onClick={() => startEditing(originalIndex, 'name', guest.name)}
-                                  className="text-gray-400 hover:text-brandtext transition flex-shrink-0"
+                                  className="text-gray-400 hover:text-brand transition flex-shrink-0"
                                   title="Edit name"
                                 >
                                   <Pencil size={14} />
@@ -1352,7 +1352,7 @@ export default function ImportGuestsPage() {
                                   type="text"
                                   value={editValue}
                                   onChange={(e) => setEditValue(e.target.value)}
-                                  className="border rounded px-2 py-0.5 w-24 text-xs focus:outline-none focus:ring-2 focus:ring-brandring"
+                                  className="border rounded px-2 py-0.5 w-24 text-xs focus:outline-none focus:ring-2 focus:ring-brand/20"
                                   placeholder="Group id"
                                   autoFocus
                                   onKeyDown={(e) => {
@@ -1362,7 +1362,7 @@ export default function ImportGuestsPage() {
                                 />
                                 <button
                                   onClick={() => saveEdit(originalIndex)}
-                                  className="text-[#1A7A4A] hover:text-brandtext transition"
+                                  className="text-[#1A7A4A] hover:text-brand transition"
                                   title="Save"
                                 >
                                   <Save size={14} />
@@ -1386,7 +1386,7 @@ export default function ImportGuestsPage() {
                                 )}
                                 <button
                                   onClick={() => startEditing(originalIndex, 'cardGroupId', guest.cardGroupId || '')}
-                                  className="text-gray-400 hover:text-brandtext transition flex-shrink-0"
+                                  className="text-gray-400 hover:text-brand transition flex-shrink-0"
                                   title="Set shared card group"
                                 >
                                   <Pencil size={12} />
@@ -1421,7 +1421,7 @@ export default function ImportGuestsPage() {
               <div className="flex flex-col sm:flex-row sm:justify-between items-center px-4 py-2 border-t gap-2">
                 <button
                   onClick={() => setShowValidOnly(!showValidOnly)}
-                  className="text-sm text-brandtext hover:underline"
+                  className="text-sm text-brand hover:underline"
                 >
                   {showValidOnly ? 'Show all' : 'Show valid only'}
                 </button>
@@ -1442,7 +1442,7 @@ export default function ImportGuestsPage() {
             <button
               onClick={handleImport}
               disabled={uploading || validCount === 0 || !!limitWarning}
-              className="px-6 py-2 bg-brandbg text-white rounded-lg hover:bg-brand-deepbg disabled:opacity-50 transition flex items-center justify-center gap-2"
+              className="px-6 py-2 bg-brand-soft text-white rounded-lg hover:bg-brand-800 disabled:opacity-50 transition flex items-center justify-center gap-2"
             >
               {uploading ? (
                 <>

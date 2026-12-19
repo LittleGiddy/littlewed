@@ -222,7 +222,7 @@ export default function AddGuestPage() {
                     <Link
                       href="/client/billing"
                       onClick={() => toast.dismiss(t.id)}
-                      className="flex-1 bg-brandbg text-white px-4 py-2.5 rounded-tap text-center text-sm font-semibold hover:bg-brand-deepbg transition"
+                      className="flex-1 bg-brand-soft text-white px-4 py-2.5 rounded-tap text-center text-sm font-semibold hover:bg-brand-800 transition"
                     >
                       Request Credits
                     </Link>

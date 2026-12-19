@@ -995,7 +995,7 @@ export default function RemindGuestsPage({ params }: { params: Promise<{ id: str
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Habari {name}, tunakumbusha kuhusu mchango wako kwa {event}. Asante."
-                  className="w-full p-3 border border-gray-200 rounded-card text-[15px] focus:ring-2 focus:ring-brandring focus:border-transparent resize-none bg-gray-50/40"
+                  className="w-full p-3 border border-gray-200 rounded-card text-[15px] focus:ring-2 focus:ring-brand/20 focus:border-transparent resize-none bg-gray-50/40"
                 />
                 <p className="mt-1.5 text-[10px] text-gray-400">
                   {saveStatus === 'saving'
@@ -1073,7 +1073,7 @@ export default function RemindGuestsPage({ params }: { params: Promise<{ id: str
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search name, number or card #"
-                      className="w-full pl-9 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-tap text-sm focus:bg-white focus:ring-2 focus:ring-brandring focus:border-transparent"
+                      className="w-full pl-9 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-tap text-sm focus:bg-white focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                     />
                   </div>
                   <div className="flex items-stretch gap-2">
@@ -1081,7 +1081,7 @@ export default function RemindGuestsPage({ params }: { params: Promise<{ id: str
                       value={guestFilter}
                       onChange={(e) => setGuestFilter(e.target.value as GuestFilter)}
                       aria-label="Filter guests"
-                      className="min-w-0 flex-1 rounded-tap border border-gray-200 bg-gray-50 px-2.5 py-2 text-sm text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brandring focus:border-transparent"
+                      className="min-w-0 flex-1 rounded-tap border border-gray-200 bg-gray-50 px-2.5 py-2 text-sm text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                     >
                       <option value="all">All guests</option>
                       <optgroup label="Time added">
@@ -1103,7 +1103,7 @@ export default function RemindGuestsPage({ params }: { params: Promise<{ id: str
                       value={guestSort}
                       onChange={(e) => setGuestSort(e.target.value as GuestSort)}
                       aria-label="Sort guests"
-                      className="shrink-0 rounded-tap border border-gray-200 bg-gray-50 px-2.5 py-2 text-sm text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brandring focus:border-transparent"
+                      className="shrink-0 rounded-tap border border-gray-200 bg-gray-50 px-2.5 py-2 text-sm text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                     >
                       <option value="name-asc">Name A–Z</option>
                       <option value="name-desc">Name Z–A</option>

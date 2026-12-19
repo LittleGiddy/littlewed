@@ -188,7 +188,7 @@ export default function SmsGuestsPage() {
             type="button"
             onClick={handleSend}
             disabled={selected.size === 0 || sending}
-            className="px-5 py-2.5 bg-brandbg text-white rounded-tap font-semibold text-sm hover:bg-brand-deepbg transition disabled:opacity-40 flex items-center gap-2"
+            className="px-5 py-2.5 bg-brand-soft text-white rounded-tap font-semibold text-sm hover:bg-brand-800 transition disabled:opacity-40 flex items-center gap-2"
           >
             {sending ? <RefreshCw size={15} className="animate-spin" /> : <Send size={15} />}
             {sending ? 'Sending…' : 'Send'}
@@ -245,7 +245,7 @@ export default function SmsGuestsPage() {
                 <CheckCircle2 size={30} className="text-[#1A7A4A] mx-auto mb-3" />
                 <p className="font-semibold text-gray-900">Everything went through</p>
                 <p className="text-sm text-gray-500 mt-1">No failed SMS. You&apos;re all caught up.</p>
-                <div className="flex items-center justify-center gap-3 mt-5 text-sm font-semibold text-brandtext">
+                <div className="flex items-center justify-center gap-3 mt-5 text-sm font-semibold text-brand">
                   <Link href={`/client/invitations/sent/${id}`} className="hover:underline">
                     View sent invitations →
                   </Link>
@@ -286,7 +286,7 @@ export default function SmsGuestsPage() {
                             type="button"
                             onClick={() => handleRetryOne(guest)}
                             disabled={sending}
-                            className="flex-shrink-0 w-9 h-9 rounded-full bg-brandbg text-white flex items-center justify-center hover:bg-brand-deepbg transition disabled:opacity-40"
+                            className="flex-shrink-0 w-9 h-9 rounded-full bg-brand-soft text-white flex items-center justify-center hover:bg-brand-800 transition disabled:opacity-40"
                             title="Retry this guest"
                           >
                             <RefreshCw size={15} />
@@ -305,8 +305,8 @@ export default function SmsGuestsPage() {
           <motion.div key="pending" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             {/* ─── Plan transparency note ─── */}
             {!bypassPayment && pendingPool.length > 0 && (
-              <div className="mb-4 rounded-card border border-brandborder bg-brandbg/[0.03] px-4 py-3 flex items-start gap-2.5">
-                <ShieldCheck size={15} className="text-brandtext flex-shrink-0 mt-0.5" />
+              <div className="mb-4 rounded-card border border-brand/15 bg-brand-soft/[0.03] px-4 py-3 flex items-start gap-2.5">
+                <ShieldCheck size={15} className="text-brand flex-shrink-0 mt-0.5" />
                 <p className="text-[11px] text-gray-600 leading-relaxed">
                   One SMS per guest on your plan — guests who already received theirs are counted as sent and won&apos;t
                   appear here. Only failed ones stay for retry, so nobody is ever messaged twice by accident.
@@ -323,13 +323,13 @@ export default function SmsGuestsPage() {
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     placeholder="Search guests..."
-                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brandring focus:border-transparent"
+                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={toggleAll}
-                  className="text-xs font-semibold text-brandtext flex-shrink-0"
+                  className="text-xs font-semibold text-brand flex-shrink-0"
                 >
                   {allSelected ? 'Clear' : 'Select all'}
                 </button>
@@ -341,7 +341,7 @@ export default function SmsGuestsPage() {
                 <Inbox size={30} className="text-gray-300 mx-auto mb-3" />
                 <p className="font-semibold text-gray-900">All SMS invitations are sent</p>
                 <p className="text-sm text-gray-500 mt-1">Every guest with a card already received their SMS.</p>
-                <div className="mt-5 text-sm font-semibold text-brandtext">
+                <div className="mt-5 text-sm font-semibold text-brand">
                   <Link href={`/client/invitations/sent/${id}`} className="hover:underline">
                     View sent invitations →
                   </Link>
@@ -369,13 +369,13 @@ export default function SmsGuestsPage() {
                         aria-label={`Select ${getFullName(guest)}`}
                         className={`w-6 h-6 rounded-lg border-2 shrink-0 grid place-items-center transition ${
                           selected.has(guest.id)
-                            ? 'bg-brandbg border-brandborder text-white'
+                            ? 'bg-brand-soft border-brand/15 text-white'
                             : 'border-gray-300 text-transparent'
                         }`}
                       >
                         ✓
                       </button>
-                      <div className="w-10 h-10 rounded-full bg-brandbg text-brandtext flex items-center justify-center font-bold text-sm flex-shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
                         {getFullName(guest).slice(0, 1)}
                       </div>
                       <div className="flex-1 min-w-0">

@@ -93,7 +93,7 @@ export default function RequestCreditsModal({
         {/* Header */}
         <div className="sticky top-0 bg-white z-10 flex items-center justify-between px-6 pt-6 pb-4 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-card bg-brandbg flex items-center justify-center text-brandtext">
+            <div className="w-10 h-10 rounded-card bg-brand-soft flex items-center justify-center text-brand">
               <Coins size={20} />
             </div>
             <div>
@@ -118,11 +118,11 @@ export default function RequestCreditsModal({
           )}
 
           {requiredCredits > 0 && (
-            <div className="flex items-start gap-2.5 bg-brandbg/[0.06] border border-brandborder rounded-card p-4 mb-5">
+            <div className="flex items-start gap-2.5 bg-brand-soft/[0.06] border border-brand/15 rounded-card p-4 mb-5">
               <AlertCircle size={18} className="text-[#C07A20] shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-bold text-brand-deeptext">You need {requiredCredits} more credit{requiredCredits !== 1 ? 's' : ''}</p>
-                <p className="text-xs text-brandtext mt-0.5">
+                <p className="text-sm font-bold text-brand-800">You need {requiredCredits} more credit{requiredCredits !== 1 ? 's' : ''}</p>
+                <p className="text-xs text-brand mt-0.5">
                   The amount below is pre-selected to cover your shortfall. Request it to continue importing.
                 </p>
               </div>
@@ -141,18 +141,18 @@ export default function RequestCreditsModal({
                   disabled={hasPending}
                   className={`relative rounded-card p-4 border-[1.5px] bg-white cursor-pointer text-center transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed ${
                     isSelected
-                      ? 'border-brandborder bg-brandbg/[0.04] shadow-[0_0_0_4px_rgba(13,75,75,0.08)]'
+                      ? 'border-brand/15 bg-brand-soft/[0.04] shadow-[0_0_0_4px_rgba(13,75,75,0.08)]'
                       : 'border-gray-200'
                   }`}
                 >
                   {p.badge && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[8.5px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap bg-coralbg text-white">
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[8.5px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap bg-coral/10 text-white">
                       {p.badge}
                     </span>
                   )}
                   <div className="font-display text-[22px] font-black text-gray-900 leading-none">{p.credits}</div>
                   <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mt-0.5 mb-2">credits</div>
-                  <div className="text-[11.5px] font-bold text-brandtext">{(p.credits * CREDIT_COST_TZS).toLocaleString()} TZS</div>
+                  <div className="text-[11.5px] font-bold text-brand">{(p.credits * CREDIT_COST_TZS).toLocaleString()} TZS</div>
                 </button>
               );
             })}
@@ -163,7 +163,7 @@ export default function RequestCreditsModal({
             onClick={() => setCustomMode((m) => !m)}
             disabled={hasPending}
             className={`flex items-center justify-between w-full px-4 py-3 border-[1.5px] rounded-card cursor-pointer bg-white transition-all mb-3 disabled:opacity-50 ${
-              customMode ? 'border-brandborder bg-brandbg/[0.02]' : 'border-gray-200 hover:border-brandborder'
+              customMode ? 'border-brand/15 bg-brand-soft/[0.02]' : 'border-gray-200 hover:border-brand/15'
             }`}
           >
             <span className="text-[13.5px] font-semibold text-gray-500">Custom amount</span>
@@ -172,10 +172,10 @@ export default function RequestCreditsModal({
 
           {/* Custom Input */}
           {customMode && (
-            <div className="flex items-center gap-2.5 px-3.5 py-3 border-[1.5px] border-brandborder rounded-card bg-brandbg/[0.02] mb-3 shadow-[0_0_0_4px_rgba(13,75,75,0.06)]">
+            <div className="flex items-center gap-2.5 px-3.5 py-3 border-[1.5px] border-brand/15 rounded-card bg-brand-soft/[0.02] mb-3 shadow-[0_0_0_4px_rgba(13,75,75,0.06)]">
               <button
                 onClick={() => setCustomCredits((c) => String(Math.max(1, (parseInt(c || '0') || 0) - 1)))}
-                className="w-[30px] h-[30px] rounded-lg border border-gray-200 bg-white cursor-pointer flex items-center justify-center text-brandtext"
+                className="w-[30px] h-[30px] rounded-lg border border-gray-200 bg-white cursor-pointer flex items-center justify-center text-brand"
               >
                 <Minus size={13} />
               </button>
@@ -190,7 +190,7 @@ export default function RequestCreditsModal({
               <span className="text-xs font-bold text-gray-400">credits</span>
               <button
                 onClick={() => setCustomCredits((c) => String((parseInt(c || '0') || 0) + 1))}
-                className="w-[30px] h-[30px] rounded-lg border border-gray-200 bg-white cursor-pointer flex items-center justify-center text-brandtext"
+                className="w-[30px] h-[30px] rounded-lg border border-gray-200 bg-white cursor-pointer flex items-center justify-center text-brand"
               >
                 <Plus size={13} />
               </button>
@@ -198,12 +198,12 @@ export default function RequestCreditsModal({
           )}
 
           {/* Summary */}
-          <div className="flex items-center gap-3 bg-brandbg/[0.06] border border-brandborder rounded-card px-4 py-3 mb-4">
+          <div className="flex items-center gap-3 bg-brand-soft/[0.06] border border-brand/15 rounded-card px-4 py-3 mb-4">
             <div className="flex-1">
               <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider m-0">Credits</p>
-              <div className="font-display text-xl font-black text-brandtext leading-tight">{activeCredits}</div>
+              <div className="font-display text-xl font-black text-brand leading-tight">{activeCredits}</div>
             </div>
-            <div className="w-px h-8 bg-brandbg" />
+            <div className="w-px h-8 bg-brand-soft" />
             <div className="flex-1">
               <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider m-0">Total cost</p>
               <div className="font-display text-xl font-black text-gray-900 leading-tight">{totalTZS.toLocaleString()} TZS</div>
@@ -215,7 +215,7 @@ export default function RequestCreditsModal({
             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1.5">Reason (optional)</label>
             <input
               type="text"
-              className="w-full px-4 py-3 border-[1.5px] border-gray-200 rounded-card text-sm font-medium text-gray-700 outline-none focus:border-brandborder transition-colors"
+              className="w-full px-4 py-3 border-[1.5px] border-gray-200 rounded-card text-sm font-medium text-gray-700 outline-none focus:border-brand/15 transition-colors"
               placeholder="e.g. Need credits for upcoming wedding..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -226,7 +226,7 @@ export default function RequestCreditsModal({
           <button
             onClick={handleRequest}
             disabled={loading || hasPending || activeCredits < 1}
-            className="w-full flex items-center justify-center gap-2 px-7 py-3.5 border-none rounded-card bg-gradient-to-br from-brandfrom to-brand-deepto text-white text-[15px] font-bold cursor-pointer shadow-md shadow-brandshadow transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-55 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 px-7 py-3.5 border-none rounded-card bg-gradient-to-br from-brand to-brand-700 text-white text-[15px] font-bold cursor-pointer shadow-md shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-55 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>

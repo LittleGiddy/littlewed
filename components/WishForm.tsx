@@ -56,7 +56,7 @@ export default function WishForm({
           rows={3}
           maxLength={500}
           placeholder="Share a wedding wish for the couple..."
-          className="w-full px-4 py-3 rounded-card border border-gray-200 bg-white text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brandring focus:border-brandborder transition resize-none"
+          className="w-full px-4 py-3 rounded-card border border-gray-200 bg-white text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/15 transition resize-none"
         />
         <span className="absolute bottom-2 right-3 text-[10px] text-gray-300">{message.length}/500</span>
       </div>

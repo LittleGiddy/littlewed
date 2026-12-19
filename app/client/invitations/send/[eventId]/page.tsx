@@ -217,7 +217,7 @@ export default function SendChannelPickerPage() {
               <motion.div key={key} variants={fadeUp}>
                 <Link
                   href={`/client/invitations/send/${eventId}/${key}`}
-                  className="group relative block overflow-hidden rounded-[22px] border border-gray-200/90 bg-white p-4 shadow-elev-1 transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-elev-3 active:translate-y-0 active:scale-[0.995] sm:p-5"
+                  className="group relative block overflow-hidden rounded-card border border-gray-200/90 bg-white p-4 shadow-elev-1 transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-elev-3 active:translate-y-0 active:scale-[0.995] sm:p-5"
                 >
                   <div className="flex items-start gap-3.5">
                     <div
@@ -281,7 +281,7 @@ export default function SendChannelPickerPage() {
           <motion.div variants={fadeUp}>
             <Link
               href={`/client/invitations/sent/${eventId}`}
-              className="flex items-center gap-3 rounded-[20px] border border-gray-200 bg-white px-4 py-3.5 shadow-elev-1 transition-all duration-200 hover:border-gray-300 hover:shadow-elev-2 active:scale-[0.995]"
+              className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3.5 shadow-elev-1 transition-all duration-200 hover:border-gray-300 hover:shadow-elev-2 active:scale-[0.995]"
             >
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-success-soft text-success">
                 <CheckCircle2 size={18} />

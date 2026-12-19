@@ -58,7 +58,7 @@ const STAT_TONES: Record<AppStatTone, { icon: string; value: string }> = {
   warn: { icon: 'bg-warn-soft text-warn', value: 'text-gray-900' },
   danger: { icon: 'bg-danger-soft text-danger', value: 'text-gray-900' },
   neutral: { icon: 'bg-gray-100 text-gray-500', value: 'text-gray-900' },
-  info: { icon: 'bg-blue-50 text-blue-600', value: 'text-gray-900' },
+  info: { icon: 'bg-brand-soft text-brand', value: 'text-gray-900' },
 };
 
 type AppStatProps = {

@@ -126,7 +126,7 @@ export default function BackupGuestsPage() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-3">
-        <Loader2 size={32} className="animate-spin text-brandtext" />
+        <Loader2 size={32} className="animate-spin text-brand" />
         <p className="text-sm text-gray-400">Loading all guests…</p>
       </div>
     );
@@ -137,7 +137,7 @@ export default function BackupGuestsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <Link href="/client/dashboard" className="inline-flex items-center gap-1.5 text-sm font-bold text-brandtext bg-brand/10 border border-brand/20 rounded-tap px-3.5 py-1.5 transition hover:bg-[rgba(13,75,75,0.14)]">
+          <Link href="/client/dashboard" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand bg-brand/10 border border-brand/20 rounded-tap px-3.5 py-1.5 transition hover:bg-[rgba(13,75,75,0.14)]">
             <ArrowLeft size={14} /> Dashboard
           </Link>
           <h1 className="font-display text-3xl font-black text-gray-900 mt-3">Guest Database</h1>
@@ -147,7 +147,7 @@ export default function BackupGuestsPage() {
           <button
             onClick={exportCSV}
             disabled={filtered.length === 0}
-            className="inline-flex items-center gap-1.5 bg-brandbg text-white px-4 py-2 rounded-tap font-semibold hover:bg-brand-deepbg transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 bg-brand-soft text-white px-4 py-2 rounded-tap font-semibold hover:bg-brand-800 transition disabled:opacity-50"
           >
             <Download size={16} /> Export CSV
           </button>
@@ -168,7 +168,7 @@ export default function BackupGuestsPage() {
           value={search}
           onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
           placeholder="Search by name, phone, or event…"
-          className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-tap focus:ring-2 focus:ring-brandring focus:border-transparent text-sm"
+          className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-tap focus:ring-2 focus:ring-brand/20 focus:border-transparent text-sm"
         />
       </div>
 
@@ -181,7 +181,7 @@ export default function BackupGuestsPage() {
         <span className="bg-warn-soft text-warn px-3 py-1 rounded-full flex items-center gap-1">
           <Clock size={14} /> Pending: {guests.filter(g => !g.checkedIn).length}
         </span>
-        {search && <span className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full">Filtered: {filtered.length}</span>}
+        {search && <span className="bg-brand-soft text-blue-700 px-3 py-1 rounded-full">Filtered: {filtered.length}</span>}
       </div>
 
       {/* Guest Cards */}
@@ -207,7 +207,7 @@ export default function BackupGuestsPage() {
                   </div>
                   <div className="flex items-center gap-1 mt-1">
                     {guest.routingChannel === 'whatsapp' ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-brandtext bg-brand/10 px-2 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-brand bg-brand/10 px-2 py-0.5 rounded-full">
                         <MessageCircle size={10} /> WhatsApp
                       </span>
                     ) : (

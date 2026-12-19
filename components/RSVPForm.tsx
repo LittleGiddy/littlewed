@@ -45,7 +45,7 @@ export default function RSVPForm({ guestId, currentStatus, primaryColor, seconda
               onClick={() => setStatus(option)}
               className={`inline-flex flex-1 min-w-[7rem] items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-full font-medium transition ${
                 status === option
-                  ? option === 'yes' ? 'bg-green-600 text-white' : option === 'no' ? 'bg-red-600 text-white' : 'bg-gray-600 text-white'
+                  ? option === 'yes' ? 'bg-brand text-white' : option === 'no' ? 'bg-red-600 text-white' : 'bg-gray-600 text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >

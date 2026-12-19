@@ -40,7 +40,7 @@ export default function SendButton({
       <button
         onClick={handleSend}
         disabled={loading}
-        className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700 disabled:opacity-50"
+        className="bg-brand text-white px-4 py-2 rounded-lg text-sm hover:bg-brand-800 disabled:opacity-50"
       >
         {loading ? 'Sending...' : 'Send WhatsApp'}
       </button>

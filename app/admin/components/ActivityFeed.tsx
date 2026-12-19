@@ -24,14 +24,14 @@ export function ActivityFeed() {
   }, []);
 
   const getIcon = (type: string) => {
-    if (type.includes('user')) return <User size={14} className="text-blue-600" />;
+    if (type.includes('user')) return <User size={14} className="text-brand" />;
     if (type.includes('tenant')) return <Building2 size={14} className="text-brand" />;
     if (type.includes('credit')) return <CreditCard size={14} className="text-violet-600" />;
     return <Activity size={14} className="text-gray-600" />;
   };
 
   const getIconBg = (type: string) => {
-    if (type.includes('user')) return 'bg-blue-50';
+    if (type.includes('user')) return 'bg-brand-soft';
     if (type.includes('tenant')) return 'bg-brand/5';
     if (type.includes('credit')) return 'bg-violet-50';
     return 'bg-gray-50';

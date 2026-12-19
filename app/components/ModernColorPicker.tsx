@@ -286,7 +286,7 @@ export default function ModernColorPicker({
           e.stopPropagation();
           toggle();
         }}
-        className={`flex items-center gap-2 rounded-lg border border-gray-200 bg-white hover:border-brandborder transition p-1 pr-2 h-8 w-full ${className}`}
+        className={`flex items-center gap-2 rounded-lg border border-gray-200 bg-white hover:border-brand/15 transition p-1 pr-2 h-8 w-full ${className}`}
       >
         <span
           className="w-5 h-5 rounded-md border border-gray-300 shrink-0 relative overflow-hidden"
@@ -302,7 +302,7 @@ export default function ModernColorPicker({
         </span>
         <span className="text-[10px] font-mono text-gray-600 truncate flex-1">{currentLabel}</span>
         <span
-          className="text-brandtext text-xs transition-transform"
+          className="text-brand text-xs transition-transform"
           style={{ transform: open ? 'rotate(180deg)' : 'none' }}
         >
           ▾
@@ -336,7 +336,7 @@ export default function ModernColorPicker({
                   <button
                     type="button"
                     onClick={pickFromScreen}
-                    className="p-1.5 rounded-md bg-gray-100 text-gray-600 hover:bg-brandbg hover:text-white transition"
+                    className="p-1.5 rounded-md bg-gray-100 text-gray-600 hover:bg-brand-soft hover:text-white transition"
                     title="Pick color from screen"
                   >
                     <Pipette size={14} />
@@ -468,7 +468,7 @@ export default function ModernColorPicker({
                     onChange={(e) => onHexChange(e.target.value)}
                     onFocus={() => setHexDraft('')}
                     onBlur={() => setHexDraft(null)}
-                    className="w-full pl-1 py-1 border border-gray-200 rounded-md text-[10px] font-mono focus:ring-1 focus:ring-brandring focus:border-transparent"
+                    className="w-full pl-1 py-1 border border-gray-200 rounded-md text-[10px] font-mono focus:ring-1 focus:ring-brand/20 focus:border-transparent"
                     spellCheck={false}
                   />
                 </label>
@@ -501,7 +501,7 @@ export default function ModernColorPicker({
                         type="button"
                         title={c}
                         onClick={() => apply(rgbToHsv(parseColor(c)), true)}
-                        className={`h-5 rounded border ${active ? 'border-brandborder ring-1 ring-brandring scale-110' : 'border-gray-200 hover:border-gray-400'}`}
+                        className={`h-5 rounded border ${active ? 'border-brand/15 ring-1 ring-brand/20 scale-110' : 'border-gray-200 hover:border-gray-400'}`}
                         style={{ backgroundColor: c }}
                       >
                         {active && <Check size={10} className="m-auto text-white mix-blend-difference" />}
@@ -523,7 +523,7 @@ export default function ModernColorPicker({
                         onClick={() => apply(rgbToHsv(parseColor(c)))}
                         className={`h-5 rounded border ${
                           c.toLowerCase() === currentLabel.toLowerCase()
-                            ? 'border-brandborder ring-1 ring-brandring'
+                            ? 'border-brand/15 ring-1 ring-brand/20'
                             : 'border-gray-200 hover:border-gray-400'
                         }`}
                         style={c.startsWith('rgba') ? { ...CHECKER } : { backgroundColor: c }}

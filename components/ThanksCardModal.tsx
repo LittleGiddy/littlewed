@@ -273,7 +273,7 @@ export default function ThanksCardModal({
 
       <div className="relative w-full sm:max-w-md bg-[#F5F5F7] sm:rounded-[2rem] rounded-t-[2rem] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 pt-7 pb-4 bg-gradient-to-b from-brandfrom to-brand-deepto text-white shrink-0">
+        <div className="px-6 pt-7 pb-4 bg-gradient-to-b from-brand to-brand-700 text-white shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[11px] uppercase tracking-widest text-white/60 font-medium">Thank you</p>
@@ -296,7 +296,7 @@ export default function ThanksCardModal({
               onClick={() => setChannel('whatsapp')}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-[9px] text-sm font-semibold transition-all ${
                 channel === 'whatsapp'
-                  ? 'bg-white text-brandtext shadow-sm'
+                  ? 'bg-white text-brand shadow-sm'
                   : 'text-gray-500'
               }`}
             >
@@ -307,11 +307,11 @@ export default function ThanksCardModal({
               onClick={() => setChannel('sms')}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-[9px] text-sm font-semibold transition-all ${
                 channel === 'sms'
-                  ? 'bg-white text-brandtext shadow-sm'
+                  ? 'bg-white text-brand shadow-sm'
                   : 'text-gray-500'
               }`}
             >
-              <MessageSquareText size={16} className={channel === 'sms' ? 'text-brandtext' : 'text-gray-400'} />
+              <MessageSquareText size={16} className={channel === 'sms' ? 'text-brand' : 'text-gray-400'} />
               SMS
             </button>
           </div>
@@ -322,7 +322,7 @@ export default function ThanksCardModal({
           {/* Recipients summary */}
           <div className="bg-white rounded-card p-4 shadow-sm mb-4">
             <div className="flex items-center gap-2 mb-1">
-              <Users size={15} className="text-brandtext" />
+              <Users size={15} className="text-brand" />
               <span className="text-sm font-semibold text-gray-800">
                 {pending.length} guest{pending.length !== 1 ? 's' : ''}
               </span>
@@ -346,7 +346,7 @@ export default function ThanksCardModal({
             >
               <span className="text-[13px] text-gray-700 font-medium">Include all guests</span>
               <span
-                className={`relative w-11 h-6 rounded-full transition-colors ${includeAll ? 'bg-brandbg' : 'bg-gray-300'}`}
+                className={`relative w-11 h-6 rounded-full transition-colors ${includeAll ? 'bg-brand-soft' : 'bg-gray-300'}`}
               >
                 <span
                   className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
@@ -364,7 +364,7 @@ export default function ThanksCardModal({
 
           {/* ─── Sending progress ─── */}
           {sending && (
-            <div className="mb-4 rounded-card bg-brandbg/[0.04] border border-brandborder p-4">
+            <div className="mb-4 rounded-card bg-brand-soft/[0.04] border border-brand/15 p-4">
               <div className="flex items-center justify-between gap-3 text-xs font-semibold text-gray-800">
                 <span className="flex items-center gap-1.5">
                   <Loader2 size={13} className="animate-spin" style={{ color: accent }} />
@@ -410,9 +410,9 @@ export default function ThanksCardModal({
               ) : (
                 <button
                   onClick={() => fileRef.current?.click()}
-                  className="w-full aspect-[4/3] rounded-card border-2 border-dashed border-brandborder bg-white flex flex-col items-center justify-center gap-2 text-brandtext hover:bg-brandbg transition"
+                  className="w-full aspect-[4/3] rounded-card border-2 border-dashed border-brand/15 bg-white flex flex-col items-center justify-center gap-2 text-brand hover:bg-brand-soft transition"
                 >
-                  <div className="w-14 h-14 rounded-card bg-brandbg flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-card bg-brand-soft flex items-center justify-center">
                     <Upload size={22} />
                   </div>
                   <span className="text-sm font-semibold">Upload thanks card</span>
@@ -443,7 +443,7 @@ export default function ThanksCardModal({
               <button
                 type="button"
                 onClick={insertGuestName}
-                className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-brandbg text-brandtext text-xs font-semibold px-3 py-1.5 hover:bg-brandbg transition"
+                className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-brand-soft text-brand text-xs font-semibold px-3 py-1.5 hover:bg-brand-soft transition"
               >
                 + <span className="font-mono">{`{guestName}`}</span>
               </button>
@@ -453,7 +453,7 @@ export default function ThanksCardModal({
                 value={smsMessage}
                 onChange={(e) => setSmsMessage(e.target.value)}
                 placeholder="Write your thanks message..."
-                className="w-full p-4 border border-gray-200 rounded-card text-sm focus:ring-2 focus:ring-brandring focus:border-transparent min-h-[160px] resize-y"
+                className="w-full p-4 border border-gray-200 rounded-card text-sm focus:ring-2 focus:ring-brand/20 focus:border-transparent min-h-[160px] resize-y"
               />
               <div className="flex items-center justify-between mt-2 text-[10px] text-gray-400">
                 <span>
@@ -521,7 +521,7 @@ export default function ThanksCardModal({
           <button
             onClick={handleSend}
             disabled={sending || uploading}
-            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-card bg-brandbg text-white font-bold text-sm shadow-lg shadow-brandshadow active:scale-[0.99] transition disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-card bg-brand-soft text-white font-bold text-sm shadow-lg shadow-sm active:scale-[0.99] transition disabled:opacity-50"
           >
             {sending || uploading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
             {uploading ? 'Uploading...' : sending ? 'Sending...' : `Send ${channel === 'whatsapp' ? 'WhatsApp' : 'SMS'} thanks`}

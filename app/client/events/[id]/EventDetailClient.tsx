@@ -62,7 +62,7 @@ export default function EventDetailClient({ event }: { event: Event }) {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${activeTab === tab.id ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-gray-500'}`}
+            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${activeTab === tab.id ? 'text-brand border-b-2 border-brand' : 'text-gray-500'}`}
           >
             <tab.icon className="w-4 h-4" />
             {tab.label}
@@ -83,7 +83,7 @@ export default function EventDetailClient({ event }: { event: Event }) {
           {activeTab === 'guests' && (
             <div>
               <div className="flex gap-2 mb-4">
-                <Link href={`/client/guests/import/${event.id}`} className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-sm flex items-center gap-1">
+                <Link href={`/client/guests/import/${event.id}`} className="bg-brand text-white px-3 py-1.5 rounded-lg text-sm flex items-center gap-1">
                   <Plus className="w-4 h-4" /> Import CSV
                 </Link>
                 <Link href={`/client/guests/add/${event.id}`} className="bg-gray-600 text-white px-3 py-1.5 rounded-lg text-sm flex items-center gap-1">
@@ -114,13 +114,13 @@ export default function EventDetailClient({ event }: { event: Event }) {
 
           {activeTab === 'invitations' && (
             <div className="space-y-4">
-              <Link href={`/client/invitations/design/${event.id}`} className="block bg-purple-600 text-white text-center py-2 rounded-tap">
+              <Link href={`/client/invitations/design/${event.id}`} className="block bg-brand text-white text-center py-2 rounded-tap">
                 Design Invitation Card
               </Link>
-              <Link href={`/client/invitations/send/${event.id}`} className="block bg-green-600 text-white text-center py-2 rounded-tap">
+              <Link href={`/client/invitations/send/${event.id}`} className="block bg-brand text-white text-center py-2 rounded-tap">
                 Send Invitations
               </Link>
-              <button onClick={copyInviteLink} className="block w-full bg-indigo-100 text-indigo-700 text-center py-2 rounded-tap">
+              <button onClick={copyInviteLink} className="block w-full bg-indigo-100 text-brand text-center py-2 rounded-tap">
                 Copy Public Invite Link
               </button>
               <p className="text-sm text-gray-500 text-center">WhatsApp: {whatsappCount} guests | SMS: {smsCount} guests</p>
@@ -129,7 +129,7 @@ export default function EventDetailClient({ event }: { event: Event }) {
 
           {activeTab === 'checkin' && (
             <div className="text-center">
-              <Link href={`/client/check-in?event=${event.id}`} className="bg-blue-600 text-white px-4 py-2 rounded-tap inline-block">
+              <Link href={`/client/check-in?event=${event.id}`} className="bg-brand text-white px-4 py-2 rounded-tap inline-block">
                 Open Check-in Scanner
               </Link>
             </div>

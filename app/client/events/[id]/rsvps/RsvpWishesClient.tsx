@@ -274,7 +274,7 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
       <div className="mb-6">
         <Link
           href={`/client/events/${event.id}`}
-          className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-brandtext transition mb-4"
+          className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-brand transition mb-4"
         >
           <ArrowLeft size={16} /> Back to event
         </Link>
@@ -282,11 +282,11 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
         <p className="text-sm text-gray-400 mt-1">{event.name}</p>
         <div className="flex flex-wrap gap-4 mt-2 text-sm text-gray-500">
           <span className="flex items-center gap-1.5">
-            <Calendar size={15} className="text-brandtext" />
+            <Calendar size={15} className="text-brand" />
             {format(new Date(event.date), 'PPP')}
           </span>
           <span className="flex items-center gap-1.5">
-            <MapPin size={15} className="text-brandtext" />
+            <MapPin size={15} className="text-brand" />
             {event.venue}
           </span>
         </div>
@@ -311,7 +311,7 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
           <p className="text-[10px] md:text-xs font-medium text-gray-400 uppercase tracking-wider">Maybe</p>
         </div>
         <div className="bg-white rounded-tap border border-gray-100 p-4 text-center shadow-sm">
-          <p className="text-2xl font-bold text-brandtext">{wishRows.length}</p>
+          <p className="text-2xl font-bold text-brand">{wishRows.length}</p>
           <p className="text-[10px] md:text-xs font-medium text-gray-400 uppercase tracking-wider">Wishes</p>
         </div>
       </div>
@@ -329,7 +329,7 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
         <div className="bg-white rounded-card shadow-sm border border-gray-100 overflow-hidden mb-8">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-tap bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-tap bg-brand-soft text-brand flex items-center justify-center shrink-0">
                 <PartyPopper size={18} />
               </div>
               <div>
@@ -387,7 +387,7 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
         <div className="bg-white rounded-card shadow-sm border border-gray-100 overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-tap bg-brandbg/[0.07] text-brandtext flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-tap bg-brand-soft/[0.07] text-brand flex items-center justify-center shrink-0">
                 <Heart size={18} />
               </div>
               <div>

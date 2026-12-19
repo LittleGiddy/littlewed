@@ -233,11 +233,11 @@ export default function ReminderCardDesigner({
             }}
           />
           {uploading ? (
-            <Loader2 size={26} className="mx-auto text-brandtext animate-spin" />
+            <Loader2 size={26} className="mx-auto text-brand animate-spin" />
           ) : (
             <>
-              <div className="w-12 h-12 rounded-card bg-brandbg/[0.07] flex items-center justify-center mx-auto mb-2">
-                <ImageUp size={22} className="text-brandtext" />
+              <div className="w-12 h-12 rounded-card bg-brand-soft/[0.07] flex items-center justify-center mx-auto mb-2">
+                <ImageUp size={22} className="text-brand" />
               </div>
               <p className="text-sm font-semibold text-gray-800">Drop your card here</p>
               <p className="text-xs text-gray-400 mt-0.5">or tap to browse · JPEG, JPG, PNG · max 1MB</p>
@@ -247,7 +247,7 @@ export default function ReminderCardDesigner({
 
         <div>
           <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <LayoutTemplate size={13} className="text-brandtext" /> Approved cards
+            <LayoutTemplate size={13} className="text-brand" /> Approved cards
           </p>
           {loadingTemplates ? (
             <div className="flex justify-center py-6">
@@ -262,7 +262,7 @@ export default function ReminderCardDesigner({
                   key={t.id}
                   type="button"
                   onClick={() => onChange({ cardUrl: t.imageUrl, design })}
-                  className="group relative rounded-tap overflow-hidden border border-gray-200 hover:border-brandborder transition"
+                  className="group relative rounded-tap overflow-hidden border border-gray-200 hover:border-brand/15 transition"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={t.imageUrl} alt={t.name} className="w-full h-20 object-cover" />
@@ -413,7 +413,7 @@ export default function ReminderCardDesigner({
             onClick={() => patch({ y: q.y })}
             className={`flex-1 py-2 rounded-tap text-[11px] font-semibold transition ${
               Math.abs(design.y - q.y) < 1
-                ? 'bg-brandbg text-white'
+                ? 'bg-brand-soft text-white'
                 : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-300'
             }`}
           >
@@ -429,7 +429,7 @@ export default function ReminderCardDesigner({
           <select
             value={design.font}
             onChange={(e) => patch({ font: e.target.value })}
-            className="w-full p-2.5 border border-gray-200 rounded-tap text-sm bg-white focus:ring-2 focus:ring-brandring focus:border-transparent"
+            className="w-full p-2.5 border border-gray-200 rounded-tap text-sm bg-white focus:ring-2 focus:ring-brand/20 focus:border-transparent"
           >
             {REMINDER_FONTS.map((f) => (
               <option key={f} value={f} style={{ fontFamily: `'${f}', Georgia, serif` }}>{f}</option>
@@ -462,7 +462,7 @@ export default function ReminderCardDesigner({
                 onClick={() => patch({ align: a })}
                 className={`py-2 rounded-tap text-[11px] font-semibold capitalize transition ${
                   design.align === a
-                    ? 'bg-brandbg text-white'
+                    ? 'bg-brand-soft text-white'
                     : 'bg-gray-50 border border-gray-200 text-gray-600'
                 }`}
               >

@@ -21,7 +21,7 @@ export default function RequestCreditsButton({ compact = false, hasPending = fal
           className={`inline-flex items-center justify-center gap-1 w-7 h-7 rounded-full font-semibold transition border ${
             hasPending
               ? 'bg-warn-soft text-warn border-warn-border'
-              : 'bg-brand/10 text-brandtext border-[rgba(13,75,75,0.18)] hover:bg-[rgba(13,75,75,0.16)] hover:border-[rgba(13,75,75,0.32)]'
+              : 'bg-brand/10 text-brand border-[rgba(13,75,75,0.18)] hover:bg-[rgba(13,75,75,0.16)] hover:border-[rgba(13,75,75,0.32)]'
           }`}
         >
           <Plus size={14} />
@@ -32,7 +32,7 @@ export default function RequestCreditsButton({ compact = false, hasPending = fal
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-tap font-semibold shadow-md transition ${
             hasPending
               ? 'bg-warn text-white hover:bg-amber-600'
-              : 'bg-brandbg text-white hover:shadow-lg'
+              : 'bg-brand text-white hover:shadow-lg'
           }`}
         >
           <Plus size={16} /> {hasPending ? 'Request Pending' : 'Request Credits'}

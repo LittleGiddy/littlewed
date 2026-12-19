@@ -320,7 +320,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
                             {' · '}
                             <a
                               href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}
-                              className="font-medium text-brandtext hover:underline"
+                              className="font-medium text-brand hover:underline"
                             >
                               {contact.phone}
                             </a>

@@ -157,7 +157,7 @@ export default async function AdminDashboard() {
                   ? item.tone === 'danger'
                     ? 'border-danger-border bg-danger-soft/60'
                     : item.tone === 'info'
-                      ? 'border-blue-200 bg-blue-50/60'
+                      ? 'border-blue-200 bg-brand-soft/60'
                       : 'border-warn-border bg-warn-soft/60'
                   : 'border-gray-100 bg-gray-50/60'
               }`}
@@ -166,7 +166,7 @@ export default async function AdminDashboard() {
               <p className="text-xs font-semibold text-gray-500 mt-0.5">{item.label}</p>
               {item.value > 0 && (
                 <p className={`text-[11px] mt-1 font-medium ${
-                  item.tone === 'danger' ? 'text-danger' : item.tone === 'info' ? 'text-blue-600' : 'text-warn'
+                  item.tone === 'danger' ? 'text-danger' : item.tone === 'info' ? 'text-brand' : 'text-warn'
                 }`}>
                   {item.cta}
                 </p>

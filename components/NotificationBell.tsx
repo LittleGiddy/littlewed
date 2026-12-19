@@ -87,7 +87,7 @@ export default function NotificationBell() {
       case 'success': return <CheckCircle className="w-4 h-4 text-green-500" />;
       case 'warning': return <AlertTriangle className="w-4 h-4 text-warn" />;
       case 'alert': return <XCircle className="w-4 h-4 text-danger" />;
-      case 'CREDIT_GRANTED': return <CheckCircle className="w-4 h-4 text-brandtext" />;
+      case 'CREDIT_GRANTED': return <CheckCircle className="w-4 h-4 text-brand" />;
       case 'CREDIT_REQUEST': return <Info className="w-4 h-4 text-warn" />;
       case 'CREDIT_REJECTED': return <XCircle className="w-4 h-4 text-danger" />;
       case 'GUEST_EDIT_REQUEST': return <AlertTriangle className="w-4 h-4 text-warn" />;
@@ -127,7 +127,7 @@ export default function NotificationBell() {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllAsRead}
-                  className="text-xs text-brandtext hover:underline font-medium"
+                  className="text-xs text-brand hover:underline font-medium"
                 >
                   Mark all read
                 </button>
@@ -168,7 +168,7 @@ export default function NotificationBell() {
               <div className="border-t border-gray-100 px-4 py-2 text-center">
                 <Link
                   href={(session.user as any)?.role === 'SUPER_ADMIN' ? '/admin/notifications' : '/client/notifications'}
-                  className="text-xs text-brandtext hover:underline font-medium"
+                  className="text-xs text-brand hover:underline font-medium"
                 >
                   View all notifications
                 </Link>

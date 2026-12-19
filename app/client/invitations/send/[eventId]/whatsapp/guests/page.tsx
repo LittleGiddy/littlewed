@@ -307,7 +307,7 @@ export default function WhatsappGuestsPage() {
                 <CheckCircle2 size={30} className="text-[#1A7A4A] mx-auto mb-3" />
                 <p className="font-semibold text-gray-900">Everything went through</p>
                 <p className="text-sm text-gray-500 mt-1">No failed WhatsApp sends. You&apos;re all caught up.</p>
-                <div className="mt-5 text-sm font-semibold text-brandtext">
+                <div className="mt-5 text-sm font-semibold text-brand">
                   <Link href={`/client/invitations/sent/${id}`} className="hover:underline">
                     View sent invitations →
                   </Link>
@@ -393,8 +393,8 @@ export default function WhatsappGuestsPage() {
 
             {/* ─── Plan transparency note ─── */}
             {!bypassPayment && pendingPool.length > 0 && !limitReached && (
-              <div className="mb-4 rounded-card border border-brandborder bg-brandbg/[0.03] px-4 py-3 flex items-start gap-2.5">
-                <ShieldCheck size={15} className="text-brandtext flex-shrink-0 mt-0.5" />
+              <div className="mb-4 rounded-card border border-brand/15 bg-brand-soft/[0.03] px-4 py-3 flex items-start gap-2.5">
+                <ShieldCheck size={15} className="text-brand flex-shrink-0 mt-0.5" />
                 <p className="text-[11px] text-gray-600 leading-relaxed">
                   One WhatsApp per guest on your plan — guests who already received theirs won&apos;t appear here, and
                   only failed ones stay for retry, so nobody is ever messaged twice by accident.
@@ -410,7 +410,7 @@ export default function WhatsappGuestsPage() {
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     placeholder="Search guests..."
-                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brandring focus:border-transparent"
+                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                   />
                 </div>
                 <button
@@ -428,7 +428,7 @@ export default function WhatsappGuestsPage() {
                 <Inbox size={30} className="text-gray-300 mx-auto mb-3" />
                 <p className="font-semibold text-gray-900">All WhatsApp invitations are sent</p>
                 <p className="text-sm text-gray-500 mt-1">Every guest with a card already received their WhatsApp.</p>
-                <div className="mt-5 text-sm font-semibold text-brandtext">
+                <div className="mt-5 text-sm font-semibold text-brand">
                   <Link href={`/client/invitations/sent/${id}`} className="hover:underline">
                     View sent invitations →
                   </Link>

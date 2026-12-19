@@ -200,7 +200,7 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
   if (loading || !draftsReady) {
     return (
       <div className="flex justify-center items-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-brandtext" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -210,7 +210,7 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
       <div className="text-center py-12">
         <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-3" />
         <p className="text-gray-500">Event not found.</p>
-        <Link href="/client/dashboard" className="text-brandtext underline mt-2 inline-block">
+        <Link href="/client/dashboard" className="text-brand underline mt-2 inline-block">
           Go back
         </Link>
       </div>
@@ -222,7 +222,7 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
       <div className="flex items-center gap-3 mb-6">
         <Link
           href={`/client/events/${eventId}`}
-          className="text-gray-500 hover:text-brandtext transition"
+          className="text-gray-500 hover:text-brand transition"
         >
           <ArrowLeft size={20} />
         </Link>
@@ -288,7 +288,7 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
               <button
                 onClick={toggleSelectAll}
                 disabled={alreadyUsed}
-                className="text-sm text-gray-600 hover:text-brandtext flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="text-sm text-gray-600 hover:text-brand flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {selectedGuests.size === remindableGuests.length ? <CheckSquare size={16} /> : <Square size={16} />}
                 {selectedGuests.size === remindableGuests.length ? 'Deselect All' : 'Select All'}
@@ -329,7 +329,7 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
               rows={5}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-tap focus:ring-2 focus:ring-brandring focus:border-transparent resize-none"
+              className="w-full p-3 border border-gray-300 rounded-tap focus:ring-2 focus:ring-brand/20 focus:border-transparent resize-none"
               placeholder="e.g. Habari {name}, tunakumbusha kuhusu michango yako kwa {event}. Asante."
             />
             <p className="mt-1 text-[10px] text-gray-400">
@@ -354,13 +354,13 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
                     checked={selectedGuests.has(guest.id)}
                     onChange={() => toggleSelectGuest(guest.id)}
                     disabled={alreadyUsed}
-                    className="w-4 h-4 rounded border-gray-300 text-brandtext focus:ring-brandring disabled:opacity-40"
+                    className="w-4 h-4 rounded border-gray-300 text-brand focus:ring-brand/20 disabled:opacity-40"
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <p className="font-medium text-gray-800">{guest.name}</p>
                       {isWhatsApp ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brandtext bg-[rgba(13,75,75,0.07)] px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand bg-[rgba(13,75,75,0.07)] px-2 py-0.5 rounded-full">
                           <MessageCircle size={10} /> WhatsApp
                         </span>
                       ) : (
@@ -373,7 +373,7 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
                   </div>
                   <div className="text-xs text-gray-400">
                     {guest.reminderCount < 2 ? (
-                      <span className="text-brandtext flex items-center gap-0.5">
+                      <span className="text-brand flex items-center gap-0.5">
                         <Gift size={10} /> Free
                       </span>
                     ) : (
@@ -393,7 +393,7 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
             <button
               onClick={sendReminders}
               disabled={sending || alreadyUsed || selectedCount === 0 || !message.trim() || (totalCost > 0 && credits !== null && credits < totalCost)}
-              className="flex-1 bg-gradient-to-r from-brandfrom to-brand-deepto text-white py-2.5 rounded-tap font-bold shadow-md hover:shadow-lg transition disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex-1 bg-gradient-to-r from-brand to-brand-700 text-white py-2.5 rounded-tap font-bold shadow-md hover:shadow-lg transition disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send size={18} />}
               {sending ? 'Sending...' : `Send Reminder${selectedCount > 1 ? 's' : ''}`}

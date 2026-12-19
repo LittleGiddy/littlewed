@@ -151,7 +151,7 @@ export default function EventDetailPage() {
           </div>
           <span className={`text-xs font-bold px-3 py-1.5 rounded-lg ${
             event.status === 'ACTIVE' ? 'bg-green-50 text-green-700 border border-green-200' :
-            event.status === 'LIVE' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+            event.status === 'LIVE' ? 'bg-brand-soft text-blue-700 border border-blue-200' :
             event.status === 'EXPIRED' ? 'bg-red-50 text-red-600 border border-red-200' :
             event.status === 'DRAFT' ? 'bg-gray-100 text-gray-600 border border-gray-200' :
             'bg-gray-50 text-gray-500 border border-gray-200'
@@ -164,7 +164,7 @@ export default function EventDetailPage() {
         {[
           { label: 'Total Guests', value: s.totalGuests, icon: Users, color: 'text-gray-900', bg: 'bg-gray-50' },
           { label: 'Checked In', value: s.checkedIn, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50', sub: `${checkinRate}%` },
-          { label: 'Attending', value: s.attending, icon: UserCheck, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { label: 'Attending', value: s.attending, icon: UserCheck, color: 'text-brand', bg: 'bg-brand-soft' },
           { label: 'Pending', value: s.pending, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
           { label: 'Declined', value: s.declined, icon: XCircle, color: 'text-red-500', bg: 'bg-red-50' },
           { label: 'Invited', value: s.invited, icon: Send, color: 'text-violet-600', bg: 'bg-violet-50' },
@@ -288,7 +288,7 @@ export default function EventDetailPage() {
                           {g.checkedIn ? (
                             <span className="text-[10px] font-bold text-green-700 bg-green-50 px-2 py-0.5 rounded-full w-fit">Checked In</span>
                           ) : g.attending === 'attending' ? (
-                            <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full w-fit">Attending</span>
+                            <span className="text-[10px] font-bold text-blue-700 bg-brand-soft px-2 py-0.5 rounded-full w-fit">Attending</span>
                           ) : g.attending === 'declined' ? (
                             <span className="text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full w-fit">Declined</span>
                           ) : (

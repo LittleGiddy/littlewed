@@ -1285,7 +1285,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
             <div className="flex items-center gap-2 flex-wrap">
               <p className="font-semibold text-gray-800 text-sm truncate">{guestFullName}</p>
               {guest.cardNumber && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 bg-brand-soft px-2 py-0.5 rounded-full">
                   <Hash size={10} /> #{cardDisplay}
                 </span>
               )}
@@ -1308,7 +1308,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                 </span>
               )}
               {hasCard ? (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-brand bg-brand-soft px-2 py-0.5 rounded-full">
                   <ImageIcon size={12} /> Card
                 </span>
               ) : (
@@ -2423,7 +2423,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                       href={`/client/events/${event.id}/rsvps`}
                       className="action-tile"
                     >
-                      <div className="action-tile-icon bg-indigo-50 text-indigo-600">
+                      <div className="action-tile-icon bg-brand-soft text-brand">
                         <PartyPopper size={20} />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -2439,7 +2439,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                       href={`/client/events/${event.id}/rsvps`}
                       className="action-tile"
                     >
-                      <div className="action-tile-icon bg-indigo-50 text-indigo-600">
+                      <div className="action-tile-icon bg-brand-soft text-brand">
                         <PartyPopper size={20} />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -2780,7 +2780,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                                   setSelectedCardGuest(guest);
                                   setShowCardModal(true);
                                 }}
-                                className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition"
+                                className="p-2 text-blue-500 hover:bg-brand-soft rounded-lg transition"
                                 title="View Card"
                               >
                                 <Eye size={16} />

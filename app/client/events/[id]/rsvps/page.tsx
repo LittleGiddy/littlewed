@@ -47,7 +47,7 @@ export default async function EventRsvpsPage({ params }: { params: Promise<{ id:
         <div className="bg-white rounded-card shadow-lg p-8 text-center">
           <h1 className="text-2xl font-bold text-gray-800 mb-2">Event Not Found</h1>
           <p className="text-gray-500 mb-4">This event doesn&apos;t exist or you don&apos;t have access to it.</p>
-          <Link href="/client/dashboard" className="inline-block text-brandtext font-semibold hover:underline">
+          <Link href="/client/dashboard" className="inline-block text-brand font-semibold hover:underline">
             Back to Dashboard
           </Link>
         </div>

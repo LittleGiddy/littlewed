@@ -93,10 +93,10 @@ const RangeSlider = ({
   <div className="space-y-1">
     <div className="flex items-center justify-between">
       <label className="text-[10px] font-medium text-gray-600 flex items-center gap-1.5">
-        {Icon && <Icon size={12} className="text-brandtext" />}
+        {Icon && <Icon size={12} className="text-brand" />}
         {label}
       </label>
-      <span className="text-[10px] font-semibold text-brandtext bg-brandbg px-2 py-0.5 rounded">
+      <span className="text-[10px] font-semibold text-brand bg-brand-soft px-2 py-0.5 rounded">
         {value}{suffix}
       </span>
     </div>
@@ -118,7 +118,7 @@ const RangeSlider = ({
           type="number"
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="w-12 p-1 border border-gray-200 rounded-lg text-xs text-center focus:ring-2 focus:ring-brandring focus:border-transparent"
+          className="w-12 p-1 border border-gray-200 rounded-lg text-xs text-center focus:ring-2 focus:ring-brand/20 focus:border-transparent"
           min={min}
           max={max}
         />
@@ -135,7 +135,7 @@ const Section = ({ title, icon, section, collapsedSections, toggleSection, child
         onClick={() => toggleSection(section)}
         className="w-full flex items-center justify-between p-2 text-left font-semibold text-gray-700 hover:bg-gray-50 transition text-sm"
       >
-        <span className="flex items-center gap-2">{icon && <span className="text-brandtext">{icon}</span>}{title}</span>
+        <span className="flex items-center gap-2">{icon && <span className="text-brand">{icon}</span>}{title}</span>
         {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
       </button>
       {!isCollapsed && <div className="p-2 pt-0">{children}</div>}
@@ -953,14 +953,14 @@ export default function InvitationDesigner() {
           {isSelected && !isLocked && (
             <>
               <div
-                className="absolute bottom-0 right-0 w-5 h-5 bg-brandbg rounded cursor-nw-resize touch-none"
+                className="absolute bottom-0 right-0 w-5 h-5 bg-brand-soft rounded cursor-nw-resize touch-none"
                 style={{ transform: 'translate(50%, 50%)' }}
                 onMouseDown={startResize(index)}
                 onTouchStart={startResize(index)}
               >
                 <span className="absolute inset-1 border-r-2 border-b-2 border-white/80 rounded-sm" />
               </div>
-              <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 text-[8px] text-brandtext bg-white/80 px-2 py-0.5 rounded whitespace-nowrap opacity-60 pointer-events-none flex items-center gap-1">
+              <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 text-[8px] text-brand bg-white/80 px-2 py-0.5 rounded whitespace-nowrap opacity-60 pointer-events-none flex items-center gap-1">
                 <MoveIcon size={10} /> Drag · grab corner to resize
               </div>
             </>
@@ -995,7 +995,7 @@ export default function InvitationDesigner() {
         >
           {isSelected && !isLocked && (
             <div
-              className="absolute bottom-0 right-0 w-5 h-5 bg-brandbg rounded cursor-nw-resize touch-none"
+              className="absolute bottom-0 right-0 w-5 h-5 bg-brand-soft rounded cursor-nw-resize touch-none"
               style={{ transform: 'translate(50%, 50%)' }}
               onMouseDown={startResize(index)}
               onTouchStart={startResize(index)}
@@ -1077,7 +1077,7 @@ export default function InvitationDesigner() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-3">
-        <Loader2 size={32} className="animate-spin text-brandtext" />
+        <Loader2 size={32} className="animate-spin text-brand" />
         <p className="text-sm text-gray-400">Loading designer...</p>
       </div>
     );
@@ -1121,7 +1121,7 @@ export default function InvitationDesigner() {
         <div className="flex gap-1 sm:gap-2 flex-wrap">
           <button
             onClick={() => setShowGrid(!showGrid)}
-            className={`p-1.5 sm:p-2 rounded-lg transition ${showGrid ? 'bg-brandbg text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            className={`p-1.5 sm:p-2 rounded-lg transition ${showGrid ? 'bg-brand-soft text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
             title="Toggle grid"
           >
             <Grid size={16} className="sm:text-lg" />
@@ -1156,10 +1156,10 @@ export default function InvitationDesigner() {
       <div className="bg-white rounded-card shadow-sm border border-gray-100 p-4 sm:p-6 mb-4 sm:mb-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3 sm:mb-4">
           <h2 className="font-semibold text-gray-800 flex items-center gap-2 text-sm sm:text-base">
-            <ImageIcon size={16} className="sm:text-lg text-brandtext" /> Choose a Template
+            <ImageIcon size={16} className="sm:text-lg text-brand" /> Choose a Template
           </h2>
           <div className="flex gap-2 flex-wrap">
-            <label className="cursor-pointer bg-brandbg text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-brand-deepbg transition flex items-center gap-1.5 sm:gap-2">
+            <label className="cursor-pointer bg-brand-soft text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-brand-800 transition flex items-center gap-1.5 sm:gap-2">
               <Upload size={14} /> Upload
               <input 
                 type="file" 
@@ -1169,7 +1169,7 @@ export default function InvitationDesigner() {
                 ref={fileInputRef} 
               />
             </label>
-            {uploading && <Loader2 size={16} className="animate-spin text-brandtext" />}
+            {uploading && <Loader2 size={16} className="animate-spin text-brand" />}
             {templateUrl && (
               <button
                 onClick={() => { setTemplateUrl(null); setSelectedTemplateId(null); }}
@@ -1192,14 +1192,14 @@ export default function InvitationDesigner() {
               <div
                 key={t.id}
                 onClick={() => selectTemplate(t)}
-                className={`relative rounded-tap overflow-hidden border-2 cursor-pointer transition hover:shadow-md ${selectedTemplateId === t.id ? 'border-brandborder shadow-md' : 'border-transparent'}`}
+                className={`relative rounded-tap overflow-hidden border-2 cursor-pointer transition hover:shadow-md ${selectedTemplateId === t.id ? 'border-brand/15 shadow-md' : 'border-transparent'}`}
               >
                 <img src={t.imageUrl} alt={t.name} className="w-full aspect-[3/4] object-cover" />
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1.5 sm:p-2">
                   <p className="text-white text-[10px] sm:text-xs font-medium truncate">{t.name}</p>
                 </div>
                 {selectedTemplateId === t.id && (
-                  <div className="absolute top-1.5 sm:top-2 right-1.5 sm:right-2 bg-brandbg rounded-full p-0.5 sm:p-1">
+                  <div className="absolute top-1.5 sm:top-2 right-1.5 sm:right-2 bg-brand-soft rounded-full p-0.5 sm:p-1">
                     <Check size={10} className="sm:text-xs text-white" />
                   </div>
                 )}
@@ -1224,7 +1224,7 @@ export default function InvitationDesigner() {
           >
             <div className="flex items-center justify-between mb-2 sm:mb-3">
               <h2 className="font-semibold flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base">
-                <Maximize2 size={16} className="sm:text-lg text-brandtext" /> Live Preview
+                <Maximize2 size={16} className="sm:text-lg text-brand" /> Live Preview
               </h2>
               <span className="text-[10px] sm:text-xs text-gray-400 flex items-center gap-2">
                 <GripVertical size={12} /> Drag
@@ -1347,7 +1347,7 @@ export default function InvitationDesigner() {
                 <button
                   type="button"
                   onClick={() => zoomBy(1 / 1.15)}
-                  className="w-7 h-7 rounded-md flex items-center justify-center text-gray-600 hover:bg-gray-200 hover:text-brandtext transition"
+                  className="w-7 h-7 rounded-md flex items-center justify-center text-gray-600 hover:bg-gray-200 hover:text-brand transition"
                   title="Zoom out"
                 >
                   <Minus size={13} />
@@ -1355,7 +1355,7 @@ export default function InvitationDesigner() {
                 <button
                   type="button"
                   onClick={() => computeCanvasSize()}
-                  className="w-11 h-7 rounded-md text-[10px] font-semibold tabular-nums text-gray-600 hover:bg-gray-200 hover:text-brandtext transition"
+                  className="w-11 h-7 rounded-md text-[10px] font-semibold tabular-nums text-gray-600 hover:bg-gray-200 hover:text-brand transition"
                   title="Reset to fit"
                 >
                   {Math.round(canvasScale * 100)}%
@@ -1363,7 +1363,7 @@ export default function InvitationDesigner() {
                 <button
                   type="button"
                   onClick={() => zoomBy(1.15)}
-                  className="w-7 h-7 rounded-md flex items-center justify-center text-gray-600 hover:bg-gray-200 hover:text-brandtext transition"
+                  className="w-7 h-7 rounded-md flex items-center justify-center text-gray-600 hover:bg-gray-200 hover:text-brand transition"
                   title="Zoom in"
                 >
                   <Plus size={13} />
@@ -1379,30 +1379,30 @@ export default function InvitationDesigner() {
             {/* ─── Quick Add ─── */}
             <div className="bg-white rounded-card shadow-sm border border-gray-100 p-3 space-y-2">
               <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
-                <Zap size={14} className="text-brandtext" /> Quick Add
+                <Zap size={14} className="text-brand" /> Quick Add
               </p>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   onClick={addGuestNameLayer}
-                  className="bg-brandbg text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-deepbg transition flex items-center justify-center gap-1"
+                  className="bg-brand-soft text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
                 >
                   <User size={12} /> Guest Name
                 </button>
                 <button
                   onClick={addGuestTitleLayer}
-                  className="bg-brandbg text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-deepbg transition flex items-center justify-center gap-1"
+                  className="bg-brand-soft text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
                 >
                   <UserCheck size={12} /> Title
                 </button>
                 <button
                   onClick={addGuestTypeLayer}
-                  className="bg-brandbg text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-deepbg transition flex items-center justify-center gap-1"
+                  className="bg-brand-soft text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
                 >
                   <Users size={12} /> Guest Type
                 </button>
                 <button
                   onClick={addCardNumberLayer}
-                  className="bg-brandbg text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-deepbg transition flex items-center justify-center gap-1"
+                  className="bg-brand-soft text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
                 >
                   <Hash size={12} /> Card No.
                 </button>
@@ -1439,16 +1439,16 @@ export default function InvitationDesigner() {
                   {layers.map((layer, idx) => (
                     <div
                       key={layer.id}
-                      className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer hover:bg-gray-50 transition ${idx === selectedLayerIndex ? 'bg-brand/10 border-l-4 border-brandborder' : ''}`}
+                      className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer hover:bg-gray-50 transition ${idx === selectedLayerIndex ? 'bg-brand/10 border-l-4 border-brand/15' : ''}`}
                       onClick={() => setSelectedLayerIndex(idx)}
                     >
                       <span className="text-[10px] truncate flex items-center gap-1">
                         {layer.type === 'text' && <Type size={10} />}
                         {layer.type === 'rect' && <Square size={10} />}
                         {layer.type === 'line' && <Minus size={10} />}
-                        {layer.isGuestName && <User size={10} className="text-brandtext" />}
-                        {layer.isGuestType && <UserCheck size={10} className="text-brandtext" />}
-                        {layer.isCardNumber && <Hash size={10} className="text-brandtext" />}
+                        {layer.isGuestName && <User size={10} className="text-brand" />}
+                        {layer.isGuestType && <UserCheck size={10} className="text-brand" />}
+                        {layer.isCardNumber && <Hash size={10} className="text-brand" />}
                         <span className="truncate max-w-[40px]">
                           {layer.type === 'text' ? layer.text.substring(0, 10) : layer.type === 'rect' ? 'Rect' : 'Line'}
                         </span>
@@ -1484,7 +1484,7 @@ export default function InvitationDesigner() {
                     {/* ─── Position Controls ─── */}
                     <div className="bg-gray-50 rounded-lg p-2 border border-gray-200">
                       <p className="text-[9px] font-medium text-gray-500 mb-2 flex items-center gap-1">
-                        <Crosshair size={10} className="text-brandtext" />
+                        <Crosshair size={10} className="text-brand" />
                         Position
                       </p>
                       <div className="grid grid-cols-2 gap-2">
@@ -1507,7 +1507,7 @@ export default function InvitationDesigner() {
                               step="0.5"
                               value={selectedLayer.x ?? 50}
                               onChange={(e) => updateLayer(selectedLayerIndex!, { x: Number(e.target.value) })}
-                              className="w-14 p-0.5 border border-gray-200 rounded text-[10px] text-center focus:ring-1 focus:ring-brandring focus:border-transparent"
+                              className="w-14 p-0.5 border border-gray-200 rounded text-[10px] text-center focus:ring-1 focus:ring-brand/20 focus:border-transparent"
                             />
                           </div>
                         </div>
@@ -1530,7 +1530,7 @@ export default function InvitationDesigner() {
                               step="0.5"
                               value={selectedLayer.y ?? 50}
                               onChange={(e) => updateLayer(selectedLayerIndex!, { y: Number(e.target.value) })}
-                              className="w-14 p-0.5 border border-gray-200 rounded text-[10px] text-center focus:ring-1 focus:ring-brandring focus:border-transparent"
+                              className="w-14 p-0.5 border border-gray-200 rounded text-[10px] text-center focus:ring-1 focus:ring-brand/20 focus:border-transparent"
                             />
                           </div>
                         </div>
@@ -1542,26 +1542,26 @@ export default function InvitationDesigner() {
                         <div>
                           <label className="block text-[10px] font-medium text-gray-600 mb-1">Text</label>
                           <textarea
-                            className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brandring focus:border-transparent"
+                            className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                             rows={2}
                             value={selectedLayer.text}
                             onChange={e => updateLayer(selectedLayerIndex!, { text: e.target.value })}
                           />
                           {selectedLayer.isGuestName && (
-                            <p className="text-[8px] text-brandtext mt-0.5">→ Replaced with guest's name</p>
+                            <p className="text-[8px] text-brand mt-0.5">→ Replaced with guest's name</p>
                           )}
                           {selectedLayer.isGuestType && (
-                            <p className="text-[8px] text-brandtext mt-0.5">→ Replaced with card type e.g. &quot;Single&quot;, &quot;Double&quot;, &quot;Familia 30&quot; or &quot;Wakwe 20&quot;</p>
+                            <p className="text-[8px] text-brand mt-0.5">→ Replaced with card type e.g. &quot;Single&quot;, &quot;Double&quot;, &quot;Familia 30&quot; or &quot;Wakwe 20&quot;</p>
                           )}
                           {selectedLayer.isCardNumber && (
-                            <p className="text-[8px] text-brandtext mt-0.5">→ Replaced with card number</p>
+                            <p className="text-[8px] text-brand mt-0.5">→ Replaced with card number</p>
                           )}
                         </div>
 
                         <div>
                           <label className="block text-[10px] font-medium text-gray-600 mb-1">Font</label>
                           <select
-                            className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brandring focus:border-transparent"
+                            className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                             value={selectedLayer.fontFamily}
                             onChange={e => updateLayer(selectedLayerIndex!, { fontFamily: e.target.value })}
                           >
@@ -1601,7 +1601,7 @@ export default function InvitationDesigner() {
                         {/* ─── Text Alignment ─── */}
                         <div>
                           <label className="block text-[10px] font-medium text-gray-600 mb-1 flex items-center gap-1.5">
-                            <AlignLeft size={12} className="text-brandtext" />
+                            <AlignLeft size={12} className="text-brand" />
                             Alignment
                           </label>
                           <div className="flex gap-1">
@@ -1609,7 +1609,7 @@ export default function InvitationDesigner() {
                               onClick={() => updateLayer(selectedLayerIndex!, { textAlign: 'left' })}
                               className={`flex-1 py-1.5 rounded-lg text-[10px] font-medium transition flex items-center justify-center gap-1 ${
                                 (selectedLayer.textAlign || 'left') === 'left'
-                                  ? 'bg-brandbg text-white'
+                                  ? 'bg-brand-soft text-white'
                                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                               }`}
                             >
@@ -1619,7 +1619,7 @@ export default function InvitationDesigner() {
                               onClick={() => updateLayer(selectedLayerIndex!, { textAlign: 'center' })}
                               className={`flex-1 py-1.5 rounded-lg text-[10px] font-medium transition flex items-center justify-center gap-1 ${
                                 selectedLayer.textAlign === 'center'
-                                  ? 'bg-brandbg text-white'
+                                  ? 'bg-brand-soft text-white'
                                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                               }`}
                             >
@@ -1629,7 +1629,7 @@ export default function InvitationDesigner() {
                               onClick={() => updateLayer(selectedLayerIndex!, { textAlign: 'right' })}
                               className={`flex-1 py-1.5 rounded-lg text-[10px] font-medium transition flex items-center justify-center gap-1 ${
                                 selectedLayer.textAlign === 'right'
-                                  ? 'bg-brandbg text-white'
+                                  ? 'bg-brand-soft text-white'
                                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                               }`}
                             >
@@ -1743,7 +1743,7 @@ export default function InvitationDesigner() {
                         <div>
                           <label className="block text-[10px] font-medium text-gray-600 mb-1">Dash</label>
                           <select
-                            className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brandring focus:border-transparent"
+                            className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                             value={selectedLayer.dashArray || 'solid'}
                             onChange={e => updateLayer(selectedLayerIndex!, { dashArray: e.target.value })}
                           >
@@ -1806,8 +1806,8 @@ export default function InvitationDesigner() {
                                 }}
                                 className={`flex h-6 items-center justify-center rounded-md border transition ${
                                   active
-                                    ? 'border-brandbg bg-brandbg text-white'
-                                    : 'border-gray-200 bg-gray-50 text-gray-300 hover:border-brandborder hover:text-brandtext'
+                                    ? 'border-brandbg bg-brand-soft text-white'
+                                    : 'border-gray-200 bg-gray-50 text-gray-300 hover:border-brand/15 hover:text-brand'
                                 }`}
                               >
                                 <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -1823,7 +1823,7 @@ export default function InvitationDesigner() {
                           max="100"
                           value={Math.round(qrX)}
                           onChange={e => setQrX(Math.min(100, Math.max(0, Number(e.target.value))))}
-                          className="w-full p-1 border border-gray-200 rounded-lg text-xs text-center focus:ring-2 focus:ring-brandring focus:border-transparent"
+                          className="w-full p-1 border border-gray-200 rounded-lg text-xs text-center focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                           placeholder="X"
                         />
                         <input
@@ -1832,7 +1832,7 @@ export default function InvitationDesigner() {
                           max="100"
                           value={Math.round(qrY)}
                           onChange={e => setQrY(Math.min(100, Math.max(0, Number(e.target.value))))}
-                          className="w-full p-1 border border-gray-200 rounded-lg text-xs text-center focus:ring-2 focus:ring-brandring focus:border-transparent"
+                          className="w-full p-1 border border-gray-200 rounded-lg text-xs text-center focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                           placeholder="Y"
                         />
                       </div>
@@ -1877,7 +1877,7 @@ export default function InvitationDesigner() {
                         onClick={() => setQrSize(preset.size)}
                         className={`flex-1 py-1 rounded-lg text-[8px] font-semibold transition ${
                           qrSize === preset.size
-                            ? 'bg-brandbg text-white'
+                            ? 'bg-brand-soft text-white'
                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                         }`}
                       >
@@ -1892,7 +1892,7 @@ export default function InvitationDesigner() {
             {/* ─── Final Card Preview ─── */}
             <div className="bg-white rounded-card shadow-sm border border-gray-100 p-3 space-y-2">
               <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
-                <Eye size={14} className="text-brandtext" /> Final Card Preview
+                <Eye size={14} className="text-brand" /> Final Card Preview
               </p>
               <p className="text-[10px] text-gray-500 leading-relaxed">
                 See exactly what a guest will receive — real fonts, layers, shadow and QR — before any card is generated.
@@ -1904,7 +1904,7 @@ export default function InvitationDesigner() {
                     value={sampleName}
                     onChange={(e) => setSampleName(e.target.value)}
                     placeholder="e.g. Juma & Amina Hassan"
-                    className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brandring focus:border-transparent"
+                    className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                   />
                 </div>
                 <div className="w-24">
@@ -1913,7 +1913,7 @@ export default function InvitationDesigner() {
                     value={sampleCardNumber}
                     onChange={(e) => setSampleCardNumber(e.target.value)}
                     placeholder="e.g. 00025"
-                    className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brandring focus:border-transparent"
+                    className="w-full p-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                   />
                 </div>
               </div>
@@ -1922,7 +1922,7 @@ export default function InvitationDesigner() {
                 <select
                   value={sampleGuestType}
                   onChange={(e) => setSampleGuestType(e.target.value)}
-                  className="w-full p-1.5 border border-gray-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-brandring focus:border-transparent"
+                  className="w-full p-1.5 border border-gray-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-brand/20 focus:border-transparent"
                 >
                   {[
                     { v: 'SINGLE', label: 'Single' },
@@ -1939,7 +1939,7 @@ export default function InvitationDesigner() {
                 type="button"
                 onClick={handlePreview}
                 disabled={previewing || !templateUrl}
-                className="w-full border-2 border-brandtext text-brandtext py-2.5 rounded-tap font-semibold hover:bg-brandbg hover:text-white transition flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+                className="w-full border-2 border-brandtext text-brand py-2.5 rounded-tap font-semibold hover:bg-brand-soft hover:text-white transition flex items-center justify-center gap-2 text-sm disabled:opacity-50"
               >
                 {previewing ? <Loader2 size={16} className="animate-spin" /> : <Eye size={16} />}
                 {previewing ? 'Rendering...' : 'Preview Final Card'}
@@ -1950,7 +1950,7 @@ export default function InvitationDesigner() {
             <button
               onClick={handleSave}
               disabled={saving || !templateUrl}
-              className="w-full bg-gradient-to-r from-brandfrom to-brand-deepto text-white py-3 rounded-tap font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition flex items-center justify-center gap-2 text-sm"
+              className="w-full bg-gradient-to-r from-brand to-brand-700 text-white py-3 rounded-tap font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition flex items-center justify-center gap-2 text-sm"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               {saving ? 'Saving...' : 'Save Design'}
@@ -1978,7 +1978,7 @@ export default function InvitationDesigner() {
                     setShowSuccessModal(false);
                     router.push(`/client/events/${eventId}`);
                   }}
-                  className="w-full bg-gradient-to-r from-brandfrom to-brand-deepto text-white py-3 rounded-tap font-bold shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
+                  className="w-full bg-gradient-to-r from-brand to-brand-700 text-white py-3 rounded-tap font-bold shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
                 >
                   <Wand size={18} />
                   Go Generate Cards
@@ -2002,7 +2002,7 @@ export default function InvitationDesigner() {
             <div className="flex items-start justify-between mb-3">
               <div>
                 <h2 className="font-display text-xl font-bold text-gray-900 flex items-center gap-2">
-                  <Eye size={18} className="text-brandtext" /> Final Card Preview
+                  <Eye size={18} className="text-brand" /> Final Card Preview
                 </h2>
                 <p className="text-xs text-gray-500 mt-1">This is exactly what a guest receives — the QR scans at check-in. No real card was generated.</p>
               </div>
@@ -2018,13 +2018,13 @@ export default function InvitationDesigner() {
               <img src={previewUrl} alt="Final card preview" className="w-full max-h-[55vh] object-contain" />
             </div>
             <div className="bg-white rounded-tap border border-gray-200 border-t-0 p-3 text-xs text-gray-600 flex items-center gap-2">
-              <User size={13} className="text-brandtext shrink-0" />
+              <User size={13} className="text-brand shrink-0" />
               Sample: {sampleName || 'Juma & Amina Hassan'} · Card #{sampleCardNumber || '00025'}
               <span className="ml-auto flex items-center gap-1.5">
                 <button
                   onClick={handlePreview}
                   disabled={previewing}
-                  className="text-brandtext font-semibold hover:underline flex items-center gap-1 disabled:opacity-50"
+                  className="text-brand font-semibold hover:underline flex items-center gap-1 disabled:opacity-50"
                 >
                   {previewing && <Loader2 size={12} className="animate-spin" />}
                   Regenerate
@@ -2033,7 +2033,7 @@ export default function InvitationDesigner() {
             </div>
             <button
               onClick={() => setPreviewUrl(null)}
-              className="mt-4 w-full bg-brandbg text-white py-2.5 rounded-tap font-semibold hover:bg-brand-deepbg transition"
+              className="mt-4 w-full bg-brand-soft text-white py-2.5 rounded-tap font-semibold hover:bg-brand-800 transition"
             >
               Done
             </button>

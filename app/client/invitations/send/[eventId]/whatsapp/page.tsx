@@ -269,7 +269,7 @@ export default function ComposeWhatsappPage() {
       {currentTpl.hasComposeFields !== false && (
         <Card className="p-5 mb-4">
         <div className="flex items-center gap-2 mb-1">
-          <Languages size={17} className="text-brandtext" />
+          <Languages size={17} className="text-brand" />
           <h2 className="font-semibold text-gray-800">Message details</h2>
         </div>
         <p className="text-xs text-gray-500 mb-4">
@@ -284,7 +284,7 @@ export default function ComposeWhatsappPage() {
                 value={effectiveVars[f.key] || ''}
                 onChange={e => setVars(v => ({ ...v, [f.key]: e.target.value }))}
                 placeholder={f.placeholder}
-                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brandring focus:border-transparent"
+                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brand/20 focus:border-transparent"
               />
             </div>
           ))}
@@ -296,7 +296,7 @@ export default function ComposeWhatsappPage() {
                 value={effectiveVars.area || ''}
                 onChange={e => setVars(v => ({ ...v, area: e.target.value }))}
                 placeholder="e.g. Tabata Kimanga - Dar es salaam"
-                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brandring focus:border-transparent"
+                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brand/20 focus:border-transparent"
               />
             </div>
           )}
@@ -308,7 +308,7 @@ export default function ComposeWhatsappPage() {
                 value={eventType}
                 onChange={e => setEventType(e.target.value)}
                 placeholder="e.g. SendOff ya Binti yao mpendwa"
-                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brandring focus:border-transparent"
+                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brand/20 focus:border-transparent"
               />
             </div>
           )}
@@ -320,7 +320,7 @@ export default function ComposeWhatsappPage() {
                 value={contact}
                 onChange={e => setContact(e.target.value)}
                 placeholder="e.g. John Pambalu: 0769999902"
-                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brandring focus:border-transparent"
+                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brand/20 focus:border-transparent"
               />
             </div>
           )}
@@ -332,7 +332,7 @@ export default function ComposeWhatsappPage() {
                 value={contact2}
                 onChange={e => setContact2(e.target.value)}
                 placeholder="e.g. Hamza Pambalu: 0655552033"
-                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brandring focus:border-transparent"
+                className="mt-1 w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brand/20 focus:border-transparent"
               />
             </div>
           )}
