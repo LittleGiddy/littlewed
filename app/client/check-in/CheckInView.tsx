@@ -214,29 +214,28 @@ const STATUS_META: Record<
   not: { label: 'Not in', chip: 'neutral', active: 'bg-gray-500 text-white border-gray-500' },
 };
 
-const SNOW_FLAKES = Array.from({ length: 28 }, (_, i) => ({
+const SNOW_FLAKES = Array.from({ length: 36 }, (_, i) => ({
   id: i,
-  left: (i * 37) % 100,
-  size: 4 + (i % 5) * 2,
-  delay: (i % 12) * 0.7,
-  duration: 9 + (i % 7) * 2.2,
-  opacity: 0.22 + (i % 4) * 0.1,
-  drift: (i % 2 === 0 ? 1 : -1) * (8 + (i % 5) * 5),
+  left: (i * 29) % 100,
+  size: 5 + (i % 5) * 2,
+  delay: (i % 14) * 0.6,
+  duration: 8 + (i % 7) * 1.8,
+  opacity: 0.45 + (i % 4) * 0.12,
+  drift: (i % 2 === 0 ? 1 : -1) * (10 + (i % 5) * 6),
 }));
 
 function Snowfall({ reducedMotion }: { reducedMotion: boolean }) {
   if (reducedMotion) return null;
   return (
-    <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden" aria-hidden="true">
       {SNOW_FLAKES.map((flake) => (
         <motion.span
           key={flake.id}
-          className="absolute top-[-12px] rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.8)]"
+          className="absolute top-[-14px] rounded-full bg-sky-100 ring-1 ring-white/80 shadow-[0_0_8px_rgba(186,230,253,0.9)]"
           style={{
             left: `${flake.left}%`,
             width: flake.size,
             height: flake.size,
-            opacity: flake.opacity,
           }}
           animate={{
             y: ['0vh', '105vh'],
@@ -296,6 +295,7 @@ export default function CheckInView({
   const [forceCard, setForceCard] = useState<{ count: number; total: number } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Guest | null>(null);
   const [busyAction, setBusyAction] = useState(false);
+  const [showGuestBreakdown, setShowGuestBreakdown] = useState(false);
 
   // ─── New: door-speed affordances ───────────────────────────────────
   /** Bumped on every result so the frame flash can re-trigger. */
@@ -1124,32 +1124,57 @@ export default function CheckInView({
         </AppCard>
       </div>
 
-      <AppCard>
-        <div className="flex items-start justify-between gap-4">
+      <AppCard className="!p-4">
+        <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
               Total guests
             </p>
-            <p className="mt-1 font-display text-3xl font-black leading-none text-gray-900 tabular-nums">
+            <p className="mt-1 font-display text-2xl font-black leading-none text-gray-900 tabular-nums">
               {stats.expected}
             </p>
           </div>
-          <p className="max-w-[13rem] text-right text-[11px] leading-snug text-gray-500">
-            Counts every person on DOUBLE and group cards, not just the card rows.
-          </p>
+          <button
+            type="button"
+            onClick={() => setShowGuestBreakdown((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-2 text-[12px] font-semibold text-gray-700 transition hover:bg-gray-50"
+            aria-expanded={showGuestBreakdown}
+            aria-controls="guest-breakdown"
+          >
+            {showGuestBreakdown ? 'Hide details' : 'View details'}
+            <ChevronDown
+              size={14}
+              className={`transition-transform ${showGuestBreakdown ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {GUEST_TYPES.map((type) => (
-            <div key={type} className="rounded-tap bg-gray-50 px-2.5 py-2">
-              <span className="block text-[9px] font-semibold uppercase tracking-wider text-gray-400">
-                {guestTypeLabel(type)}
-              </span>
-              <span className="mt-0.5 block font-display text-base font-black leading-none text-gray-900 tabular-nums">
-                {stats.byType[type]}
-              </span>
-            </div>
-          ))}
-        </div>
+
+        <AnimatePresence initial={false}>
+          {showGuestBreakdown ? (
+            <motion.div
+              id="guest-breakdown"
+              initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="mt-3 grid grid-cols-3 gap-2 border-t border-gray-100 pt-3">
+                {GUEST_TYPES.map((type) => (
+                  <div key={type} className="rounded-tap bg-gray-50 px-2.5 py-2">
+                    <span className="block text-[9px] font-semibold uppercase tracking-wider text-gray-400">
+                      {guestTypeLabel(type)}
+                    </span>
+                    <span className="mt-0.5 block font-display text-base font-black leading-none text-gray-900 tabular-nums">
+                      {stats.byType[type]}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </AppCard>
 
       <AppSegmentedControl
