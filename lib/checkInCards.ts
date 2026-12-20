@@ -1,4 +1,11 @@
-import { cardGroupIdCount, guestTypeMaxScans } from './guestTypes';
+import {
+  GUEST_TYPES,
+  cardGroupIdCount,
+  guestRecordMaxScans,
+  guestTypeMaxScans,
+  parseGuestType,
+  type GuestTypeValue,
+} from './guestTypes';
 
 export interface CheckInCardGuest {
   id?: string;
@@ -8,6 +15,7 @@ export interface CheckInCardGuest {
   cardGroupId?: string | null;
   checkInGroupId?: string | null;
   checkInCount?: number | null;
+  checkedIn?: boolean;
 }
 
 function positive(value: number | null | undefined): number | null {
@@ -86,6 +94,88 @@ export function memberMaxScans(
   const accumulator = accumulatorFor(members);
   if (!accumulator || accumulator.id === guest.id) return total;
   return 0;
+}
+
+export interface GuestHeadcountSummary {
+  total: number;
+  arrived: number;
+  byType: Record<GuestTypeValue, number>;
+}
+
+export function summarizeGuestHeadcount(
+  guests: CheckInCardGuest[]
+): GuestHeadcountSummary {
+  const byType = {} as Record<GuestTypeValue, number>;
+  for (const type of GUEST_TYPES) byType[type] = 0;
+  let total = 0;
+  let arrived = 0;
+
+  const add = (type: GuestTypeValue, people: number, arrivedPeople: number) => {
+    byType[type] += people;
+    total += people;
+    arrived += arrivedPeople;
+  };
+
+  const cards = new Map<string, CheckInCardGuest[]>();
+  const singles: CheckInCardGuest[] = [];
+
+  for (const guest of guests) {
+    const key = cardIdentity(guest);
+    if (!key) {
+      singles.push(guest);
+      continue;
+    }
+    const members = cards.get(key);
+    if (members) members.push(guest);
+    else cards.set(key, [guest]);
+  }
+
+  for (const guest of singles) {
+    const limit = guestTypeMaxScans(guest.guestType, guest.groupTotal ?? guest.guestCount);
+    const counted = Math.max(0, guest.checkInCount || 0);
+    const arrivedPeople = counted > 0 ? Math.min(counted, limit) : guest.checkedIn ? limit : 0;
+    add(parseGuestType(guest.guestType).type, limit, arrivedPeople);
+  }
+
+  for (const members of cards.values()) {
+    const lead = members[0];
+    const limit = cardTotal(lead, members.length);
+    const type = parseGuestType(lead.guestType).type;
+    let arrivedPeople: number;
+
+    if (isCountUpCard(lead)) {
+      const counted = members.reduce(
+        (sum, member) => sum + Math.max(0, member.checkInCount || 0),
+        0
+      );
+      arrivedPeople =
+        counted > 0
+          ? Math.min(counted, limit)
+          : members.some((member) => member.checkedIn)
+            ? limit
+            : 0;
+    } else {
+      arrivedPeople = Math.min(
+        members.reduce((sum, member) => {
+          const memberLimit = guestRecordMaxScans(member, members.length);
+          const counted = Math.max(0, member.checkInCount || 0);
+          return (
+            sum +
+            (counted > 0
+              ? Math.min(counted, memberLimit)
+              : member.checkedIn
+                ? memberLimit
+                : 0)
+          );
+        }, 0),
+        limit
+      );
+    }
+
+    add(type, limit, arrivedPeople);
+  }
+
+  return { total, arrived, byType };
 }
 
 export function isCardGroup(guest: CheckInCardGuest, groupSize = 1): boolean {
