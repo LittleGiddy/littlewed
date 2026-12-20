@@ -391,6 +391,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const [searchTerm, setSearchTerm] = useState('');
   const [showBackupModal, setShowBackupModal] = useState(false);
   const [showEventQr, setShowEventQr] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
   const [allGuests, setAllGuests] = useState<Guest[]>([]);
   const [backupLoading, setBackupLoading] = useState(false);
   const [backupSearch, setBackupSearch] = useState('');
@@ -740,6 +741,76 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
       } catch { toast.error('Network error'); }
       finally { setBackupLoading(false); }
     }
+  };
+
+  const exportGuests = async (format: 'xlsx' | 'pdf') => {
+    const rows = guests.map((g, i) => ({
+      '#': i + 1,
+      Name: [g.title, g.name].filter(Boolean).join(' ').trim() || g.name,
+      Phone: g.phone || '',
+      'Card No.': g.cardNumber || '',
+      'Card Type': guestTypeLabel(g.guestType),
+      'Card Status': g.checkedIn ? 'Checked in' : 'Not checked in',
+      Channel: g.routingChannel === 'whatsapp' ? 'WhatsApp' : 'SMS',
+    }));
+    const fileBase = `${(event?.name || 'guests').replace(/[^\w\- ]+/g, '').trim() || 'guests'}-guests`;
+
+    if (format === 'xlsx') {
+      const XLSX = await import('xlsx');
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Guests');
+      XLSX.writeFile(wb, `${fileBase}.xlsx`);
+      toast.success('Excel exported');
+      return;
+    }
+
+    const { jsPDF } = await import('jspdf');
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    const margin = 36;
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const cols = ['#', 'Name', 'Phone', 'Card No.', 'Card Type', 'Card Status', 'Channel'];
+    const widths = [28, 150, 110, 60, 90, 90, 70];
+    let y = margin;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text(`${event?.name || 'Event'} - Guest List`, margin, y);
+    y += 16;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(90);
+    doc.text(`Exported ${new Date().toLocaleString()} • ${rows.length} guests`, margin, y);
+    doc.setTextColor(0);
+    y += 18;
+
+    const drawHeader = () => {
+      doc.setFillColor(13, 75, 75);
+      doc.rect(margin, y - 10, pageW - margin * 2, 18, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(255);
+      let x = margin + 4;
+      cols.forEach((c, i) => { doc.text(c, x, y + 2); x += widths[i]; });
+      doc.setTextColor(0);
+      y += 16;
+    };
+
+    drawHeader();
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    rows.forEach((row, idx) => {
+      if (y > pageH - margin) { doc.addPage(); y = margin; drawHeader(); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); }
+      if (idx % 2 === 0) { doc.setFillColor(248, 250, 250); doc.rect(margin, y - 10, pageW - margin * 2, 16, 'F'); }
+      let x = margin + 4;
+      const vals = [String(row['#']), row.Name, row.Phone, row['Card No.'], row['Card Type'], row['Card Status'], row.Channel];
+      vals.forEach((v, i) => { doc.text(String(v ?? '').slice(0, 28), x, y + 1); x += widths[i]; });
+      y += 16;
+    });
+
+    doc.save(`${fileBase}.pdf`);
+    toast.success('PDF exported');
   };
 
   const filteredBackup = useMemo(() => {
@@ -2491,7 +2562,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                     </Link>
                   </div>
 
-                  <div className="bg-white rounded-card shadow-sm border border-gray-100 overflow-hidden">
+                  <div className="bg-white rounded-card shadow-sm border border-gray-100 overflow-visible">
                     <div className="flex flex-wrap items-center gap-2 p-3 border-b border-gray-100">
                       <div className="flex-1 min-w-[120px] relative">
                         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -2528,12 +2599,30 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                             {deleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
                           </button>
                         )}
+                        <div className="relative">
+                          <button
+                            onClick={() => setShowExportMenu(v => !v)}
+                            className="p-2 text-brand hover:bg-brand/10 rounded-lg transition"
+                            title="Export guests"
+                          >
+                            <Download size={16} />
+                          </button>
+                          {showExportMenu && (
+                            <>
+                              <button type="button" className="fixed inset-0 z-10 cursor-default" aria-label="Close export menu" onClick={() => setShowExportMenu(false)} />
+                              <div className="absolute right-0 mt-2 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-20 overflow-hidden">
+                                <button onClick={() => { exportGuests('xlsx'); setShowExportMenu(false); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50">Excel (.xlsx)</button>
+                                <button onClick={() => { exportGuests('pdf'); setShowExportMenu(false); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 border-t border-gray-100">PDF (.pdf)</button>
+                              </div>
+                            </>
+                          )}
+                        </div>
                         <button
                           onClick={openBackupModal}
-                          className="p-2 text-brand hover:bg-brand/10 rounded-lg transition"
+                          className="p-2 text-gray-500 hover:text-brand rounded-lg hover:bg-gray-50 transition"
                           title="View All Guests"
                         >
-                          <Download size={16} />
+                          <Users size={16} />
                         </button>
                       </div>
                     </div>

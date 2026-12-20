@@ -11,6 +11,8 @@ import {
   CheckCircle,
   CheckCheck,
   ChevronDown,
+  Download,
+  Image as ImageIcon,
   Key,
   Loader2,
   MapPin,
@@ -28,8 +30,18 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import jsQR from 'jsqr';
-import { guestTypeBadge, guestRecordMaxScans } from '@/lib/guestTypes';
-import { cardIdentity, cardTotal, isCountUpCard } from '@/lib/checkInCards';
+import {
+  GUEST_TYPES,
+  guestTypeBadge,
+  guestRecordMaxScans,
+  guestTypeLabel,
+} from '@/lib/guestTypes';
+import {
+  cardIdentity,
+  cardTotal,
+  isCountUpCard,
+  summarizeGuestHeadcount,
+} from '@/lib/checkInCards';
 import ScanResultCard from '@/app/components/ScanResultCard';
 import { phoneMatches } from '@/lib/phone';
 import { useReducedMotion } from '@/lib/motion';
@@ -207,7 +219,7 @@ interface CheckInViewProps {
   /** Where the "Back to event" link points. Pass null to hide it. */
   backHref?: string | null;
   /** Event header supplied by the caller (staff portal) to skip an extra fetch. */
-  eventInfo?: { name: string; venue: string; date: string } | null;
+  eventInfo?: { name: string; venue: string; date: string; templateCardUrl?: string | null } | null;
 }
 
 export default function CheckInView({
@@ -230,9 +242,11 @@ export default function CheckInView({
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<'name-asc' | 'name-desc' | 'card-asc' | 'card-desc' | 'status' | 'checkin-desc'>('name-asc');
-  const [eventInfo, setEventInfo] = useState<{ name: string; venue: string; date: string } | null>(
+  const [eventInfo, setEventInfo] = useState<{ name: string; venue: string; date: string; templateCardUrl?: string | null } | null>(
     initialEventInfo ?? null
   );
+  const [showCardPreview, setShowCardPreview] = useState(false);
+  const [exportingReport, setExportingReport] = useState(false);
 
   const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null);
   const [forceCheckinGuest, setForceCheckinGuest] = useState<Guest | null>(null);
@@ -277,6 +291,7 @@ export default function CheckInView({
             day: 'numeric',
             year: 'numeric',
           }),
+          templateCardUrl: data.event.templateCardUrl || null,
         });
       }
     } catch {
@@ -303,6 +318,74 @@ export default function CheckInView({
       setLoadingGuests(false);
     }
   }, [eventId]);
+
+  const exportCheckInReport = async (format: 'xlsx' | 'pdf') => {
+    setExportingReport(true);
+    try {
+      const byCard = new Map<string, number>();
+      guests.forEach((g) => { if (g.cardGroupId) byCard.set(g.cardGroupId, (byCard.get(g.cardGroupId) || 0) + 1); });
+      const gSize = (g: Guest) => (g.cardGroupId ? (byCard.get(g.cardGroupId) || 1) : 1);
+      const rows = guests.map((g, i) => {
+        const max = maxScansFor(g, gSize(g));
+        const status = classify(g, gSize(g));
+        return {
+          '#': i + 1,
+          Name: fullName(g),
+          Phone: g.phone || '',
+          'Card No.': g.cardNumber || '',
+          Type: guestTypeLabel(g.guestType),
+          'Check-ins': `${g.checkInCount || 0}/${max}`,
+          Status: status === 'fully' ? 'Fully checked in' : status === 'partial' ? 'Partial' : 'Not checked in',
+          'Checked in at': g.checkedInAt ? new Date(g.checkedInAt).toLocaleString() : '',
+        };
+      });
+      const summary = summarizeGuestHeadcount(guests);
+      const base = `${(eventInfo?.name || 'event').replace(/[^\w\- ]+/g, '').trim() || 'event'}-checkin-report`;
+
+      if (format === 'xlsx') {
+        const XLSX = await import('xlsx');
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Check-in');
+        XLSX.writeFile(wb, `${base}.xlsx`);
+        toast.success('Check-in report exported');
+        return;
+      }
+
+      const { jsPDF } = await import('jspdf');
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const margin = 36;
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const cols = ['#', 'Name', 'Phone', 'Card No.', 'Type', 'Check-ins', 'Status', 'Checked in at'];
+      const widths = [24, 140, 100, 55, 70, 55, 90, 120];
+      let y = margin;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+      doc.text(`${eventInfo?.name || 'Event'} - Check-in Report`, margin, y); y += 16;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90);
+      doc.text(`Generated ${new Date().toLocaleString()} • Arrived ${summary.arrived}/${summary.total} • ${guests.filter((g) => classify(g, gSize(g)) === 'fully').length} fully checked in`, margin, y);
+      doc.setTextColor(0); y += 18;
+      const drawHeader = () => {
+        doc.setFillColor(13, 75, 75); doc.rect(margin, y - 10, pageW - margin * 2, 18, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(255);
+        let x = margin + 4; cols.forEach((c, i) => { doc.text(c, x, y + 2); x += widths[i]; }); doc.setTextColor(0); y += 16;
+      };
+      drawHeader(); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+      rows.forEach((row, idx) => {
+        if (y > pageH - margin) { doc.addPage(); y = margin; drawHeader(); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); }
+        if (idx % 2 === 0) { doc.setFillColor(248, 250, 250); doc.rect(margin, y - 10, pageW - margin * 2, 16, 'F'); }
+        let x = margin + 4;
+        const vals = [String(row['#']), row.Name, row.Phone, row['Card No.'], row.Type, row['Check-ins'], row.Status, row['Checked in at']];
+        vals.forEach((v, i) => { doc.text(String(v ?? '').slice(0, 26), x, y + 1); x += widths[i]; }); y += 16;
+      });
+      doc.save(`${base}.pdf`);
+      toast.success('Check-in report exported');
+    } catch {
+      toast.error('Could not export report');
+    } finally {
+      setExportingReport(false);
+    }
+  };
 
   useEffect(() => {
     void loadGuests();
@@ -802,16 +885,17 @@ export default function CheckInView({
     const partial = guests.filter((g) => classify(g, groupSizeFor(g)) === 'partial').length;
     // A WAKWE 30 counts as 30 arrivals, so progress is measured in people
     // rather than records - "arrived" is what the door staff care about.
-    const expected = guests.reduce((sum, g) => sum + maxScansFor(g, groupSizeFor(g)), 0);
-    const arrived = guests.reduce((sum, g) => sum + (g.checkInCount || 0), 0);
+    const summary = summarizeGuestHeadcount(guests);
     return {
       total,
       fully,
       partial,
       notArrived: total - fully - partial,
-      expected,
-      arrived,
-      percent: expected > 0 ? Math.round((arrived / expected) * 100) : 0,
+      expected: summary.total,
+      arrived: summary.arrived,
+      byType: summary.byType,
+      percent:
+        summary.total > 0 ? Math.round((summary.arrived / summary.total) * 100) : 0,
     };
   }, [guests, groupSizeFor]);
 
@@ -959,12 +1043,26 @@ export default function CheckInView({
 
           {/* Live arrival count - the number door staff actually watch. */}
           <div className="mt-3.5 pt-3.5 border-t border-gray-100">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[12px] font-semibold text-gray-500">Arrived</span>
-              <span className="text-[13px] text-gray-500">
-                <span className="font-display text-xl font-black text-gray-900">{stats.arrived}</span>
-                <span className="text-gray-400"> / {stats.expected}</span>
-              </span>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[12px] font-semibold text-gray-500">Arrived</span>
+                  <span className="text-[13px] text-gray-500">
+                    <span className="font-display text-xl font-black text-gray-900">{stats.arrived}</span>
+                    <span className="text-gray-400"> / {stats.expected}</span>
+                  </span>
+                </div>
+              </div>
+              {eventInfo?.templateCardUrl ? (
+                <button
+                  type="button"
+                  onClick={() => setShowCardPreview(true)}
+                  className="shrink-0 rounded-lg border border-gray-200 bg-white p-0.5 shadow-sm hover:border-brand/40 transition"
+                  title="View invitation card"
+                >
+                  <img src={eventInfo.templateCardUrl} alt="Event card" className="h-14 w-10 rounded-md object-cover" />
+                </button>
+              ) : null}
             </div>
             <div
               className="mt-2 h-2 rounded-full bg-gray-200/70 overflow-hidden"
@@ -982,6 +1080,34 @@ export default function CheckInView({
           </div>
         </AppCard>
       </div>
+
+      <AppCard>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              Total guests
+            </p>
+            <p className="mt-1 font-display text-3xl font-black leading-none text-gray-900 tabular-nums">
+              {stats.expected}
+            </p>
+          </div>
+          <p className="max-w-[13rem] text-right text-[11px] leading-snug text-gray-500">
+            Counts every person on DOUBLE and group cards, not just the card rows.
+          </p>
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {GUEST_TYPES.map((type) => (
+            <div key={type} className="rounded-tap bg-gray-50 px-2.5 py-2">
+              <span className="block text-[9px] font-semibold uppercase tracking-wider text-gray-400">
+                {guestTypeLabel(type)}
+              </span>
+              <span className="mt-0.5 block font-display text-base font-black leading-none text-gray-900 tabular-nums">
+                {stats.byType[type]}
+              </span>
+            </div>
+          ))}
+        </div>
+      </AppCard>
 
       <AppSegmentedControl
         label="Check-in view"
@@ -1279,19 +1405,25 @@ export default function CheckInView({
                 Showing {filteredGuests.length} of {stats.total}
               </span>
             )}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-[12px] border border-gray-200 rounded-tap px-2 py-1.5 bg-white focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10"
-              aria-label="Sort guests"
-            >
-              <option value="name-asc">Name A-Z</option>
-              <option value="name-desc">Name Z-A</option>
-              <option value="card-asc">Card # Asc</option>
-              <option value="card-desc">Card # Desc</option>
-              <option value="status">Status</option>
-              <option value="checkin-desc">Check-ins Desc</option>
-            </select>
+            <div className="flex items-center gap-2">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="text-[12px] border border-gray-200 rounded-tap px-2 py-1.5 bg-white focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10"
+                aria-label="Sort guests"
+              >
+                <option value="name-asc">Name A-Z</option>
+                <option value="name-desc">Name Z-A</option>
+                <option value="card-asc">Card # Asc</option>
+                <option value="card-desc">Card # Desc</option>
+                <option value="status">Status</option>
+                <option value="checkin-desc">Check-ins Desc</option>
+              </select>
+              <div className="flex items-center gap-1">
+                <button type="button" onClick={() => exportCheckInReport('xlsx')} disabled={exportingReport || guests.length === 0} className="inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold rounded-lg border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition" title="Download Excel report"><Download size={12} />Excel</button>
+                <button type="button" onClick={() => exportCheckInReport('pdf')} disabled={exportingReport || guests.length === 0} className="inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold rounded-lg border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition" title="Download PDF report"><Download size={12} />PDF</button>
+              </div>
+            </div>
           </div>
 
           <AppCard padded={false} className="overflow-hidden">

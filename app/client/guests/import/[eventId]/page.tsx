@@ -1435,14 +1435,14 @@ export default function ImportGuestsPage() {
           <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-end">
             <button
               onClick={removeFile}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
             >
               Cancel
             </button>
             <button
               onClick={handleImport}
               disabled={uploading || validCount === 0 || !!limitWarning}
-              className="px-6 py-2 bg-brand-soft text-white rounded-lg hover:bg-brand-800 disabled:opacity-50 transition flex items-center justify-center gap-2"
+              className="px-6 py-2 bg-brand text-white rounded-lg hover:bg-brand-800 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
             >
               {uploading ? (
                 <>
