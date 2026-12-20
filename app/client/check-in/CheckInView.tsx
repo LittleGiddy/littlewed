@@ -214,6 +214,48 @@ const STATUS_META: Record<
   not: { label: 'Not in', chip: 'neutral', active: 'bg-gray-500 text-white border-gray-500' },
 };
 
+const SNOW_FLAKES = Array.from({ length: 28 }, (_, i) => ({
+  id: i,
+  left: (i * 37) % 100,
+  size: 4 + (i % 5) * 2,
+  delay: (i % 12) * 0.7,
+  duration: 9 + (i % 7) * 2.2,
+  opacity: 0.22 + (i % 4) * 0.1,
+  drift: (i % 2 === 0 ? 1 : -1) * (8 + (i % 5) * 5),
+}));
+
+function Snowfall({ reducedMotion }: { reducedMotion: boolean }) {
+  if (reducedMotion) return null;
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden" aria-hidden="true">
+      {SNOW_FLAKES.map((flake) => (
+        <motion.span
+          key={flake.id}
+          className="absolute top-[-12px] rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.8)]"
+          style={{
+            left: `${flake.left}%`,
+            width: flake.size,
+            height: flake.size,
+            opacity: flake.opacity,
+          }}
+          animate={{
+            y: ['0vh', '105vh'],
+            x: [0, flake.drift, 0],
+            opacity: [0, flake.opacity, flake.opacity, 0],
+          }}
+          transition={{
+            duration: flake.duration,
+            delay: flake.delay,
+            repeat: Infinity,
+            ease: 'linear',
+            times: [0, 0.1, 0.9, 1],
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 interface CheckInViewProps {
   eventId: string | null;
   /** Where the "Back to event" link points. Pass null to hide it. */
@@ -992,7 +1034,8 @@ export default function CheckInView({
   ];
 
   return (
-    <div className="checkin-root mx-auto w-full max-w-lg space-y-4 pb-2">
+    <div className="checkin-root relative mx-auto w-full max-w-lg space-y-4 pb-2">
+      <Snowfall reducedMotion={reducedMotion} />
       {/* iOS zooms the viewport when a focused input is under 16px. Scoped to
           this page so it cannot leak into the rest of the app. */}
       <style jsx global>{`
@@ -1057,10 +1100,10 @@ export default function CheckInView({
                 <button
                   type="button"
                   onClick={() => setShowCardPreview(true)}
-                  className="shrink-0 rounded-lg border border-gray-200 bg-white p-0.5 shadow-sm hover:border-brand/40 transition"
-                  title="View invitation card"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-brand/25 bg-brand/5 px-3 py-2 text-[12px] font-semibold text-brand-700 transition hover:bg-brand/10 active:scale-[0.99]"
                 >
-                  <img src={eventInfo.templateCardUrl} alt="Event card" className="h-14 w-10 rounded-md object-cover" />
+                  <ImageIcon size={14} aria-hidden="true" />
+                  View card sample
                 </button>
               ) : null}
             </div>
@@ -1743,7 +1786,29 @@ export default function CheckInView({
         ) : null}
       </AppBottomSheet>
 
-      {/* ─── Scan result (success) ─── */}
+      <AppBottomSheet
+        open={showCardPreview && Boolean(eventInfo?.templateCardUrl)}
+        onClose={() => setShowCardPreview(false)}
+        title="Invitation card sample"
+        description={eventInfo?.name || undefined}
+        footer={
+          <AppButton variant="ghost" size="lg" fullWidth onClick={() => setShowCardPreview(false)}>
+            Cancel
+          </AppButton>
+        }
+      >
+        {eventInfo?.templateCardUrl ? (
+          <div className="overflow-hidden rounded-card border border-gray-100 bg-gray-50">
+            <img
+              src={eventInfo.templateCardUrl}
+              alt={`${eventInfo.name || 'Event'} invitation card`}
+              className="h-auto max-h-[70vh] w-full object-contain"
+            />
+          </div>
+        ) : null}
+      </AppBottomSheet>
+
+      {/* �"?�"?�"? Scan result (success) �"?�"?�"? */}
       <AnimatePresence>
         {lastScan ? (
           <ScanResultCard
