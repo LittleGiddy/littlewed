@@ -43,8 +43,8 @@ const TYPE_CONFIG = {
   },
   default: {
     Icon: Info,
-    badgeStyle: { backgroundColor: 'var(--color-gray-100)', color: 'var(--color-gray-700)' },
-    accentColor: 'var(--color-gray-400)',
+    badgeStyle: { backgroundColor: '#f3f4f6', color: '#374151' },
+    accentColor: '#9ca3af',
   },
 } as const;
 

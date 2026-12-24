@@ -1,13 +1,7 @@
-'use client';
+﻿'use client';
 
 import { smsUnits, SMS_MAX_CHARS_PER_PART } from '@/lib/sms/units';
 
-// Live "N characters · M SMS" readout for any SMS composer. Feed it the fully
-// resolved message (variables already filled with sample/typical values) so the
-// count matches what NextSMS will actually bill.
-//
-// Pass `maxParts` (e.g. MAX_SMS_PARTS_PER_GUEST for a non-bypassed tenant, or
-// null for bypassed/free accounts) to flag when the message would be rejected.
 export default function SmsCounter({
   text,
   className = '',
@@ -21,7 +15,7 @@ export default function SmsCounter({
   const over = maxParts != null && parts > maxParts;
   return (
     <span
-      className={`${className} ${over ? 'text-warn font-semibold' : ''}`}
+      className={`text-[12px] tabular-nums ${over ? 'text-warn font-semibold' : 'text-gray-500'} ${className}`.trim()}
       title={`NextSMS counts ${SMS_MAX_CHARS_PER_PART} characters per SMS${
         maxParts != null ? ` - max ${maxParts} SMS per guest on your plan` : ''
       }`}

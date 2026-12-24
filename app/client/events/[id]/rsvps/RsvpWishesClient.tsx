@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -10,6 +10,7 @@ import {
 import toast from 'react-hot-toast';
 import { confirmToast } from '@/lib/confirmToast';
 import WishBubbleList, { type WishBubble } from '@/components/WishBubbleList';
+import { AppButton, AppCard } from '@/components/ui';
 
 export interface RsvpItem {
   id: string;
@@ -175,12 +176,12 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(8.5);
         doc.setTextColor(107, 114, 128);
-        const meta = `${format(new Date(event.date), 'PPP')}  ·  ${event.venue}`;
+        const meta = `${format(new Date(event.date), 'PPP')}  Â·  ${event.venue}`;
         const metaLines = doc.splitTextToSize(meta, tableWidth);
         doc.text(metaLines, margin, y + 2);
         y += metaLines.length * 4.5 + 1;
 
-        const summary = `${rsvpRows.length} response${rsvpRows.length === 1 ? '' : 's'}  ·  ${attendingCount} attending  ·  ${declinedCount} not attending  ·  ${maybeCount} pending`;
+        const summary = `${rsvpRows.length} response${rsvpRows.length === 1 ? '' : 's'}  Â·  ${attendingCount} attending  Â·  ${declinedCount} not attending  Â·  ${maybeCount} pending`;
         doc.text(summary, margin, y + 2);
         y += 7;
 
@@ -192,7 +193,7 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
       let serial = 0;
       rsvpRows.forEach((row) => {
         serial += 1;
-        const nameLines = doc.splitTextToSize(row.guestName || '—', colWidths[1] - 6);
+        const nameLines = doc.splitTextToSize(row.guestName || 'â€”', colWidths[1] - 6);
         const rowHeight = Math.max(8, nameLines.length * 4.6 + 3);
 
         if (y + rowHeight > pageHeight - margin - 10) {
@@ -247,7 +248,7 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
         try {
           await navigator.share({
             files: [file],
-            title: `RSVPs — ${event.name}`,
+            title: `RSVPs â€” ${event.name}`,
             text: `RSVP list for ${event.name}`,
           });
           toast.success('RSVP PDF shared');
@@ -269,18 +270,18 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
-      {/* ─── Header ─── */}
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-10">
       <div className="mb-6">
         <Link
           href={`/client/events/${event.id}`}
-          className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-brand transition mb-4"
+          className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-brand transition-colors mb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand rounded-tap"
         >
           <ArrowLeft size={16} /> Back to event
         </Link>
+        <p className="text-[11px] font-bold tracking-[1.5px] text-brand uppercase mb-1.5">Responses</p>
         <h1 className="font-display text-3xl sm:text-4xl font-black text-gray-900 leading-tight">RSVPs &amp; Wishes</h1>
-        <p className="text-sm text-gray-400 mt-1">{event.name}</p>
-        <div className="flex flex-wrap gap-4 mt-2 text-sm text-gray-500">
+        <p className="text-sm text-gray-500 mt-1">{event.name}</p>
+        <div className="flex flex-wrap gap-4 mt-3 text-sm text-gray-500">
           <span className="flex items-center gap-1.5">
             <Calendar size={15} className="text-brand" />
             {format(new Date(event.date), 'PPP')}
@@ -292,41 +293,43 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
         </div>
       </div>
 
-      {/* ─── Stats ─── */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
-        <div className="bg-white rounded-tap border border-gray-100 p-4 text-center shadow-sm">
-          <p className="text-2xl font-bold text-gray-900">{rsvpRows.length}</p>
-          <p className="text-[10px] md:text-xs font-medium text-gray-400 uppercase tracking-wider">Total Responses</p>
-        </div>
-        <div className="bg-white rounded-tap border border-gray-100 p-4 text-center shadow-sm">
-          <p className="text-2xl font-bold text-success">{attendingCount}</p>
-          <p className="text-[10px] md:text-xs font-medium text-gray-400 uppercase tracking-wider">Attending</p>
-        </div>
-        <div className="bg-white rounded-tap border border-gray-100 p-4 text-center shadow-sm">
-          <p className="text-2xl font-bold text-danger">{declinedCount}</p>
-          <p className="text-[10px] md:text-xs font-medium text-gray-400 uppercase tracking-wider">Declined</p>
-        </div>
-        <div className="bg-white rounded-tap border border-gray-100 p-4 text-center shadow-sm">
-          <p className="text-2xl font-bold text-warn">{maybeCount}</p>
-          <p className="text-[10px] md:text-xs font-medium text-gray-400 uppercase tracking-wider">Maybe</p>
-        </div>
-        <div className="bg-white rounded-tap border border-gray-100 p-4 text-center shadow-sm">
-          <p className="text-2xl font-bold text-brand">{wishRows.length}</p>
-          <p className="text-[10px] md:text-xs font-medium text-gray-400 uppercase tracking-wider">Wishes</p>
-        </div>
+        <AppCard padded={false} className="p-4 text-center">
+          <p className="text-2xl font-black text-gray-900 tabular-nums">{rsvpRows.length}</p>
+          <p className="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-wider mt-0.5">Total Responses</p>
+        </AppCard>
+        <AppCard padded={false} className="p-4 text-center">
+          <p className="text-2xl font-black text-success tabular-nums">{attendingCount}</p>
+          <p className="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-wider mt-0.5">Attending</p>
+        </AppCard>
+        <AppCard padded={false} className="p-4 text-center">
+          <p className="text-2xl font-black text-danger tabular-nums">{declinedCount}</p>
+          <p className="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-wider mt-0.5">Declined</p>
+        </AppCard>
+        <AppCard padded={false} className="p-4 text-center">
+          <p className="text-2xl font-black text-warn tabular-nums">{maybeCount}</p>
+          <p className="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-wider mt-0.5">Maybe</p>
+        </AppCard>
+        <AppCard padded={false} className="p-4 text-center">
+          <p className="text-2xl font-black text-brand tabular-nums">{wishRows.length}</p>
+          <p className="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-wider mt-0.5">Wishes</p>
+        </AppCard>
       </div>
-
       {rsvpRows.length === 0 && wishRows.length === 0 && (
-        <div className="bg-white rounded-card border border-gray-100 shadow-sm py-16 text-center text-gray-400">
-          <MessageSquareHeart size={40} className="mx-auto mb-3 opacity-30" />
-          <p>No RSVPs or wishes yet.</p>
-          <p className="text-sm">Once guests open their invitation and respond, their replies will appear here.</p>
-        </div>
+        <AppCard className="py-6">
+          <div className="text-center text-gray-500 py-10">
+            <div className="w-14 h-14 rounded-blob bg-brand-soft text-brand grid place-items-center mx-auto mb-4">
+              <MessageSquareHeart size={28} />
+            </div>
+            <p className="font-semibold text-gray-900">No RSVPs or wishes yet</p>
+            <p className="text-sm text-gray-500 mt-1.5 max-w-sm mx-auto">Once guests open their invitation and respond, their replies will appear here.</p>
+          </div>
+        </AppCard>
       )}
 
-      {/* ─── RSVP list ─── */}
+      {/* â”€â”€â”€ RSVP list â”€â”€â”€ */}
       {rsvpRows.length > 0 && (
-        <div className="bg-white rounded-card shadow-sm border border-gray-100 overflow-hidden mb-8">
+        <AppCard padded={false} className="overflow-hidden mb-8">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-tap bg-brand-soft text-brand flex items-center justify-center shrink-0">
@@ -335,29 +338,29 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
               <div>
                 <p className="font-bold text-sm text-gray-800">RSVP Responses</p>
                 <p className="text-xs text-gray-400">
-                  {rsvpRows.length} response{rsvpRows.length !== 1 ? 's' : ''} · {attendingCount} attending
+                  {rsvpRows.length} response{rsvpRows.length !== 1 ? 's' : ''} Â· {attendingCount} attending
                 </p>
               </div>
             </div>
-            <button
-              type="button"
+                        <AppButton
               onClick={sharePdf}
-              disabled={sharing}
-              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-tap bg-brand text-white hover:bg-brand-800 active:bg-brand-deep transition disabled:opacity-45 disabled:pointer-events-none"
+              loading={sharing}
+              loadingText="Preparing..."
+              icon={<Share2 size={14} />}
+              size="sm"
             >
-              {sharing ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />}
-              {sharing ? 'Preparing…' : 'Share PDF'}
-            </button>
+              Share PDF
+            </AppButton>
           </div>
           <div className="divide-y divide-gray-50 max-h-[32rem] overflow-y-auto">
             {rsvpRows.map(row => {
               const chip = statusChip(row.status);
               return (
-                <div key={row.id} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-gray-50 transition">
+                <div key={row.id} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-canvas/60 transition-colors">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-gray-800 truncate">{row.guestName}</p>
-                    <p className="text-[11px] text-gray-400">
-                      {format(new Date(row.createdAt), 'MMM d, yyyy · h:mm a')} · {formatDistanceToNow(new Date(row.createdAt), { addSuffix: true })} · {row.channel === 'WHATSAPP' ? 'WhatsApp' : 'Web'}
+                    <p className="text-[11px] text-gray-500">
+                      {format(new Date(row.createdAt), 'MMM d, yyyy Â· h:mm a')} Â· {formatDistanceToNow(new Date(row.createdAt), { addSuffix: true })} Â· {row.channel === 'WHATSAPP' ? 'WhatsApp' : 'Web'}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -379,12 +382,12 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
               );
             })}
           </div>
-        </div>
+        </AppCard>
       )}
 
-      {/* ─── Wishes list ─── */}
+      {/* â”€â”€â”€ Wishes list â”€â”€â”€ */}
       {wishRows.length > 0 && (
-        <div className="bg-white rounded-card shadow-sm border border-gray-100 overflow-hidden">
+        <AppCard padded={false} className="overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-tap bg-brand-soft/[0.07] text-brand flex items-center justify-center shrink-0">
@@ -411,13 +414,14 @@ export default function RsvpWishesClient({ event, rsvps, wishes }: Props) {
                   className="mt-1 inline-flex items-center gap-1 px-1 text-[10px] font-semibold text-gray-400 hover:text-danger transition disabled:opacity-50"
                 >
                   {deletingWishId === wish.id ? <Loader2 size={11} className="animate-spin" /> : <Trash2 size={11} />}
-                  {deletingWishId === wish.id ? 'Deleting…' : 'Delete'}
+                  {deletingWishId === wish.id ? 'Deletingâ€¦' : 'Delete'}
                 </button>
               )}
             />
           </div>
-        </div>
+        </AppCard>
       )}
     </div>
   );
 }
+

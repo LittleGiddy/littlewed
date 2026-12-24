@@ -1,9 +1,10 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PartyPopper, Frown, CircleHelp } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { buttonClasses } from '@/components/ui'
 
 export default function RSVPForm({ guestId, currentStatus, primaryColor, secondaryColor }: { guestId: string; currentStatus: string; primaryColor?: string; secondaryColor?: string }) {
   const router = useRouter()
@@ -33,35 +34,47 @@ export default function RSVPForm({ guestId, currentStatus, primaryColor, seconda
     }
   }
 
+  const options = [
+    { value: 'yes', label: "Yes, I'll attend", icon: PartyPopper, active: 'bg-success text-white border-success' },
+    { value: 'no', label: 'Sadly, no', icon: Frown, active: 'bg-danger text-white border-danger' },
+    { value: 'pending', label: 'Maybe', icon: CircleHelp, active: 'bg-gray-700 text-white border-gray-700' },
+  ] as const
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <label className="block text-sm font-medium mb-3">Will you be attending?</label>
-        <div className="flex flex-wrap gap-3 sm:gap-4">
-          {['yes', 'no', 'pending'].map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setStatus(option)}
-              className={`inline-flex flex-1 min-w-[7rem] items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-full font-medium transition ${
-                status === option
-                  ? option === 'yes' ? 'bg-brand text-white' : option === 'no' ? 'bg-red-600 text-white' : 'bg-gray-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {option === 'yes' ? (<><PartyPopper size={16} /> Yes, I&apos;ll attend</>) : option === 'no' ? (<><Frown size={16} /> Sadly, no</>) : (<><CircleHelp size={16} /> Maybe</>)}
-            </button>
-          ))}
+        <p className="block text-[13px] font-semibold text-gray-700 mb-3">Will you be attending?</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {options.map((option) => {
+            const Icon = option.icon
+            const selected = status === option.value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setStatus(option.value)}
+                className={[
+                  'inline-flex min-h-[44px] items-center justify-center gap-2 px-4 py-2.5 rounded-tap border text-sm font-semibold transition-all duration-150 ease-soft',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+                  selected ? option.active : 'bg-white border-gray-200 text-gray-700 hover:border-brand/30 hover:bg-brand-50/40',
+                ].join(' ')}
+              >
+                <Icon size={16} aria-hidden="true" />
+                <span>{option.label}</span>
+              </button>
+            )
+          })}
         </div>
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full text-white py-3 rounded-lg font-semibold hover:opacity-90 transition shadow-md disabled:opacity-50"
+        className={buttonClasses({ variant: 'primary', fullWidth: true, size: 'lg', className: 'disabled:opacity-50' })}
         style={
           primaryColor && secondaryColor
-            ? { backgroundImage: `linear-gradient(to right, ${primaryColor}, ${secondaryColor})` }
+            ? { backgroundImage: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`, backgroundColor: primaryColor }
             : undefined
         }
       >

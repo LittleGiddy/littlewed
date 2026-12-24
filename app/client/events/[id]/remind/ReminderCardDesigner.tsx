@@ -218,7 +218,7 @@ export default function ReminderCardDesigner({
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
           className={`block rounded-card border-2 border-dashed p-6 text-center transition cursor-pointer ${
-            dragOver ? 'border-[#25D366] bg-[#25D366]/5' : 'border-gray-200 hover:border-[#25D366]/60 hover:bg-gray-50'
+            dragOver ? 'border-brand bg-brand-50' : 'border-gray-200 hover:border-brand/30 hover:bg-brand-50/30'
           }`}
         >
           <input
@@ -236,11 +236,11 @@ export default function ReminderCardDesigner({
             <Loader2 size={26} className="mx-auto text-brand animate-spin" />
           ) : (
             <>
-              <div className="w-12 h-12 rounded-card bg-brand-soft/[0.07] flex items-center justify-center mx-auto mb-2">
+              <div className="w-12 h-12 rounded-card bg-brand-50 flex items-center justify-center mx-auto mb-2 border border-brand/10">
                 <ImageUp size={22} className="text-brand" />
               </div>
-              <p className="text-sm font-semibold text-gray-800">Drop your card here</p>
-              <p className="text-xs text-gray-400 mt-0.5">or tap to browse · JPEG, JPG, PNG · max 1MB</p>
+              <p className="text-sm font-semibold text-gray-900">Drop your card here</p>
+              <p className="text-xs text-gray-500 mt-1">or tap to browse ? JPEG, JPG, PNG ? max 1MB</p>
             </>
           )}
         </label>
@@ -288,7 +288,7 @@ export default function ReminderCardDesigner({
             type="button"
             onClick={() => setShowToken(v => !v)}
             className={`flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition ${
-              showToken ? 'bg-[#25D366] text-white' : 'bg-white/10 text-white/70 hover:bg-white/15'
+              showToken ? 'bg-brand text-white shadow-brand-sm' : 'bg-white/10 text-white/75 hover:bg-white/15'
             }`}
           >
             <Sparkles size={12} />
@@ -298,11 +298,11 @@ export default function ReminderCardDesigner({
             <button
               type="button"
               onClick={() => setZoom(z => Math.max(0.6, Math.round((z - 0.2) * 10) / 10))}
-              className="w-7 h-7 rounded-lg bg-white/10 text-white/80 flex items-center justify-center hover:bg-white/20"
+              className="w-8 h-8 rounded-tap bg-white/10 text-white/85 flex items-center justify-center hover:bg-white/20 transition"
             >
               <Minus size={12} />
             </button>
-            <span className="text-[10px] text-white/60 tabular-nums w-9 text-center">
+            <span className="text-[10px] text-white/65 tabular-nums w-10 text-center">
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -328,11 +328,11 @@ export default function ReminderCardDesigner({
               style={{ width: `${100 * zoom}%`, maxWidth: 420, containerType: 'inline-size' }}
             >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cardUrl} alt="Reminder card" className="w-full h-auto block rounded-tap" draggable={false} />
+            <img src={cardUrl} alt="Reminder card" className="w-full h-auto block rounded-tap bg-white" draggable={false} />
 
             {/* Snap guides */}
-            {guides.x && <div className="absolute top-0 bottom-0 w-px bg-[#25D366] pointer-events-none" style={{ left: '50%' }} />}
-            {guides.y && <div className="absolute left-0 right-0 h-px bg-[#25D366] pointer-events-none" style={{ top: '50%' }} />}
+            {guides.x && <div className="absolute top-0 bottom-0 w-px bg-brand pointer-events-none" style={{ left: '50%' }} />}
+            {guides.y && <div className="absolute left-0 right-0 h-px bg-brand pointer-events-none" style={{ top: '50%' }} />}
 
             {/* The draggable name token.
                 Everything that decides where the text lands lives on THIS
@@ -356,7 +356,7 @@ export default function ReminderCardDesigner({
               tabIndex={0}
               aria-label="Drag to position the guest name"
               className={`absolute cursor-grab active:cursor-grabbing touch-none select-none whitespace-nowrap leading-none ${
-                dragging ? '' : 'hover:ring-1 hover:ring-[#25D366]/60'
+                dragging ? '' : 'hover:ring-2 hover:ring-brand/40'
               }`}
               style={{
                 top: `${design.y}%`,
@@ -384,13 +384,13 @@ export default function ReminderCardDesigner({
                   box never nudges the anchor the way padding on the text would. */}
               <span
                 className={`pointer-events-none absolute -inset-x-2 -inset-y-1 rounded-md ${
-                  showToken ? 'bg-[#25D366]/20 outline-dashed outline-1 outline-[#25D366]' : 'bg-black/20'
+                  showToken ? 'bg-brand/15 outline-dashed outline-1 outline-brand' : 'bg-black/20'
                 }`}
               />
               {showToken ? GUEST_NAME_TOKEN : (sampleName || 'Guest name')}
               {/* Grab handle */}
               <span
-                className="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] bg-[#25D366] text-white px-1.5 py-0.5 rounded-md font-semibold flex items-center gap-0.5 pointer-events-none whitespace-nowrap"
+                className="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] bg-brand text-white px-1.5 py-0.5 rounded-md font-semibold flex items-center gap-0.5 pointer-events-none whitespace-nowrap shadow-sm"
               >
                 <GripVertical size={9} /> name
               </span>
@@ -399,7 +399,7 @@ export default function ReminderCardDesigner({
           </div>
         </div>
 
-        <p className="text-[10px] text-white/45 text-center mt-2">
+        <p className="text-[11px] text-white/55 text-center mt-2.5">
           Drag the name to position it · tap “{GUEST_NAME_TOKEN}” to preview the token
         </p>
       </div>
@@ -413,8 +413,8 @@ export default function ReminderCardDesigner({
             onClick={() => patch({ y: q.y })}
             className={`flex-1 py-2 rounded-tap text-[11px] font-semibold transition ${
               Math.abs(design.y - q.y) < 1
-                ? 'bg-brand-soft text-white'
-                : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-300'
+                ? 'bg-brand text-white shadow-brand-sm'
+                : 'bg-white border border-gray-200 text-gray-600 hover:border-brand/30 hover:bg-brand-50/40'
             }`}
           >
             {q.label}
@@ -423,13 +423,13 @@ export default function ReminderCardDesigner({
       </div>
 
       {/* Style controls */}
-      <div className="space-y-3 bg-white rounded-card border border-gray-100 p-3">
+      <div className="space-y-3 bg-white rounded-card border border-gray-200/80 shadow-elev-1 p-3 sm:p-4">
         <div>
           <label className="block text-[11px] font-medium text-gray-500 mb-1">Font</label>
           <select
             value={design.font}
             onChange={(e) => patch({ font: e.target.value })}
-            className="w-full p-2.5 border border-gray-200 rounded-tap text-sm bg-white focus:ring-2 focus:ring-brand/20 focus:border-transparent"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-tap text-sm bg-white transition-all duration-150 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
           >
             {REMINDER_FONTS.map((f) => (
               <option key={f} value={f} style={{ fontFamily: `'${f}', Georgia, serif` }}>{f}</option>
@@ -448,7 +448,7 @@ export default function ReminderCardDesigner({
             max={90}
             value={design.size}
             onChange={(e) => patch({ size: Number(e.target.value) })}
-            className="w-full accent-brandaccent"
+            className="w-full accent-[var(--color-brand)]"
           />
         </div>
 
@@ -462,8 +462,8 @@ export default function ReminderCardDesigner({
                 onClick={() => patch({ align: a })}
                 className={`py-2 rounded-tap text-[11px] font-semibold capitalize transition ${
                   design.align === a
-                    ? 'bg-brand-soft text-white'
-                    : 'bg-gray-50 border border-gray-200 text-gray-600'
+                    ? 'bg-brand text-white shadow-brand-sm'
+                    : 'bg-white border border-gray-200 text-gray-600 hover:border-brand/30 hover:bg-brand-50/40'
                 }`}
               >
                 {a}
@@ -481,14 +481,14 @@ export default function ReminderCardDesigner({
           <button
             type="button"
             onClick={() => onChange({ cardUrl, design: { ...DEFAULT_REMINDER_DESIGN, x: design.x, y: design.y, font: design.font, color: design.color } })}
-            className="px-3 border border-gray-200 rounded-tap text-gray-500 hover:border-gray-300 flex items-center gap-1.5 text-xs font-semibold"
+            className="min-h-[40px] px-3 border border-gray-200 rounded-tap text-gray-600 hover:border-brand/30 hover:text-brand hover:bg-brand-50/40 transition flex items-center gap-1.5 text-xs font-semibold"
           >
             <RotateCcw size={13} /> Reset
           </button>
           <button
             type="button"
             onClick={() => { onChange({ cardUrl: null, design: DEFAULT_REMINDER_DESIGN }); toast.success('Card removed'); }}
-            className="ml-auto px-3 border border-gray-200 rounded-tap text-gray-500 hover:text-danger hover:border-danger-border flex items-center gap-1.5 text-xs font-semibold"
+            className="ml-auto min-h-[40px] px-3 border border-danger-border rounded-tap text-danger bg-white hover:bg-danger-soft transition flex items-center gap-1.5 text-xs font-semibold"
           >
             <Trash2 size={13} /> Remove
           </button>

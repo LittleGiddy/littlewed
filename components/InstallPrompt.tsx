@@ -127,7 +127,7 @@ export default function InstallPrompt() {
           <button
             onClick={install}
             disabled={installing}
-            className="inline-flex items-center gap-1.5 bg-brand-soft text-white text-xs font-bold px-3.5 py-2 rounded-tap hover:bg-brand-800 transition disabled:opacity-60 flex-shrink-0"
+            className="inline-flex items-center gap-1.5 bg-brand text-white text-xs font-bold px-3.5 py-2 rounded-tap hover:bg-brand-800 transition disabled:opacity-60 flex-shrink-0"
           >
             <ArrowDownToLine size={13} />
             {installing ? 'Installing…' : 'Install'}
@@ -147,7 +147,7 @@ export default function InstallPrompt() {
         <button
           onClick={install}
           disabled={installing}
-          className="inline-flex items-center gap-1.5 bg-brand-soft text-white text-xs font-bold px-3.5 py-2 rounded-tap hover:bg-brand-800 transition disabled:opacity-60 flex-shrink-0"
+          className="inline-flex items-center gap-1.5 bg-brand text-white text-xs font-bold px-3.5 py-2 rounded-tap hover:bg-brand-800 transition disabled:opacity-60 flex-shrink-0"
         >
           {ios ? <Smartphone size={13} /> : <ArrowDownToLine size={13} />}
           {installing ? 'Installing…' : ios ? 'How' : 'Install'}

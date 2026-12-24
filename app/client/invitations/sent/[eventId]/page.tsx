@@ -194,7 +194,7 @@ export default function SentInvitationsPage() {
       <FlowHeader backUrl={`/client/invitations/send/${id}`} title="Sent invitations" subtitle={event?.name} />
       <FlowSteps current={3} />
 
-      {/* ─── Stats ─── */}
+      
       <div className="grid grid-cols-2 gap-3 mb-5">
         <Card className="p-4">
           <div className="flex items-center justify-between">
@@ -224,7 +224,7 @@ export default function SentInvitationsPage() {
         </div>
       )}
 
-      {/* ─── Channel tabs + Resend all ─── */}
+      
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-1 bg-gray-100 rounded-full p-1 w-max">
           <button
@@ -234,7 +234,7 @@ export default function SentInvitationsPage() {
               tab === 'whatsapp' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'
             }`}
           >
-            <MessageCircle size={12} className="text-successtext" /> WhatsApp · {whatsappSent.length}
+            <MessageCircle size={12} className="text-success" /> WhatsApp · {whatsappSent.length}
           </button>
           <button
             type="button"
@@ -251,7 +251,7 @@ export default function SentInvitationsPage() {
             type="button"
             onClick={handleResendAll}
             disabled={sendingAll || (!bypassPayment && credits !== null && credits < list.length * RESEND_COST)}
-            className="flex-shrink-0 px-3.5 py-2 bg-brand-soft text-white rounded-tap text-xs font-semibold hover:bg-brand-800 transition disabled:opacity-40 flex items-center gap-1.5"
+            className="flex-shrink-0 px-3.5 py-2 bg-brand text-white rounded-tap text-xs font-semibold hover:bg-brand-800 transition disabled:opacity-40 flex items-center gap-1.5"
             title={
               bypassPayment
                 ? 'Resend all guests on this channel'
@@ -301,7 +301,7 @@ export default function SentInvitationsPage() {
                   type="button"
                   onClick={() => handleResend(guest, tab)}
                   disabled={sendingId === guest.id || (!bypassPayment && credits !== null && credits < RESEND_COST)}
-                  className="flex-shrink-0 w-9 h-9 rounded-tap bg-brand-soft text-white flex items-center justify-center hover:bg-brand-800 transition disabled:opacity-40"
+                  className="flex-shrink-0 w-9 h-9 rounded-tap bg-brand text-white flex items-center justify-center hover:bg-brand-800 transition disabled:opacity-40"
                   title={
                     bypassPayment
                       ? 'Resend invitation (unlimited)'

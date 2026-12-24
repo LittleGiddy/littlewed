@@ -1121,7 +1121,7 @@ export default function InvitationDesigner() {
         <div className="flex gap-1 sm:gap-2 flex-wrap">
           <button
             onClick={() => setShowGrid(!showGrid)}
-            className={`p-1.5 sm:p-2 rounded-lg transition ${showGrid ? 'bg-brand-soft text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            className={`p-1.5 sm:p-2 rounded-lg transition ${showGrid ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
             title="Toggle grid"
           >
             <Grid size={16} className="sm:text-lg" />
@@ -1159,7 +1159,7 @@ export default function InvitationDesigner() {
             <ImageIcon size={16} className="sm:text-lg text-brand" /> Choose a Template
           </h2>
           <div className="flex gap-2 flex-wrap">
-            <label className="cursor-pointer bg-brand-soft text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-brand-800 transition flex items-center gap-1.5 sm:gap-2">
+            <label className="cursor-pointer bg-brand text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-brand-800 transition flex items-center gap-1.5 sm:gap-2">
               <Upload size={14} /> Upload
               <input 
                 type="file" 
@@ -1384,25 +1384,25 @@ export default function InvitationDesigner() {
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   onClick={addGuestNameLayer}
-                  className="bg-brand-soft text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
+                  className="bg-brand text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
                 >
                   <User size={12} /> Guest Name
                 </button>
                 <button
                   onClick={addGuestTitleLayer}
-                  className="bg-brand-soft text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
+                  className="bg-brand text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
                 >
                   <UserCheck size={12} /> Title
                 </button>
                 <button
                   onClick={addGuestTypeLayer}
-                  className="bg-brand-soft text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
+                  className="bg-brand text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
                 >
                   <Users size={12} /> Guest Type
                 </button>
                 <button
                   onClick={addCardNumberLayer}
-                  className="bg-brand-soft text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
+                  className="bg-brand text-white px-2 py-1.5 rounded-lg text-[10px] font-semibold hover:bg-brand-800 transition flex items-center justify-center gap-1"
                 >
                   <Hash size={12} /> Card No.
                 </button>
@@ -1609,7 +1609,7 @@ export default function InvitationDesigner() {
                               onClick={() => updateLayer(selectedLayerIndex!, { textAlign: 'left' })}
                               className={`flex-1 py-1.5 rounded-lg text-[10px] font-medium transition flex items-center justify-center gap-1 ${
                                 (selectedLayer.textAlign || 'left') === 'left'
-                                  ? 'bg-brand-soft text-white'
+                                  ? 'bg-brand text-white'
                                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                               }`}
                             >
@@ -1619,7 +1619,7 @@ export default function InvitationDesigner() {
                               onClick={() => updateLayer(selectedLayerIndex!, { textAlign: 'center' })}
                               className={`flex-1 py-1.5 rounded-lg text-[10px] font-medium transition flex items-center justify-center gap-1 ${
                                 selectedLayer.textAlign === 'center'
-                                  ? 'bg-brand-soft text-white'
+                                  ? 'bg-brand text-white'
                                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                               }`}
                             >
@@ -1629,7 +1629,7 @@ export default function InvitationDesigner() {
                               onClick={() => updateLayer(selectedLayerIndex!, { textAlign: 'right' })}
                               className={`flex-1 py-1.5 rounded-lg text-[10px] font-medium transition flex items-center justify-center gap-1 ${
                                 selectedLayer.textAlign === 'right'
-                                  ? 'bg-brand-soft text-white'
+                                  ? 'bg-brand text-white'
                                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                               }`}
                             >
@@ -1806,7 +1806,7 @@ export default function InvitationDesigner() {
                                 }}
                                 className={`flex h-6 items-center justify-center rounded-md border transition ${
                                   active
-                                    ? 'border-brandbg bg-brand-soft text-white'
+                                    ? 'border-brandbg bg-brand text-white'
                                     : 'border-gray-200 bg-gray-50 text-gray-300 hover:border-brand/15 hover:text-brand'
                                 }`}
                               >
@@ -1877,7 +1877,7 @@ export default function InvitationDesigner() {
                         onClick={() => setQrSize(preset.size)}
                         className={`flex-1 py-1 rounded-lg text-[8px] font-semibold transition ${
                           qrSize === preset.size
-                            ? 'bg-brand-soft text-white'
+                            ? 'bg-brand text-white'
                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                         }`}
                       >
@@ -1939,7 +1939,7 @@ export default function InvitationDesigner() {
                 type="button"
                 onClick={handlePreview}
                 disabled={previewing || !templateUrl}
-                className="w-full border-2 border-brandtext text-brand py-2.5 rounded-tap font-semibold hover:bg-brand-soft hover:text-white transition flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+                className="w-full border-2 border-brandtext text-brand py-2.5 rounded-tap font-semibold hover:bg-brand hover:text-white transition flex items-center justify-center gap-2 text-sm disabled:opacity-50"
               >
                 {previewing ? <Loader2 size={16} className="animate-spin" /> : <Eye size={16} />}
                 {previewing ? 'Rendering...' : 'Preview Final Card'}
@@ -2033,7 +2033,7 @@ export default function InvitationDesigner() {
             </div>
             <button
               onClick={() => setPreviewUrl(null)}
-              className="mt-4 w-full bg-brand-soft text-white py-2.5 rounded-tap font-semibold hover:bg-brand-800 transition"
+              className="mt-4 w-full bg-brand text-white py-2.5 rounded-tap font-semibold hover:bg-brand-800 transition"
             >
               Done
             </button>

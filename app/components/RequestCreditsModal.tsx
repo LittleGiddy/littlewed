@@ -146,7 +146,7 @@ export default function RequestCreditsModal({
                   }`}
                 >
                   {p.badge && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[8.5px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap bg-coral/10 text-white">
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[8.5px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap bg-coral text-white">
                       {p.badge}
                     </span>
                   )}

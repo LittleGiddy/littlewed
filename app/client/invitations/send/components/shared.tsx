@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Loader2, Phone, MessageCircle, Check } from 'lucide-react';
 import { guestTypeLabel } from '@/lib/guestTypes';
 import AppChip from '@/components/ui/AppChip';
+import { AppCard } from '@/components/ui';
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -217,7 +218,7 @@ export const FLOW_STEPS = [
 
 export function FlowSteps({ current }: { current: number }) {
   return (
-    <div className="mb-5 flex w-full items-center gap-1 rounded-full border border-gray-100 bg-white/80 p-1.5 shadow-elev-1 backdrop-blur">
+    <div className="mb-6 flex w-full items-center gap-1 rounded-2xl border border-gray-200/80 bg-white p-1.5 shadow-elev-1">
       {FLOW_STEPS.map((s, i) => {
         const stepNum = i + 1;
         const isDone = stepNum < current;
@@ -225,8 +226,8 @@ export function FlowSteps({ current }: { current: number }) {
         return (
           <div key={s.label} className="flex min-w-0 flex-1 items-center gap-1">
             <div
-              className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-1.5 transition-all duration-200 ease-soft ${
-                isActive ? 'bg-brand text-white shadow-sm' : ''
+              className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition-all duration-200 ease-soft ${
+                isActive ? 'bg-brand text-white shadow-brand-sm' : isDone ? 'bg-brand-soft/60' : ''
               }`}
             >
               <span
@@ -234,7 +235,7 @@ export function FlowSteps({ current }: { current: number }) {
                   isActive
                     ? 'bg-white/20 text-white'
                     : isDone
-                      ? 'bg-success text-white'
+                      ? 'bg-brand text-white'
                       : 'bg-gray-100 text-gray-400'
                 }`}
               >
@@ -242,14 +243,14 @@ export function FlowSteps({ current }: { current: number }) {
               </span>
               <span
                 className={`truncate text-[11px] font-semibold ${
-                  isActive ? 'text-white' : isDone ? 'text-success' : 'text-gray-400'
+                  isActive ? 'text-white' : isDone ? 'text-brand' : 'text-gray-400'
                 }`}
               >
                 {s.label}
               </span>
             </div>
             {i < FLOW_STEPS.length - 1 && (
-              <span className={`h-px w-2 shrink-0 ${isDone ? 'bg-success/40' : 'bg-gray-200'}`} />
+              <span className={`h-px w-2 shrink-0 ${isDone ? 'bg-brand/30' : 'bg-gray-200'}`} />
             )}
           </div>
         );
@@ -270,19 +271,20 @@ export function FlowHeader({
   subtitle?: string;
 }) {
   return (
-    <div className="mb-5 flex items-center gap-3">
+    <div className="mb-5 flex items-start gap-3">
       <Link
         href={backUrl}
         aria-label="Go back"
-        className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-tap border border-gray-200 bg-white text-gray-600 shadow-elev-1 transition-all duration-150 ease-soft hover:border-brand/30 hover:text-brand active:scale-95"
+        className="mt-0.5 grid h-11 w-11 flex-shrink-0 place-items-center rounded-tap border border-gray-200 bg-white text-gray-600 shadow-elev-1 transition-all duration-150 ease-soft hover:border-brand/30 hover:bg-brand-soft/40 hover:text-brand active:scale-95"
       >
         <ArrowLeft size={18} />
       </Link>
-      <div className="min-w-0 flex-1">
-        <h1 className="truncate font-display text-[22px] font-black leading-tight text-gray-900 sm:text-2xl">
+      <div className="min-w-0 flex-1 pt-0.5">
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-brand/70">Invitations</p>
+        <h1 className="truncate font-display text-[24px] font-black leading-tight tracking-tight text-gray-900 sm:text-[28px]">
           {title}
         </h1>
-        {subtitle && <p className="mt-0.5 truncate text-xs text-gray-500">{subtitle}</p>}
+        {subtitle && <p className="mt-1 truncate text-[13px] text-gray-500">{subtitle}</p>}
       </div>
     </div>
   );
@@ -295,11 +297,11 @@ export function VariableChip({ variable, onInsert }: { variable: { key: string; 
     <button
       type="button"
       onClick={onInsert}
-      className="flex min-h-8 items-center gap-1.5 text-[11px] bg-white border border-brand/20 px-2.5 py-1.5 rounded-full transition-all duration-150 ease-soft hover:border-brand/40 hover:bg-brand-soft active:scale-[0.98]"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-brand/15 bg-brand-soft/50 px-3 py-1.5 text-[11px] transition-all duration-150 ease-soft hover:border-brand/30 hover:bg-brand-soft active:scale-[0.98]"
       title={`${variable.label}: ${variable.example}`}
     >
-      <code className="text-brand font-mono font-semibold">{variable.key}</code>
-      <span className="text-gray-400 text-[9px]">+</span>
+      <code className="font-mono font-semibold text-brand">{variable.key}</code>
+      <span className="text-[9px] font-bold text-brand/50">+</span>
     </button>
   );
 }
@@ -318,9 +320,11 @@ export function Card({ children, className = '' }: { children: React.ReactNode; 
 
 export function LoadingState({ label = 'Loading...' }: { label?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
-      <Loader2 size={28} className="animate-spin text-brand" />
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-6">
+      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-soft">
+        <Loader2 size={24} className="animate-spin text-brand" />
+      </div>
+      <p className="text-sm font-medium text-gray-500">{label}</p>
     </div>
   );
 }
@@ -336,7 +340,7 @@ export function ChannelBadge({ channel }: { channel: string }) {
     );
   }
   return (
-    <AppChip tone="neutral" icon={<Phone size={11} />}>
+    <AppChip tone="brand" icon={<Phone size={11} />}>
       SMS
     </AppChip>
   );
@@ -399,44 +403,48 @@ export function SendProgressCard({
   const accent = isWa ? '#25D366' : '#0D4B4B';
 
   return (
-    <div className="rounded-card bg-brand-soft/60 border border-brand/15 p-4">
-      <div className="flex items-center justify-between gap-3 text-xs font-semibold text-gray-800">
-        <span className="flex items-center gap-1.5">
-          <Loader2 size={13} className="animate-spin" style={{ color: accent }} />
-          Sending {total} {isWa ? 'WhatsApp' : 'SMS'} invitation{total === 1 ? '' : 's'}…
+    <div className={`rounded-card border p-4 shadow-elev-1 ${isWa ? 'border-whatsapp/20 bg-[#f3fbf6]' : 'border-brand/15 bg-brand-soft/50'}`}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white shadow-sm">
+            <Loader2 size={14} className="animate-spin" style={{ color: accent }} />
+          </span>
+          Sending {total} {isWa ? 'WhatsApp' : 'SMS'} invitation{total === 1 ? '' : 's'}
         </span>
-        <span className="tabular-nums text-gray-600">~{processed} of {total}</span>
+        <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold tabular-nums text-gray-600 shadow-sm">
+          ~{processed} of {total}
+        </span>
       </div>
-      <div className="mt-2.5 h-2 rounded-full bg-white border border-gray-200 overflow-hidden">
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/80 ring-1 ring-black/5">
         <div
           className="h-full rounded-full transition-all duration-300"
-          style={{ width: `${Math.max(2, percent)}%`, backgroundColor: accent }}
+          style={{ width: `${Math.max(3, percent)}%`, backgroundColor: accent }}
         />
       </div>
-      <p className={`mt-2 text-[11px] font-medium ${isWa ? 'text-success' : 'text-brand'}`}>
-        {status} <span className="text-gray-400 tabular-nums">({percent}%)</span>
+      <p className={`mt-2.5 text-xs font-semibold ${isWa ? 'text-success' : 'text-brand'}`}>
+        {status} <span className="font-medium text-gray-400 tabular-nums">({percent}%)</span>
       </p>
-      <p className="mt-1.5 text-[11px] text-gray-500 leading-relaxed">
+      <p className="mt-1.5 text-[11px] leading-relaxed text-gray-500">
         {isWa
-          ? 'Invitations go out in small groups with built-in pauses so WhatsApp never blocks your number. Please keep this screen open so the batch isn\u2019t interrupted.'
+          ? 'Invitations go out in small groups with built-in pauses so WhatsApp never blocks your number. Please keep this screen open until it finishes.'
           : 'Invitations go out in small groups with short pauses so the SMS gateway never rejects you. Please keep this screen open until it finishes.'}
       </p>
-      {note && <p className="mt-1.5 text-[11px] text-gray-500 leading-relaxed">{note}</p>}
+      {note && <p className="mt-2 rounded-xl bg-white/70 px-3 py-2 text-[11px] leading-relaxed text-gray-600">{note}</p>}
     </div>
   );
 }
 
 export function NeedCardsBanner({ count }: { count: number }) {
   return (
-    <div className="rounded-card border border-warn-border bg-warn-soft px-4 py-3 flex items-start gap-3">
-      <div className="w-8 h-8 rounded-full bg-warn/15 flex items-center justify-center text-warn font-bold flex-shrink-0 tabular-nums">
+    <div className="flex items-start gap-3 rounded-card border border-warn-border bg-warn-soft px-4 py-3.5">
+      <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-warn/10 text-sm font-bold tabular-nums text-warn">
         {count}
       </div>
-      <div>
-        <p className="text-sm font-semibold text-warn">Cards not generated yet</p>
-        <p className="text-xs text-warn/90">
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-gray-900">Cards not generated yet</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
           {count} guest{count === 1 ? '' : 's'} need a pass-code card before their invitation can be sent. Missing
-          cards are generated automatically when you send — just make sure the card design is final first.
+          cards are generated automatically when you send — make sure the card design is final first.
         </p>
       </div>
     </div>

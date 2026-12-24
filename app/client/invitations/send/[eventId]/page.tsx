@@ -24,7 +24,7 @@ import {
   LoadingState,
   NeedCardsBanner,
 } from '../components/shared';
-import { AppButton, AppEmptyState, AppChip } from '@/components/ui';
+import { AppButton, AppCard, AppEmptyState } from '@/components/ui';
 import { motionEase, motionDuration, useReducedMotion } from '@/lib/motion';
 
 type Channel = 'sms' | 'whatsapp';
@@ -94,7 +94,7 @@ export default function SendChannelPickerPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-5 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-2xl px-4 py-5 sm:px-6 sm:py-8">
       <FlowHeader
         backUrl={`/client/events/${eventId}`}
         title="Send Invitations"
@@ -158,28 +158,32 @@ export default function SendChannelPickerPage() {
       )}
 
       {!bypassPayment && anyGuests && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-card border border-brand/15 bg-brand-soft/70 px-4 py-3">
-          <ShieldCheck size={16} className="mt-0.5 flex-shrink-0 text-brand" />
-          <p className="text-xs leading-relaxed text-gray-600">
-            <span className="font-semibold text-gray-800">Your plan protects against duplicates.</span> Each guest can
-            receive <span className="font-semibold">one invite per channel</span> (SMS and WhatsApp are separate). Failed
+        <div className="mb-4 flex items-start gap-3 rounded-card border border-brand/15 bg-brand-soft/60 px-4 py-3.5">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-sm">
+            <ShieldCheck size={16} />
+          </div>
+          <p className="text-[13px] leading-relaxed text-gray-600">
+            <span className="font-semibold text-gray-900">Your plan protects against duplicates.</span> Each guest can
+            receive <span className="font-semibold text-gray-800">one invite per channel</span> (SMS and WhatsApp are separate). Failed
             sends stay pending so you can safely retry them.
           </p>
         </div>
       )}
 
       {bypassPayment && anyGuests && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-card border border-success/20 bg-success-soft px-4 py-3">
-          <ShieldCheck size={16} className="mt-0.5 flex-shrink-0 text-success" />
-          <p className="text-xs leading-relaxed text-gray-600">
-            <span className="font-semibold text-gray-800">Unlimited-send mode.</span> Send or resend any guest anytime on
+        <div className="mb-4 flex items-start gap-3 rounded-card border border-success/20 bg-success-soft px-4 py-3.5">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-success shadow-sm">
+            <ShieldCheck size={16} />
+          </div>
+          <p className="text-[13px] leading-relaxed text-gray-600">
+            <span className="font-semibold text-gray-900">Unlimited-send mode.</span> Send or resend any guest anytime on
             either channel — no per-guest limits, and failed sends stay retryable.
           </p>
         </div>
       )}
 
       {!anyGuests ? (
-        <div className="rounded-[24px] border border-gray-200 bg-white shadow-elev-1">
+        <AppCard className="overflow-hidden">
           <AppEmptyState
             icon={<Inbox size={24} />}
             title="No guests yet"
@@ -194,15 +198,15 @@ export default function SendChannelPickerPage() {
               </AppButton>
             }
           />
-        </div>
+        </AppCard>
       ) : (
         <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-4">
           <motion.div variants={fadeUp} className="flex items-end justify-between gap-3 px-1">
             <div>
-              <h3 className="text-sm font-bold text-gray-900">Choose a channel</h3>
-              <p className="text-[11px] text-gray-500">You can use both — each guest gets one invite per channel.</p>
+              <h3 className="text-[15px] font-semibold text-gray-900">Choose a channel</h3>
+              <p className="mt-0.5 text-xs text-gray-500">You can use both — each guest gets one invite per channel.</p>
             </div>
-            <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold text-gray-500">
+            <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[10px] font-semibold text-brand">
               Step 1 of 3
             </span>
           </motion.div>

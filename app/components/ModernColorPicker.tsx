@@ -336,7 +336,7 @@ export default function ModernColorPicker({
                   <button
                     type="button"
                     onClick={pickFromScreen}
-                    className="p-1.5 rounded-md bg-gray-100 text-gray-600 hover:bg-brand-soft hover:text-white transition"
+                    className="p-1.5 rounded-md bg-gray-100 text-gray-600 hover:bg-brand hover:text-white transition"
                     title="Pick color from screen"
                   >
                     <Pipette size={14} />

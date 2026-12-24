@@ -179,7 +179,7 @@ export default function PushManager() {
             <div className="flex items-center gap-2 mt-3">
               <button
                 onClick={requestPermission}
-                className="inline-flex items-center gap-1.5 bg-brand-soft text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-brand-800 transition"
+                className="inline-flex items-center gap-1.5 bg-brand text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-brand-800 transition"
               >
                 <BellRing size={13} /> Enable
               </button>

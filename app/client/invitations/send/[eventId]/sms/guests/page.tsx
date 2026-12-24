@@ -6,6 +6,7 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Search, CheckCircle2, RefreshCw, AlertTriangle, Phone, Inbox, Users, ShieldCheck } from 'lucide-react';
+import { AppButton, AppEmptyState, AppSegmentedControl } from '@/components/ui';
 import {
   SendGuest,
   SendResult,
@@ -171,28 +172,33 @@ export default function SmsGuestsPage() {
   if (loading || !draftsReady) return <LoadingState label="Loading guests..." />;
 
   return (
-    <div className="max-w-lg mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div className="mx-auto max-w-2xl px-4 py-5 sm:px-6 sm:py-8">
       <FlowHeader backUrl={`/client/invitations/send/${id}/sms`} title="Choose guests" subtitle={event?.name} />
       <FlowSteps current={3} />
 
-      {/* ─── Summary + action ─── */}
-      <Card className="p-4 mb-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs text-gray-500">Sending via</p>
-            <p className="font-semibold text-gray-900 text-sm flex items-center gap-1.5">
-              <Phone size={14} className="text-gray-600" /> SMS · {selected.size} selected
-            </p>
+      
+            <Card className="mb-4 p-4 sm:p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+              <Phone size={18} />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">Sending via SMS</p>
+              <p className="mt-0.5 text-sm font-semibold text-gray-900">{selected.size} guest{selected.size === 1 ? '' : 's'} selected</p>
+              <p className="mt-0.5 text-xs text-gray-500">Only guests with a card and no prior SMS are listed.</p>
+            </div>
           </div>
-          <button
-            type="button"
+          <AppButton
+            variant="primary"
             onClick={handleSend}
             disabled={selected.size === 0 || sending}
-            className="px-5 py-2.5 bg-brand-soft text-white rounded-tap font-semibold text-sm hover:bg-brand-800 transition disabled:opacity-40 flex items-center gap-2"
+            loading={sending}
+            icon={<Send size={15} />}
+            className="w-full sm:w-auto"
           >
-            {sending ? <RefreshCw size={15} className="animate-spin" /> : <Send size={15} />}
-            {sending ? 'Sending…' : 'Send'}
-          </button>
+            {sending ? 'Sending…' : `Send${selected.size > 0 ? ` (${selected.size})` : ''}`}
+          </AppButton>
         </div>
       </Card>
 
@@ -208,27 +214,17 @@ export default function SmsGuestsPage() {
         </div>
       )}
 
-      {/* ─── View toggle ─── */}
-      <div className="flex items-center gap-1 bg-gray-100 rounded-full p-1 mb-4 w-max">
-        <button
-          type="button"
-          onClick={() => setView('pending')}
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold transition ${
-            view === 'pending' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'
-          }`}
-        >
-          To send {pendingPool.length}
-        </button>
-        <button
-          type="button"
-          onClick={() => setView('failed')}
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${
-            view === 'failed' ? 'bg-warn-soft0/15 text-warn' : 'text-gray-500'
-          }`}
-        >
-          <AlertTriangle size={12} className={view === 'failed' ? 'text-warn' : ''} />
-          Retry {failed.length}
-        </button>
+      
+            <div className="mb-4">
+        <AppSegmentedControl
+          label="Guest list view"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'pending', label: `To send (${pendingPool.length})` },
+            { value: 'failed', label: `Retry (${failed.length})` },
+          ]}
+        />
       </div>
 
       {view === 'failed' ? (
@@ -286,7 +282,7 @@ export default function SmsGuestsPage() {
                             type="button"
                             onClick={() => handleRetryOne(guest)}
                             disabled={sending}
-                            className="flex-shrink-0 w-9 h-9 rounded-full bg-brand-soft text-white flex items-center justify-center hover:bg-brand-800 transition disabled:opacity-40"
+                            className="flex-shrink-0 w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center hover:bg-brand-800 transition disabled:opacity-40"
                             title="Retry this guest"
                           >
                             <RefreshCw size={15} />
@@ -303,7 +299,7 @@ export default function SmsGuestsPage() {
       ) : (
         <AnimatePresence mode="wait">
           <motion.div key="pending" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            {/* ─── Plan transparency note ─── */}
+            
             {!bypassPayment && pendingPool.length > 0 && (
               <div className="mb-4 rounded-card border border-brand/15 bg-brand-soft/[0.03] px-4 py-3 flex items-start gap-2.5">
                 <ShieldCheck size={15} className="text-brand flex-shrink-0 mt-0.5" />
@@ -314,7 +310,7 @@ export default function SmsGuestsPage() {
               </div>
             )}
 
-            {/* ─── Search + select all ─── */}
+            
             {pendingPool.length > 0 && (
               <div className="flex items-center gap-2 mb-4">
                 <div className="flex-1 relative">
@@ -369,7 +365,7 @@ export default function SmsGuestsPage() {
                         aria-label={`Select ${getFullName(guest)}`}
                         className={`w-6 h-6 rounded-lg border-2 shrink-0 grid place-items-center transition ${
                           selected.has(guest.id)
-                            ? 'bg-brand-soft border-brand/15 text-white'
+                            ? 'bg-brand border-brand text-white'
                             : 'border-gray-300 text-transparent'
                         }`}
                       >

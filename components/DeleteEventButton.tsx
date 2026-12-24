@@ -1,9 +1,10 @@
-'use client';
+﻿'use client';
 import { useRouter } from 'next/navigation';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { confirmToast } from '@/lib/confirmToast';
+import { buttonClasses } from '@/components/ui';
 
 export default function DeleteEventButton({ eventId }: { eventId: string }) {
   const router = useRouter();
@@ -37,13 +38,18 @@ export default function DeleteEventButton({ eventId }: { eventId: string }) {
 
   return (
     <button
+      type="button"
       onClick={handleDelete}
       disabled={deleting}
-      className="bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 disabled:opacity-50 transition flex items-center justify-center flex-shrink-0
-                 w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 sm:gap-2"
-      title="Delete Event"
+      aria-label={deleting ? 'Deleting event' : 'Delete event'}
+      className={buttonClasses({
+        variant: 'danger',
+        size: 'md',
+        className: 'w-11 h-11 !px-0 sm:w-auto sm:!px-4 sm:gap-2 flex-shrink-0',
+      })}
+      title="Delete event"
     >
-      <Trash2 size={16} />
+      <Trash2 size={16} aria-hidden="true" />
       <span className="hidden sm:inline">{deleting ? 'Deleting...' : 'Delete Event'}</span>
     </button>
   );

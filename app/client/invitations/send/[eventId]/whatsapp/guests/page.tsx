@@ -227,7 +227,7 @@ export default function WhatsappGuestsPage() {
         </div>
         <div className="mt-3 h-2 rounded-full bg-gray-100 overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all ${limitReached ? 'bg-warn-soft0' : 'bg-[#25D366]'}`}
+            className={`h-full rounded-full transition-all ${limitReached ? 'bg-warn-soft0' : 'bg-whatsapp'}`}
             style={{ width: `${Math.min(100, (waUsed / dailyLimit) * 100)}%` }}
           />
         </div>
@@ -252,7 +252,7 @@ export default function WhatsappGuestsPage() {
             type="button"
             onClick={handleSend}
             disabled={selected.size === 0 || sending || limitReached}
-            className="px-5 py-2.5 bg-[#25D366] text-white rounded-tap font-semibold text-sm hover:bg-[#1db356] transition disabled:opacity-40 flex items-center gap-2"
+            className="px-5 py-2.5 bg-whatsapp text-white rounded-tap font-semibold text-sm hover:brightness-95 transition disabled:opacity-40 flex items-center gap-2"
           >
             {sending ? <RefreshCw size={15} className="animate-spin" /> : <Send size={15} />}
             {sending ? 'Sending…' : 'Send'}
@@ -359,7 +359,7 @@ export default function WhatsappGuestsPage() {
                               });
                             }}
                             disabled={sending}
-                            className="flex-shrink-0 w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center hover:bg-[#1db356] transition disabled:opacity-40"
+                            className="flex-shrink-0 w-9 h-9 rounded-full bg-whatsapp text-white flex items-center justify-center hover:brightness-95 transition disabled:opacity-40"
                             title="Retry this guest"
                           >
                             <RefreshCw size={15} />
@@ -456,7 +456,7 @@ export default function WhatsappGuestsPage() {
                         aria-label={`Select ${getFullName(guest)}`}
                         className={`w-6 h-6 rounded-lg border-2 shrink-0 grid place-items-center transition ${
                           selected.has(guest.id)
-                            ? 'bg-[#25D366] border-[#25D366] text-white'
+                            ? 'bg-whatsapp border-[#25D366] text-white'
                             : 'border-gray-300 text-transparent'
                         }`}
                       >

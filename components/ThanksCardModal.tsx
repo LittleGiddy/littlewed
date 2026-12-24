@@ -521,7 +521,7 @@ export default function ThanksCardModal({
           <button
             onClick={handleSend}
             disabled={sending || uploading}
-            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-card bg-brand-soft text-white font-bold text-sm shadow-lg shadow-sm active:scale-[0.99] transition disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-card bg-brand text-white font-bold text-sm shadow-lg shadow-sm active:scale-[0.99] transition disabled:opacity-50"
           >
             {sending || uploading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
             {uploading ? 'Uploading...' : sending ? 'Sending...' : `Send ${channel === 'whatsapp' ? 'WhatsApp' : 'SMS'} thanks`}

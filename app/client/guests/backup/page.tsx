@@ -1,14 +1,14 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { 
-  Users, Search, Download, Share2, ArrowLeft, Loader2, 
-  CheckCircle, Clock, MessageCircle, Phone, FileSpreadsheet, 
-  Copy, Check, Filter
+import {
+  Users, Search, Download, Share2, ArrowLeft, Loader2,
+  CheckCircle, Clock, MessageCircle, Phone
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { phoneMatches } from '@/lib/phone';
+import { AppButton, AppCard, AppPageHeader, AppEmptyState } from '@/components/ui';
 
 interface Guest {
   id: string;
@@ -28,25 +28,24 @@ export default function BackupGuestsPage() {
   const pageSize = 25;
 
   useEffect(() => {
+    const fetchGuests = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch('/api/guests/all', { credentials: 'include' });
+        if (res.ok) {
+          const data = await res.json();
+          setGuests(data.guests || []);
+        } else {
+          toast.error('Failed to load guests');
+        }
+      } catch {
+        toast.error('Network error');
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchGuests();
   }, []);
-
-  const fetchGuests = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/guests/all', { credentials: 'include' });
-      if (res.ok) {
-        const data = await res.json();
-        setGuests(data.guests || []);
-      } else {
-        toast.error('Failed to load guests');
-      }
-    } catch {
-      toast.error('Network error');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const filtered = useMemo(() => {
     if (!search.trim()) return guests;
@@ -70,7 +69,6 @@ export default function BackupGuestsPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // ─── Export CSV ──────────────────────────────────────────────────
   const exportCSV = () => {
     const headers = ['Name', 'Phone', 'Channel', 'Checked In', 'Event'];
     const rows = filtered.map(g => [
@@ -85,7 +83,7 @@ export default function BackupGuestsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `guests-backup-${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `guests-backup-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -93,7 +91,6 @@ export default function BackupGuestsPage() {
     toast.success(`Exported ${filtered.length} guests`);
   };
 
-  // ─── Share (native share sheet or copy link) ──────────────────
   const sharePage = async () => {
     const url = window.location.href;
     const shareData = {
@@ -106,13 +103,12 @@ export default function BackupGuestsPage() {
       try {
         await navigator.share(shareData);
         toast.success('Shared successfully!');
-      } catch (error: any) {
-        if (error.name !== 'AbortError') {
+      } catch (error: unknown) {
+        if (!(error instanceof Error) || error.name !== 'AbortError') {
           toast.error('Share cancelled or failed');
         }
       }
     } else {
-      // Fallback: copy link to clipboard
       try {
         await navigator.clipboard.writeText(url);
         toast.success('Link copied to clipboard!');
@@ -122,137 +118,123 @@ export default function BackupGuestsPage() {
     }
   };
 
-  // ─── Render ──────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-3">
         <Loader2 size={32} className="animate-spin text-brand" />
-        <p className="text-sm text-gray-400">Loading all guests…</p>
+        <p className="text-sm text-gray-500">Loading all guests...</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <Link href="/client/dashboard" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand bg-brand/10 border border-brand/20 rounded-tap px-3.5 py-1.5 transition hover:bg-[rgba(13,75,75,0.14)]">
-            <ArrowLeft size={14} /> Dashboard
-          </Link>
-          <h1 className="font-display text-3xl font-black text-gray-900 mt-3">Guest Database</h1>
-          <p className="text-sm text-gray-500">All guests across all events - {guests.length} total</p>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          <button
-            onClick={exportCSV}
-            disabled={filtered.length === 0}
-            className="inline-flex items-center gap-1.5 bg-brand-soft text-white px-4 py-2 rounded-tap font-semibold hover:bg-brand-800 transition disabled:opacity-50"
-          >
-            <Download size={16} /> Export CSV
-          </button>
-          <button
-            onClick={sharePage}
-            className="inline-flex items-center gap-1.5 bg-gray-100 text-gray-700 px-4 py-2 rounded-tap font-semibold hover:bg-gray-200 transition"
-          >
-            <Share2 size={16} /> Share
-          </button>
-        </div>
-      </div>
+    <div className="max-w-5xl mx-auto px-4 py-6 pb-10">
+      <Link href="/client/dashboard" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand bg-brand-soft border border-brand/20 rounded-tap px-3.5 py-2 transition hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand mb-4">
+        <ArrowLeft size={14} /> Dashboard
+      </Link>
 
-      {/* Search */}
-      <div className="relative mb-6">
-        <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+      <AppPageHeader
+        eyebrow="Guests"
+        title="Guest Database"
+        description={`All guests across all events - ${guests.length} total`}
+        className="mb-6"
+        actions={(
+          <>
+            <AppButton variant="primary" onClick={exportCSV} disabled={filtered.length === 0} icon={<Download size={16} />}>
+              Export CSV
+            </AppButton>
+            <AppButton variant="outline" onClick={sharePage} icon={<Share2 size={16} />}>
+              Share
+            </AppButton>
+          </>
+        )}
+      />
+
+      <div className="relative mb-5">
+        <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" aria-hidden="true" />
         <input
           type="text"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-          placeholder="Search by name, phone, or event…"
-          className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-tap focus:ring-2 focus:ring-brand/20 focus:border-transparent text-sm"
+          placeholder="Search by name, phone, or event..."
+          aria-label="Search guests"
+          className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-tap bg-white shadow-elev-1 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 text-sm transition-all duration-150 ease-soft"
         />
       </div>
 
-      {/* Stats */}
-      <div className="flex flex-wrap gap-4 text-sm text-gray-500 mb-4">
-        <span className="bg-gray-100 px-3 py-1 rounded-full">Total: {guests.length}</span>
-        <span className="bg-success-soft text-success px-3 py-1 rounded-full flex items-center gap-1">
-          <CheckCircle size={14} /> Checked In: {guests.filter(g => g.checkedIn).length}
+      <div className="flex flex-wrap gap-2 text-xs sm:text-sm text-gray-600 mb-4">
+        <span className="bg-white border border-gray-200 px-3 py-1.5 rounded-full shadow-elev-1">Total: <span className="font-semibold text-gray-900 tabular-nums">{guests.length}</span></span>
+        <span className="bg-success-soft text-success border border-success-border px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          <CheckCircle size={14} /> Checked In: <span className="font-semibold tabular-nums">{guests.filter(g => g.checkedIn).length}</span>
         </span>
-        <span className="bg-warn-soft text-warn px-3 py-1 rounded-full flex items-center gap-1">
-          <Clock size={14} /> Pending: {guests.filter(g => !g.checkedIn).length}
+        <span className="bg-warn-soft text-warn border border-warn-border px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          <Clock size={14} /> Pending: <span className="font-semibold tabular-nums">{guests.filter(g => !g.checkedIn).length}</span>
         </span>
-        {search && <span className="bg-brand-soft text-blue-700 px-3 py-1 rounded-full">Filtered: {filtered.length}</span>}
+        {search && <span className="bg-brand-soft text-brand border border-brand/15 px-3 py-1.5 rounded-full">Filtered: <span className="font-semibold tabular-nums">{filtered.length}</span></span>}
       </div>
 
-      {/* Guest Cards */}
       {paginated.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
-          <Users size={48} className="mx-auto mb-3 opacity-30" />
-          <p>No guests found</p>
-        </div>
+        <AppCard>
+          <AppEmptyState
+            icon={<Users size={28} />}
+            title="No guests found"
+            description={search ? 'Try a different name, phone number, or event.' : 'Guests from your events will appear here.'}
+            action={search ? <AppButton variant="outline" onClick={() => setSearch('')}>Clear search</AppButton> : undefined}
+          />
+        </AppCard>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {paginated.map(guest => (
-            <div key={guest.id} className="bg-white rounded-tap border border-gray-100 p-4 shadow-sm hover:shadow-md transition">
-              <div className="flex items-start justify-between">
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-800 truncate">{guest.name}</p>
-                  <div className="flex items-center gap-2 text-xs text-gray-400 mt-0.5">
-                    <span className="truncate">{guest.phone || 'No phone'}</span>
-                    <span>•</span>
-                    <span className={`inline-flex items-center gap-1 ${guest.checkedIn ? 'text-success' : 'text-warn'}`}>
-                      {guest.checkedIn ? <CheckCircle size={12} /> : <Clock size={12} />}
-                      {guest.checkedIn ? 'Checked in' : 'Pending'}
+            <AppCard key={guest.id} padded={false} className="p-4">
+              <div className="min-w-0">
+                <p className="font-semibold text-gray-900 truncate">{guest.name}</p>
+                <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
+                  <span className="truncate">{guest.phone || 'No phone'}</span>
+                  <span aria-hidden="true">•</span>
+                  <span className={`inline-flex items-center gap-1 shrink-0 ${guest.checkedIn ? 'text-success' : 'text-warn'}`}>
+                    {guest.checkedIn ? <CheckCircle size={12} /> : <Clock size={12} />}
+                    {guest.checkedIn ? 'Checked in' : 'Pending'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                  {guest.routingChannel === 'whatsapp' ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success bg-success-soft border border-success-border px-2 py-0.5 rounded-full">
+                      <MessageCircle size={10} /> WhatsApp
                     </span>
-                  </div>
-                  <div className="flex items-center gap-1 mt-1">
-                    {guest.routingChannel === 'whatsapp' ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-brand bg-brand/10 px-2 py-0.5 rounded-full">
-                        <MessageCircle size={10} /> WhatsApp
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
-                        <Phone size={10} /> SMS
-                      </span>
-                    )}
-                    <span className="text-[10px] text-gray-400 bg-gray-50 px-2 py-0.5 rounded-full truncate max-w-24">
-                      {guest.event?.name || 'Unknown event'}
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-gray-600 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-full">
+                      <Phone size={10} /> SMS
                     </span>
-                  </div>
+                  )}
+                  <span className="text-[10px] text-gray-500 bg-gray-50 border border-gray-200 px-2 py-0.5 rounded-full truncate max-w-[10rem]">
+                    {guest.event?.name || 'Unknown event'}
+                  </span>
                 </div>
               </div>
-            </div>
+            </AppCard>
           ))}
         </div>
       )}
 
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-100">
-          <span className="text-sm text-gray-400">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-6 pt-4 border-t border-gray-200">
+          <span className="text-sm text-gray-500">
             Showing {((currentPage - 1) * pageSize) + 1} - {Math.min(currentPage * pageSize, filtered.length)} of {filtered.length}
           </span>
-          <div className="flex gap-1">
-            <button
-              onClick={() => goToPage(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="px-3 py-1 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 transition"
-            >
+          <div className="flex items-center gap-2">
+            <AppButton variant="outline" size="sm" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1}>
               Previous
-            </button>
-            <span className="px-3 py-1 text-sm font-semibold text-gray-700">
+            </AppButton>
+            <span className="px-2 text-sm font-semibold text-gray-700 tabular-nums min-w-[3.5rem] text-center">
               {currentPage} / {totalPages}
             </span>
-            <button
-              onClick={() => goToPage(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className="px-3 py-1 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 transition"
-            >
+            <AppButton variant="outline" size="sm" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages}>
               Next
-            </button>
+            </AppButton>
           </div>
         </div>
       )}
     </div>
   );
 }
+

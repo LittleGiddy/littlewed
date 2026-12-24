@@ -1,6 +1,7 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
+import { buttonClasses } from '@/components/ui';
 
 export default function SendButton({
   guestId,
@@ -36,15 +37,16 @@ export default function SendButton({
   };
 
   return (
-    <div>
+    <div className="space-y-1.5">
       <button
+        type="button"
         onClick={handleSend}
         disabled={loading}
-        className="bg-brand text-white px-4 py-2 rounded-lg text-sm hover:bg-brand-800 disabled:opacity-50"
+        className={buttonClasses({ variant: 'primary', size: 'sm' })}
       >
         {loading ? 'Sending...' : 'Send WhatsApp'}
       </button>
-      {status && <p className="text-xs mt-1">{status}</p>}
+      {status && <p className="text-[12px] text-gray-500 font-medium">{status}</p>}
     </div>
   );
 }

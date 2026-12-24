@@ -3,10 +3,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Bell, BellOff, CheckCircle, XCircle, Info, AlertTriangle,
+  BellOff, CheckCircle, XCircle, Info, AlertTriangle,
   CheckCheck, Trash2, RefreshCw, ChevronRight,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import {
+  AppButton,
+  AppCard,
+  AppChip,
+  AppEmptyState,
+  AppPageHeader,
+  AppSegmentedControl,
+  AppSkeletonList,
+} from '@/components/ui';
 
 interface Notification {
   id: string;
@@ -32,10 +41,10 @@ const TYPE_STYLE: Record<string, { icon: 'success' | 'warning' | 'alert' | 'info
 function TypeIcon({ type }: { type: string }) {
   const st = TYPE_STYLE[type]?.icon || 'info';
   switch (st) {
-    case 'success': return <CheckCircle size={14} />;
-    case 'warning': return <AlertTriangle size={14} />;
-    case 'alert': return <XCircle size={14} />;
-    default: return <Info size={14} />;
+    case 'success': return <CheckCircle size={16} />;
+    case 'warning': return <AlertTriangle size={16} />;
+    case 'alert': return <XCircle size={16} />;
+    default: return <Info size={16} />;
   }
 }
 
@@ -46,7 +55,6 @@ export default function NotificationsPage() {
   const [tab, setTab] = useState<'all' | 'unread'>('all');
 
   const fetchData = useCallback(async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/notifications?all=1', { credentials: 'include' });
       if (!res.ok) throw new Error();
@@ -59,10 +67,17 @@ export default function NotificationsPage() {
     }
   }, []);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    void fetchData();
+  }, [fetchData]);
 
   const unread = all.filter((n) => !n.isRead);
   const list = tab === 'unread' ? unread : all;
+
+  const refresh = () => {
+    setLoading(true);
+    void fetchData();
+  };
 
   const markRead = async (n: Notification) => {
     if (n.isRead) return;
@@ -73,7 +88,7 @@ export default function NotificationsPage() {
   };
 
   const open = (n: Notification) => {
-    markRead(n);
+    void markRead(n);
     if (n.link) router.push(n.link);
   };
 
@@ -102,105 +117,104 @@ export default function NotificationsPage() {
     }
   };
 
-  const tabs = [
-    { key: 'all' as const, label: 'All', count: all.length },
-    { key: 'unread' as const, label: 'Unread', count: unread.length },
-  ];
-
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
-      <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
-        <div>
-          <p className="text-[11px] font-bold tracking-[1.5px] text-brand uppercase mb-1.5">Inbox</p>
-          <h1 className="text-2xl sm:text-[26px] font-black text-gray-900 leading-tight">Notifications</h1>
-          <p className="text-sm text-gray-400 mt-1">All your updates in one place.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={fetchData}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-tap border border-gray-200 text-xs font-semibold text-gray-600 bg-white hover:border-brand/15 hover:text-brand transition"
-          >
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
-          </button>
-          {unread.length > 0 && (
-            <button
-              onClick={markAllRead}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-tap border border-gray-200 text-xs font-semibold text-brand bg-white hover:bg-brand-soft transition"
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+      <AppPageHeader
+        eyebrow="Inbox"
+        title="Notifications"
+        description="All your updates in one place."
+        actions={
+          <>
+            <AppButton
+              variant="outline"
+              size="sm"
+              icon={<RefreshCw size={14} className={loading ? 'animate-spin' : ''} />}
+              onClick={refresh}
             >
-              <CheckCheck size={13} /> Mark all read
-            </button>
-          )}
-          {all.some((n) => n.isRead) && (
-            <button
-              onClick={clearRead}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-tap border border-danger-border text-xs font-semibold text-danger bg-white hover:bg-danger-soft transition"
-            >
-              <Trash2 size={13} /> Clear read
-            </button>
-          )}
-        </div>
+              Refresh
+            </AppButton>
+            {unread.length > 0 && (
+              <AppButton
+                variant="secondary"
+                size="sm"
+                icon={<CheckCheck size={14} />}
+                onClick={() => void markAllRead()}
+              >
+                Mark all read
+              </AppButton>
+            )}
+            {all.some((n) => n.isRead) && (
+              <AppButton
+                variant="outline"
+                size="sm"
+                icon={<Trash2 size={14} />}
+                onClick={() => void clearRead()}
+                className="hover:text-danger hover:border-danger-border"
+              >
+                Clear read
+              </AppButton>
+            )}
+          </>
+        }
+      />
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <AppSegmentedControl
+          label="Filter notifications"
+          value={tab}
+          onChange={setTab}
+          fullWidth={false}
+          className="w-full sm:w-72"
+          options={[
+            { value: 'all', label: 'All', badge: all.length },
+            { value: 'unread', label: 'Unread', badge: unread.length },
+          ]}
+        />
+        {unread.length > 0 ? <AppChip tone="brand">{unread.length} new</AppChip> : null}
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 mb-5">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            className={`px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-2 ${
-              tab === t.key ? 'bg-brand-soft text-white' : 'bg-white text-gray-600 border border-gray-200 hover:border-brand/15'
-            }`}
-          >
-            {t.label}
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${tab === t.key ? 'bg-white/20' : 'bg-gray-100 text-gray-500'}`}>
-              {t.count}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      {/* List */}
-      <div className="bg-white rounded-card border border-gray-200 overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-        {loading ? (
-          <div className="p-10 text-center text-sm text-gray-400">Loading notifications...</div>
-        ) : list.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="w-14 h-14 rounded-card bg-gray-50 flex items-center justify-center mx-auto mb-4">
-              <BellOff size={26} className="text-gray-300" />
-            </div>
-            <p className="text-sm font-semibold text-gray-800">All caught up</p>
-            <p className="text-xs text-gray-400 mt-1">No {tab === 'unread' ? 'unread' : ''} notifications right now.</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-50">
-            {list.map((n) => {
-              const st = TYPE_STYLE[n.type] || TYPE_STYLE.info;
-              return (
-                <button
-                  key={n.id}
-                  onClick={() => open(n)}
-                  className={`w-full text-left px-4 sm:px-5 py-3.5 flex items-start gap-3 transition ${
-                    n.isRead ? 'bg-gray-50/30 hover:bg-gray-50' : 'bg-white hover:bg-gray-50'
-                  }`}
-                >
-                  <span className={`w-9 h-9 rounded-tap ${st.bg} flex items-center justify-center flex-shrink-0 mt-0.5 ${st.cls}`}>
-                    <TypeIcon type={n.type} />
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className={`text-sm ${n.isRead ? 'text-gray-600 font-medium' : 'text-gray-900 font-bold'}`}>{n.title}</p>
-                      {!n.isRead && <span className="w-2 h-2 rounded-full bg-brand-soft flex-shrink-0 mt-1.5" />}
-                    </div>
-                    {n.message && <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{n.message}</p>}
-                    <p className="text-[11px] text-gray-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+      {loading ? (
+        <AppSkeletonList count={4} />
+      ) : list.length === 0 ? (
+        <AppCard padded={false}>
+          <AppEmptyState
+            icon={<BellOff size={24} />}
+            title="All caught up"
+            description={`No ${tab === 'unread' ? 'unread ' : ''}notifications right now.`}
+          />
+        </AppCard>
+      ) : (
+        <AppCard padded={false} className="overflow-hidden divide-y divide-gray-100">
+          {list.map((n) => {
+            const st = TYPE_STYLE[n.type] || TYPE_STYLE.info;
+            return (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => open(n)}
+                className={`w-full text-left px-4 sm:px-5 py-4 flex items-start gap-3.5 transition-colors duration-150 focus-visible:bg-brand-50 ${
+                  n.isRead ? 'bg-white hover:bg-gray-50' : 'bg-brand-50/40 hover:bg-brand-50'
+                }`}
+              >
+                <span className={`w-10 h-10 rounded-tap shrink-0 mt-0.5 flex items-center justify-center ${st.bg} ${st.cls}`}>
+                  <TypeIcon type={n.type} />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className={`text-sm leading-snug ${n.isRead ? 'text-gray-700 font-medium' : 'text-gray-900 font-bold'}`}>
+                      {n.title}
+                    </p>
+                    {!n.isRead && <span className="w-2 h-2 rounded-full bg-brand shrink-0 mt-1.5" aria-label="Unread" />}
                   </div>
-                  {n.link && <ChevronRight size={14} className="text-gray-300 flex-shrink-0 mt-2.5" />}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                  {n.message && <p className="text-[13px] text-gray-500 mt-1 leading-relaxed">{n.message}</p>}
+                  <p className="text-[11px] text-gray-400 mt-1.5">{new Date(n.createdAt).toLocaleString()}</p>
+                </div>
+                {n.link && <ChevronRight size={16} className="text-gray-300 shrink-0 mt-3" />}
+              </button>
+            );
+          })}
+        </AppCard>
+      )}
     </div>
   );
 }

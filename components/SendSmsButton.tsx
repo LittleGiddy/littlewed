@@ -1,9 +1,9 @@
-// components/SendSmsButton.tsx
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { confirmToast } from '@/lib/confirmToast';
+import { buttonClasses } from '@/components/ui';
 
 export default function SendSmsButton({ eventId }: { eventId: string }) {
   const [loading, setLoading] = useState(false);
@@ -27,7 +27,8 @@ export default function SendSmsButton({ eventId }: { eventId: string }) {
 
       const data = await res.json();
       if (res.ok) {
-        const successCount = data.results?.filter((r: any) => r.success).length || 0;
+        const results = Array.isArray(data.results) ? (data.results as Array<{ success?: boolean }>) : [];
+        const successCount = results.filter((r) => r.success).length;
         toast.success(`Sent codes to ${successCount} guests.`);
         setTimeout(() => window.location.reload(), 1500);
       } else {
@@ -42,9 +43,10 @@ export default function SendSmsButton({ eventId }: { eventId: string }) {
 
   return (
     <button
+      type="button"
       onClick={handleSend}
       disabled={loading}
-      className="px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+      className={buttonClasses({ variant: 'outline', size: 'md' })}
     >
       {loading ? 'Sending...' : 'Send SMS codes'}
     </button>

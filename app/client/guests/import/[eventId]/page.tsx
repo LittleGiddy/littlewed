@@ -948,7 +948,7 @@ export default function ImportGuestsPage() {
               {error && <p className="text-danger text-sm mt-3">{error}</p>}
               <button
                 onClick={applyMapping}
-                className="mt-4 w-full sm:w-auto bg-brand-soft text-white px-6 py-2 rounded-lg font-semibold hover:bg-brand-800 transition"
+                className="mt-4 w-full sm:w-auto bg-brand text-white px-6 py-2 rounded-lg font-semibold hover:bg-brand-800 transition"
               >
                 Apply Mapping & Preview
               </button>
@@ -1021,7 +1021,7 @@ export default function ImportGuestsPage() {
               <div className="mt-3 flex gap-2">
                 <button
                   onClick={() => setShowCreditRequest(true)}
-                  className="inline-flex items-center gap-1.5 bg-brand-soft text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-brand-800 transition"
+                  className="inline-flex items-center gap-1.5 bg-brand text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-brand-800 transition"
                 >
                   <Plus size={15} /> Request {creditDeficit > 0 ? `${creditDeficit} ` : ''}Credits
                 </button>

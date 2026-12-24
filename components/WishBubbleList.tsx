@@ -68,25 +68,15 @@ export default function WishBubbleList({
     <>
       {/* Self-contained so the same bubble works on pages that don't load the
           invitee page's global themeCss() block. */}
-      <style>{`
-        .gp-wish-pop {
-          animation: gpWishPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-        @keyframes gpWishPop {
-          from { opacity: 0; transform: translateY(14px) scale(0.96); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-      `}</style>
-
-      <div className={`flex flex-col ${isTenant ? 'gap-3' : 'gap-4'}`}>
+<div className={`flex flex-col ${isTenant ? 'gap-3' : 'gap-4'}`}>
         {wishes.map((wish, i) => {
           const mine = currentGuestId !== null && wish.guestId === currentGuestId;
 
           return (
             <div
               key={wish.id}
-              className={`gp-wish-pop flex items-end gap-2 ${mine ? 'flex-row-reverse' : ''}`}
-              style={{ animationDelay: `${Math.min(i, 8) * 0.06}s` }}
+              className={`animate-fade-rise flex items-end gap-2 ${mine ? 'flex-row-reverse' : ''}`}
+              style={{ animationDelay: `${Math.min(i, 8) * 0.04}s` }}
             >
               {/* Avatar - only for other guests, so your own bubble reads as "you" */}
               {!mine && (
@@ -110,7 +100,7 @@ export default function WishBubbleList({
                 )}
 
                 <div
-                  className={`relative px-4 py-2.5 shadow-sm ${isTenant ? 'rounded-2xl rounded-bl-md' : 'rounded-2xl rounded-bl-md border border-gray-100'}`}
+                  className={`relative px-4 py-2.5 shadow-elev-1 ${isTenant ? 'rounded-2xl rounded-bl-md' : 'rounded-2xl rounded-bl-md border border-gray-100'}`}
                   style={
                     mine
                       ? { backgroundImage: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor ?? primaryColor})` }
@@ -142,7 +132,7 @@ export default function WishBubbleList({
 
                 {isTenant && wish.attending && STATUS_LABEL[wish.attending] && (
                   <span
-                    className={`mt-1 px-1 text-[10px] font-bold ${STATUS_CLASS[wish.attending] ?? ''}`}
+                    className={`mt-1 inline-flex self-start px-2 py-0.5 rounded-full text-[10px] font-semibold ${STATUS_CLASS[wish.attending] ?? 'bg-gray-100 text-gray-600'}`}
                   >
                     {STATUS_LABEL[wish.attending]}
                   </span>

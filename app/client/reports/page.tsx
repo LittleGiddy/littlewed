@@ -4,11 +4,12 @@ import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import {
-  BarChart3, Download, FileText, FileSpreadsheet, File,
+  BarChart3, FileText, FileSpreadsheet, File,
   Calendar, Users, CheckCircle, Send, Coins, Filter,
   TrendingUp, Loader2, AlertCircle, ChevronDown,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { AppButton, AppCard, AppPageHeader, AppEmptyState } from '@/components/ui';
 
 interface MonthData {
   month: string;
@@ -54,8 +55,9 @@ export default function ReportsPage() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         setData(json);
-      } catch (err: any) {
-        setError(err?.message || 'Failed to load reports');
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to load reports';
+        setError(message);
         toast.error('Failed to load reports');
       } finally {
         setLoading(false);
@@ -169,7 +171,7 @@ export default function ReportsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-canvas flex items-center justify-center">
+      <div className="min-h-[60vh] bg-canvas flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-gray-200 border-t-brand rounded-full animate-spin mx-auto mb-4" />
           <p className="text-sm text-gray-500 font-medium">Loading reports...</p>
@@ -180,15 +182,15 @@ export default function ReportsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-        <div className="bg-white rounded-card p-8 text-center max-w-sm w-full shadow-elev-1 border border-gray-200/80">
-          <AlertCircle size={40} className="text-red-400 mx-auto mb-3" />
-          <p className="text-gray-700 font-semibold mb-1">Failed to load reports</p>
-          <p className="text-sm text-gray-500 mb-4">{error}</p>
-          <button onClick={() => { setLoading(true); setError(null); window.location.reload(); }} className="px-5 py-2 bg-brand text-white rounded-tap text-sm font-semibold hover:bg-brand-800 transition">
-            Retry
-          </button>
-        </div>
+      <div className="min-h-[60vh] bg-canvas flex items-center justify-center p-4">
+        <AppCard className="max-w-sm w-full">
+          <AppEmptyState
+            icon={<AlertCircle size={28} />}
+            title="Failed to load reports"
+            description={error}
+            action={<AppButton onClick={() => { setLoading(true); setError(null); window.location.reload(); }}>Retry</AppButton>}
+          />
+        </AppCard>
       </div>
     );
   }
@@ -196,118 +198,114 @@ export default function ReportsPage() {
   return (
     <div className="min-h-screen bg-canvas p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
           <div>
-            <div className="flex items-center gap-2 text-[11px] font-bold tracking-[1.5px] text-brand uppercase mb-1">
-              <BarChart3 size={14} /> Analytics
-            </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-black text-gray-900">Monthly Report</h1>
-            <p className="text-sm text-gray-500 mt-1">{data?.tenant?.name} - {data?.tenant?.plan} Plan</p>
+            <AppPageHeader
+              eyebrow="Analytics"
+              title="Monthly Report"
+              description={`${data?.tenant?.name || 'Workspace'} - ${data?.tenant?.plan || 'Current'} Plan`}
+            />
           </div>
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Filter size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <select value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)}
-                className="pl-9 pr-8 py-2 bg-white border border-gray-200 rounded-tap text-sm font-medium text-gray-700 focus:ring-2 focus:ring-brand/20 focus:border-brand/40 appearance-none cursor-pointer">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="relative w-full sm:w-auto">
+              <Filter size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" aria-hidden="true" />
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                aria-label="Filter by month"
+                className="w-full sm:w-auto pl-9 pr-9 py-2.5 bg-white border border-gray-200 rounded-tap text-sm font-medium text-gray-700 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 appearance-none cursor-pointer shadow-elev-1"
+              >
                 <option value="all">All Months</option>
                 {data?.months?.map((m) => <option key={m.month} value={m.month}>{m.month}</option>)}
               </select>
-              <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" aria-hidden="true" />
             </div>
           </div>
         </div>
 
-        {/* Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
           {statCards.map((card) => (
-            <div key={card.label} className="bg-white rounded-card p-4 border border-gray-100 shadow-sm">
+            <AppCard key={card.label} padded={false} className="p-4">
               <div className={`w-9 h-9 rounded-tap ${card.bg} flex items-center justify-center mb-2.5`}>
                 <card.icon size={17} className={card.color} />
               </div>
-              <p className="font-display text-2xl font-black text-gray-900">{card.value.toLocaleString()}</p>
+              <p className="font-display text-2xl font-black text-gray-900 tabular-nums">{card.value.toLocaleString()}</p>
               <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mt-0.5">{card.label}</p>
-            </div>
+            </AppCard>
           ))}
         </div>
 
-        {/* Export Bar */}
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
           <span className="text-xs font-bold text-gray-400 uppercase tracking-wider mr-1">Export:</span>
-          <button onClick={handleExportPDF} disabled={!!exporting}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-danger-soft text-danger rounded-lg text-xs font-semibold hover:bg-red-100 transition disabled:opacity-50">
-            {exporting === 'pdf' ? <Loader2 size={13} className="animate-spin" /> : <FileText size={13} />} PDF
-          </button>
-          <button onClick={handleExportExcel} disabled={!!exporting}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-success-soft text-success rounded-lg text-xs font-semibold hover:bg-green-100 transition disabled:opacity-50">
-            {exporting === 'excel' ? <Loader2 size={13} className="animate-spin" /> : <FileSpreadsheet size={13} />} Excel
-          </button>
-          <button onClick={handleExportWord} disabled={!!exporting}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-soft text-brand rounded-lg text-xs font-semibold hover:bg-blue-100 transition disabled:opacity-50">
-            {exporting === 'word' ? <Loader2 size={13} className="animate-spin" /> : <File size={13} />} Word
-          </button>
+          <AppButton variant="outline" size="sm" onClick={handleExportPDF} loading={exporting === 'pdf'} icon={<FileText size={14} />} className="!text-danger !border-danger/20 hover:!bg-danger-soft">
+            PDF
+          </AppButton>
+          <AppButton variant="outline" size="sm" onClick={handleExportExcel} loading={exporting === 'excel'} icon={<FileSpreadsheet size={14} />} className="!text-success !border-success-border hover:!bg-success-soft">
+            Excel
+          </AppButton>
+          <AppButton variant="outline" size="sm" onClick={handleExportWord} loading={exporting === 'word'} icon={<File size={14} />} className="!text-brand !border-brand/20 hover:!bg-brand-soft">
+            Word
+          </AppButton>
         </div>
 
-        {/* Report Content (captured for PDF) */}
-        <div ref={reportRef} className="bg-white rounded-card border border-gray-100 shadow-sm overflow-hidden">
-          {/* Bar Chart */}
-          <div className="p-5 border-b border-gray-50">
-            <h3 className="text-sm font-bold text-gray-700 mb-4 flex items-center gap-2">
-              <TrendingUp size={15} className="text-brand" /> Guest Activity by Month
-            </h3>
-            <div className="flex items-end gap-1.5 h-40">
-              {filteredMonths.map((m) => (
-                <div key={m.month} className="flex-1 flex flex-col items-center gap-1">
-                  <div className="w-full flex flex-col items-center justify-end h-32">
-                    <div
-                      className="w-full max-w-[40px] rounded-t-lg bg-gradient-to-t from-brand to-brand-500 transition-all duration-500"
-                      style={{ height: `${(m.guests / maxGuests) * 100}%`, minHeight: m.guests > 0 ? '4px' : '0' }}
-                      title={`${m.guests} guests`}
-                    />
-                  </div>
-                  <span className="text-[9px] font-medium text-gray-400 truncate w-full text-center">{m.month.split(' ')[0]}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-canvas/80">
-                  {['Month', 'Events', 'Guests', 'Checked In', 'Invitations', 'Credits Used'].map((h) => (
-                    <th key={h} className="px-4 py-3 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
+        <div ref={reportRef}>
+          <AppCard padded={false} className="overflow-hidden">
+            <div className="p-5 border-b border-gray-100">
+              <h3 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <TrendingUp size={15} className="text-brand" /> Guest Activity by Month
+              </h3>
+              <div className="flex items-end gap-1.5 h-40">
                 {filteredMonths.map((m) => (
-                  <tr key={m.month} className="hover:bg-canvas/50 transition">
-                    <td className="px-4 py-3 font-semibold text-gray-800">{m.month}</td>
-                    <td className="px-4 py-3 text-gray-600">{m.events}</td>
-                    <td className="px-4 py-3 text-gray-600">{m.guests}</td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 text-success font-medium">
-                        <CheckCircle size={12} /> {m.checkedIn}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-gray-600">{m.invitationsSent}</td>
-                    <td className="px-4 py-3 text-coral font-semibold">{m.creditsUsed}</td>
-                  </tr>
+                  <div key={m.month} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                    <div className="w-full flex flex-col items-center justify-end h-32">
+                      <div
+                        className="w-full max-w-[40px] rounded-t-lg bg-gradient-to-t from-brand to-brand-500 transition-all duration-500"
+                        style={{ height: `${(m.guests / maxGuests) * 100}%`, minHeight: m.guests > 0 ? '4px' : '0' }}
+                        title={`${m.guests} guests`}
+                      />
+                    </div>
+                    <span className="text-[9px] font-medium text-gray-400 truncate w-full text-center">{m.month.split(' ')[0]}</span>
+                  </div>
                 ))}
-                {/* Totals Row */}
-                <tr className="bg-brand-soft font-bold">
-                  <td className="px-4 py-3 text-brand">Total</td>
-                  <td className="px-4 py-3 text-brand">{summary.totalEvents}</td>
-                  <td className="px-4 py-3 text-brand">{summary.totalGuests}</td>
-                  <td className="px-4 py-3 text-brand">{summary.totalCheckedIn}</td>
-                  <td className="px-4 py-3 text-brand">{summary.totalInvitationsSent}</td>
-                  <td className="px-4 py-3 text-coral font-black">{summary.totalCreditsUsed}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-canvas/80 border-b border-gray-100">
+                    {['Month', 'Events', 'Guests', 'Checked In', 'Invitations', 'Credits Used'].map((h) => (
+                      <th key={h} className="px-4 py-3 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {filteredMonths.map((m) => (
+                    <tr key={m.month} className="hover:bg-canvas/50 transition-colors">
+                      <td className="px-4 py-3 font-semibold text-gray-800">{m.month}</td>
+                      <td className="px-4 py-3 text-gray-600 tabular-nums">{m.events}</td>
+                      <td className="px-4 py-3 text-gray-600 tabular-nums">{m.guests}</td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex items-center gap-1 text-success font-medium tabular-nums">
+                          <CheckCircle size={12} /> {m.checkedIn}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-gray-600 tabular-nums">{m.invitationsSent}</td>
+                      <td className="px-4 py-3 text-coral font-semibold tabular-nums">{m.creditsUsed}</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-brand-soft font-bold">
+                    <td className="px-4 py-3 text-brand">Total</td>
+                    <td className="px-4 py-3 text-brand tabular-nums">{summary.totalEvents}</td>
+                    <td className="px-4 py-3 text-brand tabular-nums">{summary.totalGuests}</td>
+                    <td className="px-4 py-3 text-brand tabular-nums">{summary.totalCheckedIn}</td>
+                    <td className="px-4 py-3 text-brand tabular-nums">{summary.totalInvitationsSent}</td>
+                    <td className="px-4 py-3 text-coral font-black tabular-nums">{summary.totalCreditsUsed}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </AppCard>
         </div>
 
         {/* Footer */}

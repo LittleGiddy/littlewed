@@ -1,10 +1,10 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { 
-  ArrowLeft, Send, Loader2, CheckSquare, Square, X, 
+import {
+  ArrowLeft, Send, Loader2, CheckSquare, Square, X,
   MessageCircle, Phone, Info, Gift,
   AlertCircle, CheckCircle, MessageSquare,
   FileText, Hash, ShieldCheck
@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import { confirmToast } from '@/lib/confirmToast';
 import { isContributionSettled } from '@/lib/contributions';
 import { useMessageDrafts } from '@/lib/messageDrafts';
+import { AppButton, AppCard } from '@/components/ui';
 
 interface Guest {
   id: string;
@@ -207,28 +208,35 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
 
   if (!event) {
     return (
-      <div className="text-center py-12">
-        <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-        <p className="text-gray-500">Event not found.</p>
-        <Link href="/client/dashboard" className="text-brand underline mt-2 inline-block">
-          Go back
-        </Link>
+      <div className="max-w-2xl mx-auto px-4 py-12 text-center">
+        <AppCard>
+          <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+          <p className="text-gray-700 font-medium">Event not found.</p>
+          <Link href="/client/dashboard" className="text-brand font-semibold underline mt-2 inline-block">
+            Go back
+          </Link>
+        </AppCard>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6">
+    <div className="max-w-4xl mx-auto px-4 py-6 pb-10">
       <div className="flex items-center gap-3 mb-6">
         <Link
           href={`/client/events/${eventId}`}
-          className="text-gray-500 hover:text-brand transition"
+          className="inline-flex items-center justify-center w-10 h-10 rounded-tap text-gray-500 hover:text-brand hover:bg-brand-soft transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          aria-label="Back to event"
         >
           <ArrowLeft size={20} />
         </Link>
-        <h1 className="font-display text-2xl font-black text-gray-900">
-          Kumbusha Michango - {event.name}
-        </h1>
+        <div>
+          <p className="text-[11px] font-bold tracking-[1.5px] text-brand uppercase mb-1">Reminders</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-black text-gray-900 leading-tight">
+            Kumbusha Michango
+          </h1>
+          <p className="text-sm text-gray-500 mt-0.5">{event.name}</p>
+        </div>
       </div>
 
       {alreadyUsed ? (
@@ -281,7 +289,7 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
         </div>
       ) : null}
 
-      <div className="bg-white rounded-tap shadow-sm border border-gray-100 overflow-hidden">
+      <AppCard padded={false} className="overflow-hidden">
         <div className="p-5 border-b border-gray-100">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-3">
@@ -294,7 +302,7 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
                 {selectedGuests.size === remindableGuests.length ? 'Deselect All' : 'Select All'}
               </button>
               <span className="text-sm text-gray-500">
-                {selectedCount} selected · {remindableGuests.length} total
+                {selectedCount} selected Â· {remindableGuests.length} total
               </span>
             </div>
             <div className="text-sm">
@@ -329,14 +337,14 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
               rows={5}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-tap focus:ring-2 focus:ring-brand/20 focus:border-transparent resize-none"
+              className="w-full p-3.5 border border-gray-200 rounded-tap text-sm text-gray-900 placeholder:text-gray-300 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 resize-none transition-all duration-150 ease-soft"
               placeholder="e.g. Habari {name}, tunakumbusha kuhusu michango yako kwa {event}. Asante."
             />
             <p className="mt-1 text-[10px] text-gray-400">
               {saveStatus === 'saving'
-                ? 'Saving to your account…'
+                ? 'Saving to your accountâ€¦'
                 : saveStatus === 'error'
-                  ? 'Offline — the draft will retry automatically'
+                  ? 'Offline â€” the draft will retry automatically'
                   : 'Saved to your account'}
             </p>
           </div>
@@ -389,25 +397,27 @@ export default function ReminderMessagePage({ params }: { params: Promise<{ even
             })}
           </div>
 
-          <div className="mt-6 flex gap-3">
+          <div className="mt-6 flex flex-col sm:flex-row gap-3">
             <button
               onClick={sendReminders}
               disabled={sending || alreadyUsed || selectedCount === 0 || !message.trim() || (totalCost > 0 && credits !== null && credits < totalCost)}
-              className="flex-1 bg-gradient-to-r from-brand to-brand-700 text-white py-2.5 rounded-tap font-bold shadow-md hover:shadow-lg transition disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex-1 bg-brand text-white min-h-[44px] py-2.5 rounded-tap font-semibold shadow-brand-sm hover:bg-brand-800 transition-all duration-150 ease-soft disabled:opacity-45 flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send size={18} />}
               {sending ? 'Sending...' : `Send Reminder${selectedCount > 1 ? 's' : ''}`}
             </button>
             <button
               onClick={() => router.push(`/client/events/${eventId}`)}
-              className="px-6 border border-gray-300 rounded-tap py-2.5 font-medium hover:bg-gray-50 transition flex items-center gap-1.5"
+              className="px-6 border border-gray-200 bg-white text-gray-700 rounded-tap min-h-[44px] py-2.5 font-semibold hover:border-brand/30 hover:text-brand hover:bg-gray-50 transition-all duration-150 ease-soft flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               <X size={16} />
               Cancel
             </button>
           </div>
         </div>
-      </div>
+      </AppCard>
     </div>
   );
 }
+
+

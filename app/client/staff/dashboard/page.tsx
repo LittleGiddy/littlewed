@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSession } from 'next-auth/react';
@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { ArrowLeft, Calendar, Loader2, Lock, PartyPopper } from 'lucide-react';
 import toast from 'react-hot-toast';
 import CheckInView from '@/app/client/check-in/CheckInView';
+import { AppCard, AppEmptyState } from '@/components/ui';
 
 interface Event {
   id: string;
@@ -68,38 +69,42 @@ export default function StaffDashboard() {
 
   if (events.length === 0) {
     return (
-      <div className="mx-auto w-full max-w-lg px-1 py-12 text-center">
-        <Lock size={36} className="mx-auto mb-2 text-gray-300" />
-        <p className="font-medium text-gray-600">No events assigned yet</p>
-        <p className="text-sm text-gray-400 mt-1 max-w-[280px] mx-auto">
-          Your event organiser hasn&apos;t granted you access to an event. Check back once check-in
-          opens.
-        </p>
-        <Link
-          href="/client/staff/dashboard"
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-brand bg-white border border-brand/20 rounded-tap px-3 py-1.5 transition hover:bg-brand/10 mt-4"
-        >
-          <ArrowLeft size={14} /> Back
-        </Link>
+      <div className="mx-auto w-full max-w-lg px-1 py-10">
+        <AppCard>
+          <AppEmptyState
+            icon={<Lock size={28} />}
+            title="No events assigned yet"
+            description="Your event organiser hasn't granted you access to an event. Check back once check-in opens."
+            action={(
+              <Link
+                href="/client/staff/dashboard"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand bg-brand-soft border border-brand/20 rounded-tap px-3.5 py-2 transition hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                <ArrowLeft size={14} /> Refresh
+              </Link>
+            )}
+          />
+        </AppCard>
       </div>
     );
   }
 
   return (
     <div className="mx-auto w-full max-w-lg space-y-3 pb-2">
-      <div className="rounded-card border border-gray-200 bg-white p-3 shadow-sm">
-        <label className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide uppercase text-brand mb-1.5">
+      <AppCard padded={false} className="p-4">
+        <label htmlFor="staff-event-select" className="flex items-center gap-1.5 text-[11px] font-bold tracking-[1.2px] uppercase text-brand mb-2">
           <Calendar size={13} /> Select Event
         </label>
         <select
+          id="staff-event-select"
           value={selectedEventId}
           onChange={(e) => setSelectedEventId(e.target.value)}
-          className="w-full px-3 py-2.5 border border-gray-200 rounded-tap text-sm focus:ring-2 focus:ring-brand/20 focus:border-brand outline-none bg-white"
+          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-tap text-sm text-gray-900 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 bg-white transition-all duration-150 ease-soft"
         >
           <option value="">- Choose an event -</option>
           {events.map((event) => (
             <option key={event.id} value={event.id}>
-              {event.name} ·{' '}
+              {event.name} -{' '}
               {new Date(event.date).toLocaleDateString('en-US', {
                 month: 'short',
                 day: 'numeric',
@@ -108,7 +113,7 @@ export default function StaffDashboard() {
             </option>
           ))}
         </select>
-      </div>
+      </AppCard>
 
       {selectedEventId ? (
         <CheckInView
@@ -118,10 +123,14 @@ export default function StaffDashboard() {
           eventInfo={eventInfo}
         />
       ) : (
-        <div className="text-center py-12 text-gray-500">
-          <PartyPopper size={36} className="mx-auto mb-2 text-gray-300" />
-          <p className="font-medium">Select an event to start checking in guests</p>
-        </div>
+        <AppCard>
+          <AppEmptyState
+            icon={<PartyPopper size={28} />}
+            title="Ready to check in guests"
+            description="Select an event above to start checking in guests."
+            size="sm"
+          />
+        </AppCard>
       )}
     </div>
   );

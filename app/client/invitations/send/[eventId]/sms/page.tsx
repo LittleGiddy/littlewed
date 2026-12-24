@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Send, Eye, EyeOff, Info, FileText, ArrowRight, Save, CheckCircle2 } from 'lucide-react';
 import SmsCounter from '@/components/SmsCounter';
 import { MAX_SMS_PARTS_PER_GUEST } from '@/lib/sms/units';
+import { AppButton } from '@/components/ui';
 import {
   SMS_VARIABLES,
   SAMPLE_GUEST,
@@ -50,47 +51,59 @@ export default function ComposeSmsPage() {
   const continueUrl = `/client/invitations/send/${id}/sms/guests`;
 
   return (
-    <div className="max-w-lg mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div className="mx-auto max-w-2xl px-4 py-5 sm:px-6 sm:py-8">
       <FlowHeader backUrl={`/client/invitations/send/${id}`} title="SMS message" subtitle={event?.name} />
       <FlowSteps current={2} />
 
       <Card className="p-5">
-        <div className="flex items-center gap-2 mb-1">
-          <FileText size={17} className="text-brand" />
-          <h2 className="font-semibold text-gray-800">Write your invitation</h2>
-        </div>
-        <p className="text-xs text-gray-500 mb-4 leading-relaxed">
-          Type the message below and tap a variable to insert the guest&apos;s details. The same message goes to every
-          guest with their own name, card number and card type filled in.
-        </p>
-
-        {/* ─── 3 variables ─── */}
-        <button
-          type="button"
-          onClick={() => setShowVariables(v => !v)}
-          className="text-xs font-medium text-brand hover:text-brand-800 mb-2 flex items-center gap-1"
-        >
-          <Info size={13} />
-          {showVariables ? 'Hide variables' : 'Show variables'}
-        </button>
-
-        <div className={`flex flex-wrap gap-2 mb-4 ${showVariables ? '' : 'hidden'}`}>
-          {SMS_VARIABLES.map(v => (
-            <VariableChip key={v.key} variable={v} onInsert={() => insertVariable(v.key)} />
-          ))}
+        <div className="flex items-start gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+            <FileText size={18} />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-semibold text-gray-900">Write your invitation</h2>
+            <p className="mt-1 text-xs leading-relaxed text-gray-500">
+              Type the message below and tap a variable to insert the guest&apos;s details. The same message goes to every
+              guest with their own name, card number and card type filled in.
+            </p>
+          </div>
         </div>
 
-        {/* ─── Editor ─── */}
-        <textarea
-          id="sms-template-editor"
-          value={smsTemplate}
-          onChange={e => set('smsTemplate', e.target.value)}
-          className="w-full p-4 border border-gray-200 rounded-card text-sm font-mono focus:ring-2 focus:ring-brand/20 focus:border-transparent min-h-[220px] resize-y"
-          placeholder="Write your SMS invitation here..."
-        />
-        <div className="flex items-center justify-between mt-2 text-[10px] text-gray-400">
-          <span className="flex items-center gap-1">
-            <Save size={11} className="text-green-500" />{' '}
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">Variables</p>
+          <button
+            type="button"
+            onClick={() => setShowVariables(v => !v)}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-xs font-medium text-brand transition hover:bg-brand-soft/60"
+          >
+            <Info size={13} />
+            {showVariables ? 'Hide' : 'Show'}
+          </button>
+        </div>
+
+        {showVariables && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {SMS_VARIABLES.map(v => (
+              <VariableChip key={v.key} variable={v} onInsert={() => insertVariable(v.key)} />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-4">
+          <label htmlFor="sms-template-editor" className="mb-1.5 block text-xs font-medium text-gray-600">
+            Message
+          </label>
+          <textarea
+            id="sms-template-editor"
+            value={smsTemplate}
+            onChange={e => set('smsTemplate', e.target.value)}
+            className="min-h-[220px] w-full resize-y rounded-card border border-gray-200 bg-white px-4 py-3.5 text-sm font-mono leading-relaxed text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
+            placeholder="Write your SMS invitation here..."
+          />
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500">
+          <span className="inline-flex items-center gap-1.5">
+            <Save size={12} className={saveStatus === 'error' ? 'text-warn' : 'text-success'} />
             {saveStatus === 'saving'
               ? 'Saving to your account…'
               : saveStatus === 'error'
@@ -137,7 +150,7 @@ export default function ComposeSmsPage() {
           type="button"
           onClick={() => router.push(continueUrl)}
           disabled={!smsTemplate.trim()}
-          className="w-full py-3.5 bg-brand-soft text-white rounded-card font-semibold text-sm hover:bg-brand-800 transition disabled:opacity-40 flex items-center justify-center gap-2"
+          className="w-full py-3.5 bg-brand text-white rounded-card font-semibold text-sm hover:bg-brand-800 transition disabled:opacity-40 flex items-center justify-center gap-2"
         >
           <Send size={16} />
           Choose guests

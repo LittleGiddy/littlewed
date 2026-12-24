@@ -1,12 +1,11 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   ArrowLeft, Calendar, MapPin, Users, Clock, CheckCircle, XCircle,
-  UserCheck, MessageSquare, Send, Smartphone, Mail, Phone, Search,
-  RefreshCw, ExternalLink, TrendingUp, BarChart3, AlertTriangle,
+  UserCheck, MessageSquare, Send, Mail, Phone, Search,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { guestTitleOptions } from '@/lib/guestTypes';
@@ -99,8 +98,8 @@ export default function EventDetailPage() {
     return (
       <div className="space-y-6">
         <div className="h-8 bg-gray-100 rounded-full w-48 animate-pulse" />
-        <div className="h-48 bg-gray-100 rounded-xl animate-pulse" />
-        <div className="h-64 bg-gray-100 rounded-xl animate-pulse" />
+        <div className="h-48 bg-gray-100 rounded-card animate-pulse" />
+        <div className="h-64 bg-gray-100 rounded-card animate-pulse" />
       </div>
     );
   }
@@ -129,18 +128,18 @@ export default function EventDetailPage() {
       <div>
         <Link
           href={`/admin/tenants/${event.tenant.id}`}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-colors mb-4"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-brand transition-colors mb-4"
         >
           <ArrowLeft size={14} /> Back to {event.tenant.name}
         </Link>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-xl bg-[#0D4B4B]/5 flex items-center justify-center">
-              <Calendar size={28} className="text-[#0D4B4B]" />
+            <div className="w-14 h-14 rounded-card bg-brand-soft flex items-center justify-center shadow-elev-1">
+              <Calendar size={28} className="text-brand" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">{event.name}</h1>
+              <h1 className="font-display text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">{event.name}</h1>
               <div className="flex flex-wrap items-center gap-3 mt-1 text-sm text-gray-500">
                 {event.hostFamily && <span>{event.hostFamily}</span>}
                 <span className="flex items-center gap-1"><MapPin size={13} />{event.venue}</span>
@@ -149,12 +148,12 @@ export default function EventDetailPage() {
               </div>
             </div>
           </div>
-          <span className={`text-xs font-bold px-3 py-1.5 rounded-lg ${
-            event.status === 'ACTIVE' ? 'bg-green-50 text-green-700 border border-green-200' :
-            event.status === 'LIVE' ? 'bg-brand-soft text-blue-700 border border-blue-200' :
-            event.status === 'EXPIRED' ? 'bg-red-50 text-red-600 border border-red-200' :
-            event.status === 'DRAFT' ? 'bg-gray-100 text-gray-600 border border-gray-200' :
-            'bg-gray-50 text-gray-500 border border-gray-200'
+          <span className={`text-xs font-bold px-3 py-1.5 rounded-tap border ${
+            event.status === 'ACTIVE' ? 'bg-success-soft text-success border-success-border' :
+            event.status === 'LIVE' ? 'bg-brand-soft text-brand border-brand/20' :
+            event.status === 'EXPIRED' ? 'bg-danger-soft text-danger border-danger-border' :
+            event.status === 'DRAFT' ? 'bg-gray-100 text-gray-600 border-gray-200' :
+            'bg-gray-50 text-gray-500 border-gray-200'
           }`}>{event.status}</span>
         </div>
       </div>
@@ -163,16 +162,16 @@ export default function EventDetailPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         {[
           { label: 'Total Guests', value: s.totalGuests, icon: Users, color: 'text-gray-900', bg: 'bg-gray-50' },
-          { label: 'Checked In', value: s.checkedIn, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50', sub: `${checkinRate}%` },
+          { label: 'Checked In', value: s.checkedIn, icon: CheckCircle, color: 'text-success', bg: 'bg-success-soft', sub: `${checkinRate}%` },
           { label: 'Attending', value: s.attending, icon: UserCheck, color: 'text-brand', bg: 'bg-brand-soft' },
-          { label: 'Pending', value: s.pending, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
-          { label: 'Declined', value: s.declined, icon: XCircle, color: 'text-red-500', bg: 'bg-red-50' },
-          { label: 'Invited', value: s.invited, icon: Send, color: 'text-violet-600', bg: 'bg-violet-50' },
-          { label: 'Delivered', value: s.delivered, icon: MessageSquare, color: 'text-[#0D4B4B]', bg: 'bg-[#0D4B4B]/5', sub: `${deliveryRate}%` },
+          { label: 'Pending', value: s.pending, icon: Clock, color: 'text-warn', bg: 'bg-warn-soft' },
+          { label: 'Declined', value: s.declined, icon: XCircle, color: 'text-danger', bg: 'bg-danger-soft' },
+          { label: 'Invited', value: s.invited, icon: Send, color: 'text-brand-600', bg: 'bg-brand-50' },
+          { label: 'Delivered', value: s.delivered, icon: MessageSquare, color: 'text-brand', bg: 'bg-brand-soft', sub: `${deliveryRate}%` },
         ].map(stat => (
-          <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-3 hover:shadow-sm transition-shadow">
+          <div key={stat.label} className="bg-white rounded-card border border-gray-200/80 p-3.5 shadow-elev-1 hover:shadow-elev-2 transition-shadow duration-150 ease-soft">
             <div className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-lg ${stat.bg} flex items-center justify-center`}>
+              <div className={`w-9 h-9 rounded-tap ${stat.bg} flex items-center justify-center shrink-0`}>
                 <stat.icon size={14} className={stat.color} />
               </div>
               <div>
@@ -187,7 +186,7 @@ export default function EventDetailPage() {
 
       {/* Event Info */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-1 bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="lg:col-span-1 bg-white rounded-card border border-gray-200/80 shadow-elev-1 overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100">
             <h3 className="text-sm font-semibold text-gray-900">Event Details</h3>
           </div>
@@ -211,7 +210,7 @@ export default function EventDetailPage() {
         </div>
 
         {/* Guest List */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="lg:col-span-2 bg-white rounded-card border border-gray-200/80 shadow-elev-1 overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <h3 className="text-sm font-semibold text-gray-900">Guest List</h3>
@@ -225,11 +224,11 @@ export default function EventDetailPage() {
                   placeholder="Search..."
                   value={guestSearch}
                   onChange={e => setGuestSearch(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0D4B4B]/20 w-44"
+                  className="pl-8 pr-3 py-2 border border-gray-200 rounded-tap text-xs text-gray-900 placeholder:text-gray-300 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 w-44 transition-all duration-150 ease-soft"
                 />
               </div>
               <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-                className="px-2 py-1.5 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none">
+                className="px-2.5 py-2 border border-gray-200 rounded-tap text-xs bg-white text-gray-700 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 transition-all duration-150 ease-soft">
                 <option value="all">All</option>
                 <option value="checked-in">Checked In</option>
                 <option value="invited">Invited</option>
@@ -267,7 +266,7 @@ export default function EventDetailPage() {
                               disabled={savingTitleId === g.id}
                               title="Edit title"
                               aria-label={`Title for ${g.name}`}
-                              className="text-[10px] border border-gray-200 rounded px-1 py-0.5 bg-white text-gray-600 focus:outline-none focus:ring-1 focus:ring-[#0D4B4B]/30 disabled:opacity-50"
+                              className="text-[10px] border border-gray-200 rounded px-1.5 py-1 bg-white text-gray-600 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 disabled:opacity-50 transition-all duration-150 ease-soft"
                             >
                               <option value="">No title</option>
                               {guestTitleOptions(g.title).map(t => (
@@ -286,11 +285,11 @@ export default function EventDetailPage() {
                       <td className="px-4 py-2.5">
                         <div className="flex flex-col gap-0.5">
                           {g.checkedIn ? (
-                            <span className="text-[10px] font-bold text-green-700 bg-green-50 px-2 py-0.5 rounded-full w-fit">Checked In</span>
+                            <span className="text-[10px] font-bold text-success bg-success-soft px-2 py-0.5 rounded-full w-fit">Checked In</span>
                           ) : g.attending === 'attending' ? (
-                            <span className="text-[10px] font-bold text-blue-700 bg-brand-soft px-2 py-0.5 rounded-full w-fit">Attending</span>
+                            <span className="text-[10px] font-bold text-brand bg-brand-soft px-2 py-0.5 rounded-full w-fit">Attending</span>
                           ) : g.attending === 'declined' ? (
-                            <span className="text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full w-fit">Declined</span>
+                            <span className="text-[10px] font-bold text-danger bg-danger-soft px-2 py-0.5 rounded-full w-fit">Declined</span>
                           ) : (
                             <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full w-fit">Pending</span>
                           )}
@@ -298,7 +297,7 @@ export default function EventDetailPage() {
                       </td>
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-2 text-xs text-gray-500">
-                          <span className={`w-1.5 h-1.5 rounded-full ${g.deliveredMessages > 0 ? 'bg-green-500' : g.totalMessages > 0 ? 'bg-amber-500' : 'bg-gray-300'}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full ${g.deliveredMessages > 0 ? 'bg-success' : g.totalMessages > 0 ? 'bg-warn' : 'bg-gray-300'}`} />
                           {g.deliveredMessages}/{g.totalMessages}
                         </div>
                       </td>
@@ -314,3 +313,4 @@ export default function EventDetailPage() {
     </div>
   );
 }
+

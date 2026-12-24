@@ -1,9 +1,10 @@
-'use client'
+﻿'use client'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { Heart, Loader2 } from 'lucide-react'
+import { buttonClasses } from '@/components/ui'
 
 export default function WishForm({
   guestId,
@@ -50,27 +51,29 @@ export default function WishForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div className="relative">
+        <label htmlFor={`wish-${guestId}`} className="sr-only">Your wish for the couple</label>
         <textarea
+          id={`wish-${guestId}`}
           value={message}
           onChange={e => setMessage(e.target.value)}
-          rows={3}
+          rows={4}
           maxLength={500}
           placeholder="Share a wedding wish for the couple..."
-          className="w-full px-4 py-3 rounded-card border border-gray-200 bg-white text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/15 transition resize-none"
+          className="w-full px-4 py-3 rounded-card border border-gray-200 bg-white text-sm text-gray-700 placeholder:text-gray-400 transition-all duration-150 ease-soft focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 resize-none min-h-[112px]"
         />
-        <span className="absolute bottom-2 right-3 text-[10px] text-gray-300">{message.length}/500</span>
+        <span className="absolute bottom-3 right-3 text-[11px] text-gray-400 tabular-nums" aria-hidden="true">{message.length}/500</span>
       </div>
       <button
         type="submit"
         disabled={loading}
-        className="w-full inline-flex items-center justify-center gap-2 text-white py-2.5 rounded-tap font-semibold hover:opacity-90 transition shadow-md disabled:opacity-50"
+        className={buttonClasses({ variant: 'primary', fullWidth: true, size: 'md' })}
         style={
           primaryColor && secondaryColor
-            ? { backgroundImage: `linear-gradient(to right, ${primaryColor}, ${secondaryColor})` }
+            ? { backgroundImage: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`, backgroundColor: primaryColor }
             : undefined
         }
       >
-        {loading ? <Loader2 size={16} className="animate-spin" /> : <Heart size={16} />}
+        {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Heart size={16} aria-hidden="true" />}
         {loading ? 'Sharing...' : 'Share your wish'}
       </button>
     </form>

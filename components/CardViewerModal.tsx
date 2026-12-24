@@ -1,7 +1,8 @@
-'use client';
-import { useState } from 'react';
-import { X, Download, Share2, Maximize, Minimize, QrCode, Info } from 'lucide-react';
+﻿'use client';
+import { useEffect, useState } from 'react';
+import { X, Download, Share2, Maximize, Minimize, QrCode, Info, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { buttonClasses } from '@/components/ui';
 
 interface CardViewerModalProps {
   isOpen: boolean;
@@ -14,6 +15,20 @@ interface CardViewerModalProps {
 export function CardViewerModal({ isOpen, onClose, cardUrl, guestName, cardNumber }: CardViewerModalProps) {
   const [isZoomed, setIsZoomed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -30,7 +45,7 @@ export function CardViewerModal({ isOpen, onClose, cardUrl, guestName, cardNumbe
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
       toast.success('Card downloaded!');
-    } catch (error) {
+    } catch {
       toast.error('Failed to download card');
     }
   };
@@ -54,88 +69,82 @@ export function CardViewerModal({ isOpen, onClose, cardUrl, guestName, cardNumbe
     }
   };
 
+  const iconButton = 'w-10 h-10 rounded-tap grid place-items-center text-gray-500 hover:text-brand hover:bg-brand-50 active:bg-brand-100 transition';
+
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
-      <div className="bg-white rounded-card max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100">
-          <div>
-            <h3 className="font-semibold text-gray-900 text-sm sm:text-base">{guestName}</h3>
+    <div
+      className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Invitation card for ${guestName}`}
+    >
+      <div className="absolute inset-0 bg-gray-900/55 backdrop-blur-[2px]" aria-hidden="true" onClick={onClose} />
+      <div className="relative bg-white rounded-t-sheet sm:rounded-sheet max-w-3xl w-full max-h-[92vh] overflow-hidden shadow-elev-3 border border-gray-200/70 flex flex-col animate-sheet-in">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100 shrink-0">
+          <div className="min-w-0">
+            <h3 className="font-semibold text-gray-900 text-[15px] sm:text-base truncate">{guestName}</h3>
             {cardNumber && (
-              <p className="text-xs text-gray-400 font-mono">Card #{cardNumber}</p>
+              <p className="text-[12px] text-gray-400 font-mono mt-0.5">Card #{cardNumber}</p>
             )}
           </div>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <button
-              onClick={handleDownload}
-              className="p-1.5 sm:p-2 text-gray-500 hover:text-brand hover:bg-gray-100 rounded-lg transition"
-              title="Download Card"
-            >
-              <Download size={18} />
+          <div className="flex items-center gap-1 shrink-0">
+            <button type="button" onClick={handleDownload} className={iconButton} aria-label="Download card" title="Download card">
+              <Download size={18} aria-hidden="true" />
+            </button>
+            <button type="button" onClick={handleShare} className={iconButton} aria-label="Share card" title="Share card">
+              <Share2 size={18} aria-hidden="true" />
             </button>
             <button
-              onClick={handleShare}
-              className="p-1.5 sm:p-2 text-gray-500 hover:text-brand hover:bg-gray-100 rounded-lg transition"
-              title="Share Card"
+              type="button"
+              onClick={() => setIsZoomed((z) => !z)}
+              className={iconButton}
+              aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
+              title={isZoomed ? 'Zoom out' : 'Zoom in'}
             >
-              <Share2 size={18} />
+              {isZoomed ? <Minimize size={18} aria-hidden="true" /> : <Maximize size={18} aria-hidden="true" />}
             </button>
-            <button
-              onClick={() => setIsZoomed(!isZoomed)}
-              className="p-1.5 sm:p-2 text-gray-500 hover:text-brand hover:bg-gray-100 rounded-lg transition"
-              title={isZoomed ? 'Zoom Out' : 'Zoom In'}
-            >
-              {isZoomed ? <Minimize size={18} /> : <Maximize size={18} />}
-            </button>
-            <button
-              onClick={onClose}
-              className="p-1.5 sm:p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition"
-            >
-              <X size={18} />
+            <button type="button" onClick={onClose} className={`${iconButton} text-gray-400 hover:text-gray-700`} aria-label="Close">
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Image */}
-        <div className={`p-4 sm:p-6 overflow-auto flex items-center justify-center ${isZoomed ? 'max-h-[75vh]' : 'max-h-[60vh]'}`}>
-          <div className="relative">
+        <div className={`p-4 sm:p-6 overflow-auto flex items-center justify-center bg-canvas min-h-0 ${isZoomed ? 'max-h-[72vh]' : 'max-h-[60vh]'}`}>
+          <div className="relative w-full flex items-center justify-center">
             {isLoading && (
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-brand/15 border-t-transparent rounded-full animate-spin" />
+                <div className="w-10 h-10 rounded-full bg-white shadow-elev-1 grid place-items-center">
+                  <Loader2 size={20} className="text-brand animate-spin" aria-hidden="true" />
+                </div>
               </div>
             )}
             <img
               src={cardUrl}
               alt={`Invitation for ${guestName}`}
-              className={`rounded-lg shadow-lg object-contain transition-all duration-300 ${isZoomed ? 'max-h-[70vh] max-w-full' : 'max-h-[55vh] max-w-full'}`}
+              className={`rounded-card shadow-elev-2 border border-gray-100 object-contain transition-all duration-200 ease-soft ${isZoomed ? 'max-h-[68vh] max-w-full' : 'max-h-[54vh] max-w-full'}`}
               onLoad={() => setIsLoading(false)}
-              onError={() => setIsLoading(false)}
+              onError={() => {
+                setIsLoading(false);
+                toast.error('Could not load the card image.');
+              }}
             />
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="px-4 sm:px-6 py-2.5 sm:py-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs text-gray-400">
+        <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-[12px] text-gray-500 bg-white shrink-0">
           <div className="flex items-center gap-2">
-            <QrCode size={12} className="text-brand" />
+            <QrCode size={13} className="text-brand shrink-0" aria-hidden="true" />
             <span>Scan QR code for check-in</span>
           </div>
           <div className="flex items-center gap-2">
-            <Info size={12} />
+            <Info size={13} className="shrink-0" aria-hidden="true" />
             <span>Show this card at the entrance</span>
           </div>
+          <button type="button" onClick={handleDownload} className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'sm:hidden' })}>
+            <Download size={14} aria-hidden="true" /> Download
+          </button>
         </div>
       </div>
-
-      <style jsx global>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: scale(0.95); }
-          to { opacity: 1; transform: scale(1); }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.2s ease-out forwards;
-        }
-      `}</style>
     </div>
   );
 }
