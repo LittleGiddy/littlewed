@@ -2,7 +2,7 @@
 
 import { signIn } from 'next-auth/react';
 import { useCallback, useEffect, useState } from 'react';
-import { Eye, EyeOff, ArrowRight, MessageCircle, ScanLine, LayoutDashboard, FileHeart, Menu, X, Heart, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, MessageCircle, ScanLine, LayoutDashboard, FileHeart, Menu, X, Mail, LockKeyhole, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { AppButton, buttonClasses } from '@/components/ui';
 
@@ -26,8 +26,6 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [emailFocused, setEmailFocused] = useState(false);
-  const [passwordFocused, setPasswordFocused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isInactiveUser, setIsInactiveUser] = useState(false);
@@ -37,7 +35,6 @@ export default function LoginPage() {
   const heroSlides = [
     {
       image: '/Gemini_Generated_Image_shs33shs33shs33s.png',
-      badge: 'For Couples & Planners',
       titleLine1: 'Weddings,',
       titleHighlight: 'Beautifully Managed',
       sub: 'Send invitations, track RSVPs, and check guests in all from one simple dashboard.',
@@ -45,7 +42,6 @@ export default function LoginPage() {
     },
     {
       image: '/Gemini_Generated_Image_shs33shs33shs33s.png',
-      badge: 'Invitations',
       titleLine1: 'Every guest,',
       titleHighlight: 'perfectly invited',
       sub: 'Reach every guest instantly with custom WhatsApp, SMS, and printable invitation cards.',
@@ -53,7 +49,6 @@ export default function LoginPage() {
     },
     {
       image: '/Gemini_Generated_Image_shs33shs33shs33s.png',
-      badge: 'On The Day',
       titleLine1: 'Check-in,',
       titleHighlight: 'without the chaos',
       sub: 'Scan a QR code at the door and watch your guest list update in real time.',
@@ -253,8 +248,12 @@ export default function LoginPage() {
   ];
 
   const slide = heroSlides[activeSlide];
-  const fieldBase =
-    'h-12 w-full rounded-tap border bg-white px-3.5 text-[16px] font-medium text-ink transition-all duration-150 ease-soft focus:outline-none focus:ring-4 disabled:bg-surface-2 disabled:text-gray-400 disabled:cursor-not-allowed';
+  const inputBase =
+    'h-11 w-full rounded-tap border bg-white pl-10 pr-11 text-[16px] sm:text-[14px] font-medium text-ink transition-all duration-150 ease-soft placeholder:text-gray-300 focus:outline-none focus:ring-4 disabled:bg-surface-2 disabled:text-gray-400 disabled:cursor-not-allowed';
+  const fieldBorder = (hasError: boolean) =>
+    hasError
+      ? 'border-danger focus:border-danger focus:ring-danger/10'
+      : 'border-gray-200 focus:border-brand focus:ring-brand/10';
 
   return (
     <div className="min-h-[100dvh] bg-canvas text-ink">
@@ -274,7 +273,7 @@ export default function LoginPage() {
             />
           ))}
 
-          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-brand-deep/95 via-brand/60 to-transparent" />
+          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-brand-deep/95 via-brand/60 to-brand-deep/20" />
           <div className="absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_20%_50%,var(--color-coral),transparent_60%)] opacity-10" />
 
           <div className="absolute left-0 right-0 top-0 z-[3] flex items-center justify-between gap-3 px-8 pt-8 xl:px-12">
@@ -298,26 +297,25 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="relative z-[2] flex h-full flex-col justify-end px-8 pb-20 pt-28 xl:px-12 xl:pb-28">
+          <div className="relative z-[2] flex h-full flex-col justify-end px-8 pb-12 pt-28 xl:px-12 xl:pb-16">
             <div key={activeSlide} className="animate-fade-rise">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-white/90 backdrop-blur">
-                <Heart size={12} fill="currentColor" className="text-coral" />
-                {slide.badge}
-              </div>
-              <h1 className="mb-3 font-display text-[clamp(26px,3.4vh,40px)] font-black leading-[1.12] tracking-tight text-white">
+              <h1 className="font-display text-[clamp(28px,4vh,42px)] font-black leading-[1.12] tracking-tight text-white">
                 {slide.titleLine1}
                 <br />
                 <span className="bg-gradient-to-br from-coral/70 to-coral bg-clip-text text-transparent">
                   {slide.titleHighlight}
                 </span>
               </h1>
-              <p className="min-h-11 max-w-[320px] text-sm leading-relaxed text-white/85">{slide.sub}</p>
+              <p className="mt-3 min-h-11 max-w-[340px] text-sm leading-relaxed text-white/80">{slide.sub}</p>
             </div>
 
             <div className="mt-5 flex flex-col gap-2">
               {features.map(({ icon, label }) => (
-                <div className="flex items-center gap-3 text-[12.5px] font-medium text-white/75" key={label}>
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-coral/20 bg-coral/15 text-coral">
+                <div
+                  className="flex items-center gap-3 rounded-tap border border-white/10 bg-white/[0.06] px-3 py-2 text-[12.5px] font-medium text-white/80 backdrop-blur-sm"
+                  key={label}
+                >
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-coral/25 bg-coral/15 text-coral">
                     {icon}
                   </div>
                   <span>{label}</span>
@@ -325,7 +323,7 @@ export default function LoginPage() {
               ))}
             </div>
 
-            <div className="mt-6 flex items-center gap-1.5">
+            <div className="mt-5 flex items-center gap-1.5">
               {heroSlides.map((_, i) => (
                 <button
                   key={i}
@@ -347,9 +345,11 @@ export default function LoginPage() {
         </aside>
 
         {/* ── Right panel ── */}
-        <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto bg-canvas px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
-          <div className="flex w-full max-w-[440px] flex-col items-center">
-            <div className="relative mb-3 flex w-full items-center justify-between lg:hidden">
+        <main className="relative flex flex-1 flex-col items-center justify-center overflow-x-hidden overflow-y-auto bg-canvas px-4 py-5 sm:px-8 lg:px-10 lg:py-6">
+          <div className="pointer-events-none absolute -left-20 top-4 h-72 w-72 rounded-full bg-brand-100/60 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-coral/10 blur-3xl" />
+          <div className="relative flex w-full max-w-[420px] flex-col items-center">
+            <div className="relative mb-2.5 flex w-full items-center justify-between lg:hidden">
               <div className="flex items-center">
                 <Logo />
               </div>
@@ -399,9 +399,9 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="w-full overflow-hidden rounded-card border border-gray-200/70 bg-white shadow-elev-3 lg:rounded-sheet">
+            <div className="w-full overflow-hidden rounded-card border border-gray-200/80 bg-white shadow-elev-2">
               <div className="relative overflow-hidden lg:hidden">
-                <div className="relative flex min-h-[190px] flex-col items-center justify-center text-center">
+                <div className="relative flex min-h-[176px] flex-col items-center justify-center text-center">
                   {heroSlides.map((s, i) => (
                     <img
                       key={s.image + i}
@@ -454,135 +454,119 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <div className="h-1 bg-gradient-to-r from-brand to-coral sm:h-1.5 lg:h-1.5" />
+              <div className="h-1 bg-gradient-to-r from-brand to-coral" />
 
-              <div className="p-5 sm:p-7 lg:p-8">
-                <div className="text-[10.5px] font-bold uppercase tracking-[1.5px] text-brand">Welcome back</div>
-                <div className="mt-1 font-display text-xl font-black tracking-tight text-ink lg:text-2xl">Sign in to your account</div>
-                <p className="mb-4 mt-1 text-[12.5px] leading-relaxed text-muted lg:text-[13.5px]">Enter your credentials to access your dashboard.</p>
+              <div className="p-5 sm:p-6">
+                <div className="mb-3.5">
+                  <div className="text-[10.5px] font-bold uppercase tracking-[1.5px] text-brand">Welcome back</div>
+                  <h2 className="mt-1 font-display text-[22px] font-black leading-tight tracking-tight text-ink">Sign in to your account</h2>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-muted">Enter your credentials to access your dashboard.</p>
+                </div>
 
                 {error && (
                   <div
-                    className="mb-3.5 flex items-start gap-2 rounded-tap border border-danger-border bg-danger-soft px-3.5 py-2.5 text-[12.5px] font-semibold text-danger animate-fade-in"
+                    className="mb-3 flex items-start gap-2 rounded-tap border border-danger-border bg-danger-soft px-3.5 py-2 text-[12.5px] font-semibold text-danger animate-fade-in"
                     role="alert"
                     aria-live="assertive"
                     data-inactive={isInactiveUser || undefined}
                   >
-                    <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+                    <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                     <span>{error}</span>
                   </div>
                 )}
 
                 {userNotFound && (
-                  <div className="mb-3.5">
-                    <a href="/signup" className={buttonClasses({ fullWidth: true, size: 'lg', className: 'no-underline' })}>
+                  <div className="mb-3">
+                    <a href="/signup" className={buttonClasses({ fullWidth: true, size: 'md', className: 'no-underline gap-2' })}>
                       Sign Up <ArrowRight size={16} />
                     </a>
                   </div>
                 )}
 
                 <form onSubmit={handleSubmit} noValidate>
-                  <div className="relative mb-3.5">
-                    <label
-                      className={`pointer-events-none absolute left-3.5 z-10 bg-white px-1 font-medium transition-all duration-200 ${
-                        emailFocused || email
-                          ? 'top-0 -translate-y-1/2 text-[10.5px] font-bold uppercase tracking-[0.3px] text-brand'
-                          : 'top-1/2 -translate-y-1/2 text-[14px] text-gray-400'
-                      }`}
-                      htmlFor="email"
-                    >
+                  <div className="mb-3">
+                    <label htmlFor="email" className="mb-1.5 block text-[12.5px] font-semibold text-gray-700">
                       Email address
                     </label>
-                    <input
-                      id="email"
-                      type="email"
-                      className={`${fieldBase} ${
-                        error
-                          ? 'border-danger focus:border-danger focus:ring-danger/10'
-                          : 'border-gray-200 focus:border-brand focus:ring-brand/10'
-                      }`}
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      onFocus={() => setEmailFocused(true)}
-                      onBlur={() => setEmailFocused(false)}
-                      autoComplete="email"
-                      disabled={loading}
-                      aria-invalid={!!error}
-                    />
+                    <div className="relative">
+                      <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+                      <input
+                        id="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        className={`${inputBase} ${fieldBorder(!!error)}`}
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        autoComplete="email"
+                        disabled={loading}
+                        aria-invalid={!!error}
+                      />
+                    </div>
                   </div>
 
-                  <div className="relative mb-1">
-                    <label
-                      className={`pointer-events-none absolute left-3.5 z-10 bg-white px-1 font-medium transition-all duration-200 ${
-                        passwordFocused || password
-                          ? 'top-0 -translate-y-1/2 text-[10.5px] font-bold uppercase tracking-[0.3px] text-brand'
-                          : 'top-1/2 -translate-y-1/2 text-[14px] text-gray-400'
-                      }`}
-                      htmlFor="password"
-                    >
+                  <div>
+                    <label htmlFor="password" className="mb-1.5 block text-[12.5px] font-semibold text-gray-700">
                       Password
                     </label>
-                    <input
-                      id="password"
-                      type={showPassword ? 'text' : 'password'}
-                      className={`${fieldBase} pr-14 ${
-                        error
-                          ? 'border-danger focus:border-danger focus:ring-danger/10'
-                          : 'border-gray-200 focus:border-brand focus:ring-brand/10'
-                      }`}
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      onFocus={() => setPasswordFocused(true)}
-                      onBlur={() => setPasswordFocused(false)}
-                      autoComplete="current-password"
-                      disabled={loading}
-                      aria-invalid={!!error}
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-tap text-gray-400 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                      onClick={() => setShowPassword(s => !s)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      tabIndex={-1}
-                    >
-                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </button>
-                  </div>
-
-                  <div className="mb-4 flex justify-end">
-                    <Link
-                      href="/forgot-password"
-                      className="inline-flex min-h-9 items-center text-xs font-semibold text-brand transition-opacity hover:opacity-70"
-                    >
-                      Forgot password?
-                    </Link>
+                    <div className="relative">
+                      <LockKeyhole size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+                      <input
+                        id="password"
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="Enter your password"
+                        className={`${inputBase} ${fieldBorder(!!error)}`}
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        autoComplete="current-password"
+                        disabled={loading}
+                        aria-invalid={!!error}
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-0.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-tap text-gray-400 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                        onClick={() => setShowPassword(s => !s)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        tabIndex={-1}
+                      >
+                        {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                      </button>
+                    </div>
+                    <div className="mt-1 flex justify-end">
+                      <Link
+                        href="/forgot-password"
+                        className="inline-flex min-h-8 items-center text-xs font-semibold text-brand transition-opacity hover:opacity-70"
+                      >
+                        Forgot password?
+                      </Link>
+                    </div>
                   </div>
 
                   <AppButton
                     type="submit"
-                    size="lg"
+                    size="md"
                     fullWidth
                     loading={loading}
                     loadingText="Signing in…"
                     iconRight={<ArrowRight size={16} />}
+                    className="mt-2.5 shadow-brand hover:-translate-y-px active:translate-y-0"
                   >
                     Sign In
                   </AppButton>
                 </form>
 
-                <div className="my-4 flex items-center gap-3 text-[11px] font-semibold text-gray-400">
+                <div className="my-3 flex items-center gap-3 text-[11px] font-semibold text-gray-400">
                   <span className="h-px flex-1 bg-gray-100" />
-                  or
+                  or continue with
                   <span className="h-px flex-1 bg-gray-100" />
                 </div>
 
                 <AppButton
                   onClick={handleGoogleSignIn}
                   variant="outline"
-                  size="lg"
+                  size="md"
                   fullWidth
                   disabled={loading}
-                  className="text-[13.5px] font-semibold"
+                  className="text-[13.5px] font-semibold hover:-translate-y-px active:translate-y-0"
                   icon={
                     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
                       <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
@@ -596,7 +580,7 @@ export default function LoginPage() {
                 </AppButton>
               </div>
 
-              <div className="border-t border-gray-100 bg-surface-2 px-5 py-4 text-center text-[12.5px] text-muted sm:px-7 lg:px-8">
+              <div className="border-t border-gray-100 bg-surface-2 px-5 py-3 text-center text-[12px] text-muted">
                 Don&apos;t have an account?{' '}
                 <a href="/signup" className="font-bold text-brand hover:underline">
                   Create one
@@ -604,7 +588,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="mt-5 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-gray-200/70 pt-4 text-center">
+            <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-gray-200/70 pt-3 text-center">
               <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11.5px] font-medium text-gray-400">
                 <span>© 2026</span>
                 <strong className="font-bold text-brand">LittleWed</strong>
